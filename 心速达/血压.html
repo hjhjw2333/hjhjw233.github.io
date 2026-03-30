@@ -1,0 +1,3078 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>血压监测系统</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <!-- 统一的 Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1E88E5',
+            secondary: '#42A5F5',
+            success: '#4CAF50',
+            warning: '#FFC107',
+            danger: '#F44336',
+            info: '#2196F3',
+            light: '#F5F5F5',
+            dark: '#333333',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          }
+        }
+      }
+    }
+  </script>
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .glass-effect {
+        @apply bg-white bg-opacity-20 backdrop-blur-lg;
+      }
+      .card-shadow {
+        @apply shadow-lg hover:shadow-xl transition-shadow duration-300;
+      }
+      .btn-primary {
+        @apply bg-primary hover:bg-opacity-90 text-white font-medium py-2 px-4 rounded-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+      }
+      .btn-secondary {
+        @apply bg-secondary hover:bg-opacity-90 text-white font-medium py-2 px-4 rounded-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-secondary focus:ring-opacity-50;
+      }
+      .btn-outline {
+        @apply border border-primary text-primary hover:bg-primary hover:text-white font-medium py-2 px-4 rounded-lg transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+      }
+      .input-field {
+        @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all duration-300;
+      }
+      .tab-active {
+        @apply border-b-2 border-primary text-primary;
+      }
+      .tab-inactive {
+        @apply text-gray-500 hover:text-primary transition-colors duration-300;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <!-- 顶部导航栏 -->
+  <nav class="bg-primary text-white shadow-md">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <img src="https://p26-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/2316653124179984410~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790326304&x-signature=2rA6BrPWRpowXwcEBlXvW3bm5qM%3D" alt="血压监测图标" class="w-8 h-8">
+        <h1 class="text-xl font-bold">血压监测系统</h1>
+      </div>
+      <div class="flex items-center space-x-4">
+        <button id="notificationBtn" class="relative p-2 rounded-full hover:bg-blue-600 transition-colors">
+          <i class="fa fa-bell-o text-lg"></i>
+          <span id="notificationBadge" class="absolute top-0 right-0 bg-danger text-white text-xs rounded-full h-5 w-5 flex items-center justify-center hidden">0</span>
+        </button>
+        <button id="settingsBtn" class="p-2 rounded-full hover:bg-blue-600 transition-colors">
+          <i class="fa fa-cog text-lg"></i>
+        </button>
+        <div class="relative" id="userMenu">
+          <button id="userMenuBtn" class="flex items-center space-x-2 p-2 rounded-full hover:bg-blue-600 transition-colors">
+            <span class="hidden md:inline">用户</span>
+            <i class="fa fa-user-circle-o text-lg"></i>
+          </button>
+          <div id="userMenuDropdown" class="absolute right-0 mt-2 w-48 bg-white rounded-md shadow-lg py-1 z-10 hidden">
+            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" id="profileBtn">个人资料</a>
+            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" id="exportDataBtn">导出数据</a>
+            <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" id="clearDataBtn">清除数据</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto px-4 py-6">
+    <!-- 标签页导航 -->
+    <div class="mb-6 border-b border-gray-200">
+      <ul class="flex flex-wrap -mb-px text-sm font-medium text-center" id="tabs" role="tablist">
+        <li class="mr-2" role="presentation">
+          <button class="inline-block p-4 tab-active" id="dashboard-tab" data-tab="dashboard" type="button" role="tab" aria-selected="true">
+            <i class="fa fa-dashboard mr-2"></i>仪表盘
+          </button>
+        </li>
+        <li class="mr-2" role="presentation">
+          <button class="inline-block p-4 tab-inactive" id="record-tab" data-tab="record" type="button" role="tab" aria-selected="false">
+            <i class="fa fa-plus-circle mr-2"></i>记录数据
+          </button>
+        </li>
+        <li class="mr-2" role="presentation">
+          <button class="inline-block p-4 tab-inactive" id="history-tab" data-tab="history" type="button" role="tab" aria-selected="false">
+            <i class="fa fa-history mr-2"></i>历史记录
+          </button>
+        </li>
+        <li class="mr-2" role="presentation">
+          <button class="inline-block p-4 tab-inactive" id="analysis-tab" data-tab="analysis" type="button" role="tab" aria-selected="false">
+            <i class="fa fa-line-chart mr-2"></i>数据分析
+          </button>
+        </li>
+        <li role="presentation">
+          <button class="inline-block p-4 tab-inactive" id="ai-tab" data-tab="ai" type="button" role="tab" aria-selected="false">
+            <i class="fa fa-lightbulb-o mr-2"></i>AI健康建议
+          </button>
+        </li>
+      </ul>
+    </div>
+
+    <!-- 仪表盘标签页 -->
+    <div id="dashboard" class="tab-content active">
+      <!-- 状态卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+        <!-- 当前血压卡片 -->
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold text-gray-700">当前血压</h3>
+            <span id="lastUpdateTime" class="text-sm text-gray-500">最后更新: 暂无数据</span>
+          </div>
+          <div class="flex flex-col items-center">
+            <div class="relative w-48 h-48 mb-4">
+              <svg class="w-full h-full" viewBox="0 0 100 100">
+                <!-- 背景圆弧 -->
+                <path d="M 50,50 m 0,-45 a 45,45 0 1 1 0,90 a 45,45 0 1 1 0,-90" 
+                      stroke="#E0E0E0" stroke-width="8" fill="none" />
+                <!-- 收缩压圆弧 -->
+                <path id="systolicArc" d="M 50,50 m 0,-45 a 45,45 0 1 1 0,90 a 45,45 0 1 1 0,-90" 
+                      stroke="#1E88E5" stroke-width="8" fill="none" stroke-dasharray="0 283" />
+                <!-- 舒张压圆弧 -->
+                <path id="diastolicArc" d="M 50,50 m 0,-45 a 45,45 0 1 1 0,90 a 45,45 0 1 1 0,-90" 
+                      stroke="#F44336" stroke-width="8" fill="none" stroke-dasharray="0 283" />
+                <!-- 中心圆点 -->
+                <circle cx="50" cy="50" r="5" fill="#333" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center">
+                <span id="currentSystolic" class="text-4xl font-bold text-primary">--</span>
+                <span class="text-xl font-medium text-gray-500">/</span>
+                <span id="currentDiastolic" class="text-4xl font-bold text-danger">--</span>
+                <span class="text-sm text-gray-500 mt-1">mmHg</span>
+              </div>
+            </div>
+            <div class="flex items-center space-x-4">
+              <div class="flex items-center">
+                <span class="w-3 h-3 rounded-full bg-primary mr-2"></span>
+                <span class="text-sm text-gray-600">收缩压</span>
+              </div>
+              <div class="flex items-center">
+                <span class="w-3 h-3 rounded-full bg-danger mr-2"></span>
+                <span class="text-sm text-gray-600">舒张压</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 健康状态卡片 -->
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">健康状态</h3>
+          <div class="flex flex-col items-center justify-center h-full">
+            <div id="healthStatusIcon" class="w-24 h-24 rounded-full flex items-center justify-center mb-4 bg-gray-100">
+              <i class="fa fa-question text-4xl text-gray-400"></i>
+            </div>
+            <h4 id="healthStatusText" class="text-xl font-bold text-gray-500 mb-2">暂无数据</h4>
+            <p id="healthStatusDesc" class="text-sm text-gray-500 text-center">请先记录您的血压数据</p>
+          </div>
+        </div>
+
+        <!-- 统计信息卡片 -->
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">统计信息</h3>
+          <div class="space-y-4">
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-sm font-medium text-gray-600">本周平均</span>
+                <span id="weeklyAvg" class="text-sm font-semibold text-gray-800">--/-- mmHg</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div id="weeklyAvgProgress" class="bg-primary h-2 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-sm font-medium text-gray-600">正常率</span>
+                <span id="normalRate" class="text-sm font-semibold text-gray-800">--%</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div id="normalRateProgress" class="bg-success h-2 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-sm font-medium text-gray-600">异常次数</span>
+                <span id="abnormalCount" class="text-sm font-semibold text-gray-800">-- 次</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2">
+                <div id="abnormalCountProgress" class="bg-danger h-2 rounded-full" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="pt-2">
+              <button id="viewDetailedStatsBtn" class="btn-outline w-full">
+                <i class="fa fa-bar-chart mr-2"></i>查看详细统计
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 最近趋势图表 -->
+      <div class="bg-white rounded-xl p-6 card-shadow mb-6">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="text-lg font-semibold text-gray-700">最近趋势</h3>
+          <div class="flex space-x-2">
+            <button class="time-filter-btn btn-outline py-1 px-3 text-sm active" data-days="7">7天</button>
+            <button class="time-filter-btn btn-outline py-1 px-3 text-sm" data-days="30">30天</button>
+            <button class="time-filter-btn btn-outline py-1 px-3 text-sm" data-days="90">90天</button>
+          </div>
+        </div>
+        <div class="h-64">
+          <canvas id="trendChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 快速操作和健康提示 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <!-- 快速操作 -->
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">快速操作</h3>
+          <div class="grid grid-cols-2 gap-4">
+            <button id="quickAddBtn" class="btn-primary flex flex-col items-center justify-center py-4">
+              <i class="fa fa-plus-circle text-2xl mb-2"></i>
+              <span>添加记录</span>
+            </button>
+            <button id="quickExportBtn" class="btn-secondary flex flex-col items-center justify-center py-4">
+              <i class="fa fa-download text-2xl mb-2"></i>
+              <span>导出数据</span>
+            </button>
+            <button id="quickHistoryBtn" class="btn-outline flex flex-col items-center justify-center py-4">
+              <i class="fa fa-history text-2xl mb-2"></i>
+              <span>历史记录</span>
+            </button>
+            <button id="quickSettingsBtn" class="btn-outline flex flex-col items-center justify-center py-4">
+              <i class="fa fa-cog text-2xl mb-2"></i>
+              <span>设置</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 健康提示 -->
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">健康提示</h3>
+          <div id="healthTips" class="space-y-4">
+            <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+              <i class="fa fa-info-circle text-primary text-lg mt-1"></i>
+              <div>
+                <h4 class="font-medium text-gray-800">定期测量血压</h4>
+                <p class="text-sm text-gray-600">建议每天固定时间测量血压，保持记录的连续性。</p>
+              </div>
+            </div>
+            <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+              <i class="fa fa-leaf text-success text-lg mt-1"></i>
+              <div>
+                <h4 class="font-medium text-gray-800">健康生活方式</h4>
+                <p class="text-sm text-gray-600">保持适量运动、均衡饮食和充足睡眠有助于控制血压。</p>
+              </div>
+            </div>
+            <div class="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg">
+              <i class="fa fa-exclamation-triangle text-warning text-lg mt-1"></i>
+              <div>
+                <h4 class="font-medium text-gray-800">注意异常变化</h4>
+                <p class="text-sm text-gray-600">如发现血压异常波动，请及时咨询医生。</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 记录数据标签页 -->
+    <div id="record" class="tab-content hidden">
+      <div class="bg-white rounded-xl p-6 card-shadow mb-6">
+        <h3 class="text-xl font-semibold text-gray-700 mb-6">记录血压数据</h3>
+        <form id="bloodPressureForm" class="space-y-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <label for="systolic" class="block text-sm font-medium text-gray-700 mb-2">收缩压 (mmHg)</label>
+              <input type="number" id="systolic" name="systolic" min="70" max="250" class="input-field" placeholder="请输入收缩压" required>
+              <p class="mt-1 text-sm text-gray-500">正常范围: 90-140 mmHg</p>
+            </div>
+            <div>
+              <label for="diastolic" class="block text-sm font-medium text-gray-700 mb-2">舒张压 (mmHg)</label>
+              <input type="number" id="diastolic" name="diastolic" min="40" max="150" class="input-field" placeholder="请输入舒张压" required>
+              <p class="mt-1 text-sm text-gray-500">正常范围: 60-90 mmHg</p>
+            </div>
+          </div>
+          
+          <div>
+            <label for="pulse" class="block text-sm font-medium text-gray-700 mb-2">脉搏 (次/分)</label>
+            <input type="number" id="pulse" name="pulse" min="40" max="200" class="input-field" placeholder="请输入脉搏">
+            <p class="mt-1 text-sm text-gray-500">正常范围: 60-100 次/分</p>
+          </div>
+          
+          <div>
+            <label for="recordTime" class="block text-sm font-medium text-gray-700 mb-2">测量时间</label>
+            <input type="datetime-local" id="recordTime" name="recordTime" class="input-field" required>
+          </div>
+          
+          <div>
+            <label for="note" class="block text-sm font-medium text-gray-700 mb-2">备注</label>
+            <textarea id="note" name="note" rows="3" class="input-field" placeholder="添加备注信息（如测量前活动、情绪状态等）"></textarea>
+          </div>
+          
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2">标签</label>
+            <div class="flex flex-wrap gap-2">
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="tags" value="早晨" class="form-checkbox text-primary h-5 w-5">
+                <span class="ml-2 text-sm text-gray-700">早晨</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="tags" value="中午" class="form-checkbox text-primary h-5 w-5">
+                <span class="ml-2 text-sm text-gray-700">中午</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="tags" value="晚上" class="form-checkbox text-primary h-5 w-5">
+                <span class="ml-2 text-sm text-gray-700">晚上</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="tags" value="饭前" class="form-checkbox text-primary h-5 w-5">
+                <span class="ml-2 text-sm text-gray-700">饭前</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="tags" value="饭后" class="form-checkbox text-primary h-5 w-5">
+                <span class="ml-2 text-sm text-gray-700">饭后</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="tags" value="运动后" class="form-checkbox text-primary h-5 w-5">
+                <span class="ml-2 text-sm text-gray-700">运动后</span>
+              </label>
+              <label class="inline-flex items-center">
+                <input type="checkbox" name="tags" value="服药后" class="form-checkbox text-primary h-5 w-5">
+                <span class="ml-2 text-sm text-gray-700">服药后</span>
+              </label>
+            </div>
+          </div>
+          
+          <div class="flex justify-end space-x-4">
+            <button type="button" id="resetFormBtn" class="btn-outline">
+              <i class="fa fa-refresh mr-2"></i>重置
+            </button>
+            <button type="submit" class="btn-primary">
+              <i class="fa fa-save mr-2"></i>保存记录
+            </button>
+          </div>
+        </form>
+      </div>
+      
+      <!-- 快速记录卡片 -->
+      <div class="bg-white rounded-xl p-6 card-shadow">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">快速记录</h3>
+        <p class="text-sm text-gray-600 mb-4">使用快速记录功能，基于您最近的记录快速添加新数据。</p>
+        <div id="quickRecordContainer" class="space-y-4">
+          <div class="text-center text-gray-500 py-8">
+            <i class="fa fa-info-circle text-3xl mb-2"></i>
+            <p>暂无记录数据，请先添加一条完整记录</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 历史记录标签页 -->
+    <div id="history" class="tab-content hidden">
+      <div class="bg-white rounded-xl p-6 card-shadow mb-6">
+        <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-6">
+          <h3 class="text-xl font-semibold text-gray-700 mb-4 md:mb-0">历史记录</h3>
+          <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-2">
+            <div class="relative">
+              <input type="text" id="historySearch" class="input-field pl-10" placeholder="搜索记录...">
+              <i class="fa fa-search absolute left-3 top-3 text-gray-400"></i>
+            </div>
+            <select id="historyFilter" class="input-field">
+              <option value="all">全部记录</option>
+              <option value="normal">正常</option>
+              <option value="elevated">偏高</option>
+              <option value="hypertension">高血压</option>
+              <option value="hypotension">低血压</option>
+            </select>
+            <select id="historySort" class="input-field">
+              <option value="newest">最新优先</option>
+              <option value="oldest">最早优先</option>
+              <option value="highest">血压从高到低</option>
+              <option value="lowest">血压从低到高</option>
+            </select>
+          </div>
+        </div>
+        
+        <!-- 历史记录列表 -->
+        <div class="overflow-x-auto">
+          <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+              <tr>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">日期时间</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">收缩压</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">舒张压</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">脉搏</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">状态</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">标签</th>
+                <th scope="col" class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">操作</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody" class="bg-white divide-y divide-gray-200">
+              <!-- 历史记录将通过JavaScript动态添加 -->
+              <tr>
+                <td colspan="7" class="px-6 py-10 text-center text-gray-500">
+                  <i class="fa fa-folder-open-o text-3xl mb-2"></i>
+                  <p>暂无历史记录</p>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        
+        <!-- 分页控件 -->
+        <div id="pagination" class="flex justify-between items-center mt-6">
+          <div class="text-sm text-gray-500">
+            显示 <span id="showingRecords">0</span> 条记录，共 <span id="totalRecords">0</span> 条
+          </div>
+          <div class="flex space-x-2">
+            <button id="prevPageBtn" class="btn-outline py-1 px-3 text-sm" disabled>
+              <i class="fa fa-chevron-left"></i>
+            </button>
+            <button id="nextPageBtn" class="btn-outline py-1 px-3 text-sm" disabled>
+              <i class="fa fa-chevron-right"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 数据分析标签页 -->
+    <div id="analysis" class="tab-content hidden">
+      <!-- 时间范围选择 -->
+      <div class="bg-white rounded-xl p-6 card-shadow mb-6">
+        <h3 class="text-xl font-semibold text-gray-700 mb-4">数据分析</h3>
+        <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+          <div class="flex-1">
+            <label for="dateRangeStart" class="block text-sm font-medium text-gray-700 mb-2">开始日期</label>
+            <input type="date" id="dateRangeStart" class="input-field">
+          </div>
+          <div class="flex-1">
+            <label for="dateRangeEnd" class="block text-sm font-medium text-gray-700 mb-2">结束日期</label>
+            <input type="date" id="dateRangeEnd" class="input-field">
+          </div>
+          <div class="flex items-end">
+            <button id="applyDateRangeBtn" class="btn-primary h-[42px]">
+              <i class="fa fa-filter mr-2"></i>应用筛选
+            </button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 图表分析 -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+        <!-- 血压趋势图 -->
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">血压趋势</h3>
+          <div class="h-64">
+            <canvas id="analysisTrendChart"></canvas>
+          </div>
+        </div>
+        
+        <!-- 血压分布散点图 -->
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">血压分布</h3>
+          <div class="h-64">
+            <canvas id="scatterChart"></canvas>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 统计数据卡片 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">平均血压</h3>
+          <div class="flex flex-col items-center justify-center h-40">
+            <span id="avgSystolic" class="text-4xl font-bold text-primary">--</span>
+            <span class="text-xl font-medium text-gray-500">/</span>
+            <span id="avgDiastolic" class="text-4xl font-bold text-danger">--</span>
+            <span class="text-sm text-gray-500 mt-1">mmHg</span>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">最高血压</h3>
+          <div class="flex flex-col items-center justify-center h-40">
+            <span id="maxSystolic" class="text-4xl font-bold text-primary">--</span>
+            <span class="text-xl font-medium text-gray-500">/</span>
+            <span id="maxDiastolic" class="text-4xl font-bold text-danger">--</span>
+            <span class="text-sm text-gray-500 mt-1">mmHg</span>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">最低血压</h3>
+          <div class="flex flex-col items-center justify-center h-40">
+            <span id="minSystolic" class="text-4xl font-bold text-primary">--</span>
+            <span class="text-xl font-medium text-gray-500">/</span>
+            <span id="minDiastolic" class="text-4xl font-bold text-danger">--</span>
+            <span class="text-sm text-gray-500 mt-1">mmHg</span>
+          </div>
+        </div>
+        
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <h3 class="text-lg font-semibold text-gray-700 mb-4">血压分类</h3>
+          <div class="h-40 flex flex-col justify-center">
+            <div class="flex items-center mb-2">
+              <span class="w-3 h-3 rounded-full bg-success mr-2"></span>
+              <span class="text-sm text-gray-600">正常: <span id="normalCount">--</span> 次</span>
+            </div>
+            <div class="flex items-center mb-2">
+              <span class="w-3 h-3 rounded-full bg-warning mr-2"></span>
+              <span class="text-sm text-gray-600">偏高: <span id="elevatedCount">--</span> 次</span>
+            </div>
+            <div class="flex items-center mb-2">
+              <span class="w-3 h-3 rounded-full bg-danger mr-2"></span>
+              <span class="text-sm text-gray-600">高血压: <span id="hypertensionCount">--</span> 次</span>
+            </div>
+            <div class="flex items-center">
+              <span class="w-3 h-3 rounded-full bg-info mr-2"></span>
+              <span class="text-sm text-gray-600">低血压: <span id="hypotensionCount">--</span> 次</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- 导出报告 -->
+      <div class="bg-white rounded-xl p-6 card-shadow">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">导出报告</h3>
+        <p class="text-sm text-gray-600 mb-4">生成详细的血压分析报告，可导出为PDF或CSV格式。</p>
+        <div class="flex flex-wrap gap-4">
+          <button id="generatePdfReportBtn" class="btn-primary">
+            <i class="fa fa-file-pdf-o mr-2"></i>生成PDF报告
+          </button>
+          <button id="exportCsvBtn" class="btn-secondary">
+            <i class="fa fa-file-excel-o mr-2"></i>导出CSV数据
+          </button>
+          <button id="printReportBtn" class="btn-outline">
+            <i class="fa fa-print mr-2"></i>打印报告
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI健康建议标签页 -->
+    <div id="ai" class="tab-content hidden">
+      <div class="bg-white rounded-xl p-6 card-shadow mb-6">
+        <div class="flex items-center mb-6">
+          <div class="w-12 h-12 rounded-full bg-primary flex items-center justify-center mr-4">
+            <i class="fa fa-lightbulb-o text-white text-xl"></i>
+          </div>
+          <div>
+            <h3 class="text-xl font-semibold text-gray-700">AI健康助手</h3>
+            <p class="text-sm text-gray-500">基于您的血压数据提供个性化健康建议</p>
+          </div>
+        </div>
+        
+        <!-- AI分析状态 -->
+        <div id="aiAnalysisStatus" class="mb-6">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-sm font-medium text-gray-700">数据分析进度</span>
+            <span id="aiProgressPercentage" class="text-sm font-semibold text-primary">0%</span>
+          </div>
+          <div class="w-full bg-gray-200 rounded-full h-2.5">
+            <div id="aiProgressBar" class="bg-primary h-2.5 rounded-full" style="width: 0%"></div>
+          </div>
+        </div>
+        
+        <!-- AI建议内容 -->
+        <div id="aiRecommendations" class="space-y-6">
+          <!-- 加载状态 -->
+          <div id="aiLoadingState" class="py-10">
+            <div class="flex flex-col items-center justify-center">
+              <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mb-4"></div>
+              <p class="text-gray-500">AI正在分析您的健康数据...</p>
+            </div>
+          </div>
+          
+          <!-- AI建议将通过JavaScript动态添加 -->
+          <div id="aiContent" class="hidden space-y-6">
+            <!-- 健康状况总结 -->
+            <div class="p-4 bg-blue-50 rounded-lg">
+              <h4 class="text-lg font-semibold text-gray-800 mb-2">健康状况总结</h4>
+              <p id="healthSummary" class="text-gray-700"></p>
+            </div>
+            
+            <!-- 血压趋势分析 -->
+            <div>
+              <h4 class="text-lg font-semibold text-gray-800 mb-3">血压趋势分析</h4>
+              <div id="trendAnalysis" class="space-y-3"></div>
+            </div>
+            
+            <!-- 生活方式建议 -->
+            <div>
+              <h4 class="text-lg font-semibold text-gray-800 mb-3">生活方式建议</h4>
+              <div id="lifestyleRecommendations" class="space-y-3"></div>
+            </div>
+            
+            <!-- 饮食建议 -->
+            <div>
+              <h4 class="text-lg font-semibold text-gray-800 mb-3">饮食建议</h4>
+              <div id="dietRecommendations" class="space-y-3"></div>
+            </div>
+            
+            <!-- 运动建议 -->
+            <div>
+              <h4 class="text-lg font-semibold text-gray-800 mb-3">运动建议</h4>
+              <div id="exerciseRecommendations" class="space-y-3"></div>
+            </div>
+            
+            <!-- 风险预警 -->
+            <div id="riskWarnings" class="p-4 bg-red-50 rounded-lg hidden">
+              <h4 class="text-lg font-semibold text-gray-800 mb-2">⚠️ 风险预警</h4>
+              <div id="warningContent" class="space-y-2"></div>
+            </div>
+            
+            <!-- 医生咨询建议 -->
+            <div class="p-4 bg-yellow-50 rounded-lg">
+              <h4 class="text-lg font-semibold text-gray-800 mb-2">医生咨询建议</h4>
+              <p id="doctorAdvice" class="text-gray-700"></p>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 操作按钮 -->
+        <div class="flex justify-between mt-8">
+          <button id="refreshAiAnalysisBtn" class="btn-outline">
+            <i class="fa fa-refresh mr-2"></i>刷新分析
+          </button>
+          <button id="exportAiReportBtn" class="btn-primary">
+            <i class="fa fa-download mr-2"></i>导出建议
+          </button>
+        </div>
+      </div>
+      
+      <!-- 健康知识卡片 -->
+      <div class="bg-white rounded-xl p-6 card-shadow">
+        <h3 class="text-lg font-semibold text-gray-700 mb-4">健康知识库</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 border border-gray-200 rounded-lg hover:border-primary transition-colors cursor-pointer">
+            <h4 class="font-medium text-gray-800 mb-2">高血压基础知识</h4>
+            <p class="text-sm text-gray-600 mb-2">了解高血压的成因、症状和危害</p>
+            <div class="flex justify-end">
+              <i class="fa fa-arrow-right text-primary"></i>
+            </div>
+          </div>
+          <div class="p-4 border border-gray-200 rounded-lg hover:border-primary transition-colors cursor-pointer">
+            <h4 class="font-medium text-gray-800 mb-2">血压测量指南</h4>
+            <p class="text-sm text-gray-600 mb-2">正确测量血压的方法和注意事项</p>
+            <div class="flex justify-end">
+              <i class="fa fa-arrow-right text-primary"></i>
+            </div>
+          </div>
+          <div class="p-4 border border-gray-200 rounded-lg hover:border-primary transition-colors cursor-pointer">
+            <h4 class="font-medium text-gray-800 mb-2">饮食与血压</h4>
+            <p class="text-sm text-gray-600 mb-2">哪些食物有助于控制血压</p>
+            <div class="flex justify-end">
+              <i class="fa fa-arrow-right text-primary"></i>
+            </div>
+          </div>
+          <div class="p-4 border border-gray-200 rounded-lg hover:border-primary transition-colors cursor-pointer">
+            <h4 class="font-medium text-gray-800 mb-2">运动与血压</h4>
+            <p class="text-sm text-gray-600 mb-2">适合高血压患者的运动方式</p>
+            <div class="flex justify-end">
+              <i class="fa fa-arrow-right text-primary"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- 底部导航栏（移动端） -->
+  <footer class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-10">
+    <div class="flex justify-around">
+      <button class="footer-tab flex flex-col items-center py-2 px-4 active" data-tab="dashboard">
+        <i class="fa fa-dashboard text-primary"></i>
+        <span class="text-xs mt-1 text-primary">仪表盘</span>
+      </button>
+      <button class="footer-tab flex flex-col items-center py-2 px-4" data-tab="record">
+        <i class="fa fa-plus-circle text-gray-500"></i>
+        <span class="text-xs mt-1 text-gray-500">记录</span>
+      </button>
+      <button class="footer-tab flex flex-col items-center py-2 px-4" data-tab="history">
+        <i class="fa fa-history text-gray-500"></i>
+        <span class="text-xs mt-1 text-gray-500">历史</span>
+      </button>
+      <button class="footer-tab flex flex-col items-center py-2 px-4" data-tab="analysis">
+        <i class="fa fa-line-chart text-gray-500"></i>
+        <span class="text-xs mt-1 text-gray-500">分析</span>
+      </button>
+      <button class="footer-tab flex flex-col items-center py-2 px-4" data-tab="ai">
+        <i class="fa fa-lightbulb-o text-gray-500"></i>
+        <span class="text-xs mt-1 text-gray-500">AI建议</span>
+      </button>
+    </div>
+  </footer>
+
+  <!-- 模态框 -->
+  <!-- 设置模态框 -->
+  <div id="settingsModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+    <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-semibold text-gray-700">系统设置</h3>
+        <button class="close-modal text-gray-500 hover:text-gray-700">
+          <i class="fa fa-times text-xl"></i>
+        </button>
+      </div>
+      <form id="settingsForm" class="space-y-4">
+        <div>
+          <label for="userName" class="block text-sm font-medium text-gray-700 mb-2">用户名</label>
+          <input type="text" id="userName" class="input-field" placeholder="请输入您的姓名">
+        </div>
+        <div>
+          <label for="userAge" class="block text-sm font-medium text-gray-700 mb-2">年龄</label>
+          <input type="number" id="userAge" class="input-field" placeholder="请输入您的年龄">
+        </div>
+        <div>
+          <label for="userGender" class="block text-sm font-medium text-gray-700 mb-2">性别</label>
+          <select id="userGender" class="input-field">
+            <option value="">请选择</option>
+            <option value="male">男</option>
+            <option value="female">女</option>
+          </select>
+        </div>
+        <div>
+          <label for="userHeight" class="block text-sm font-medium text-gray-700 mb-2">身高 (cm)</label>
+          <input type="number" id="userHeight" class="input-field" placeholder="请输入您的身高">
+        </div>
+        <div>
+          <label for="userWeight" class="block text-sm font-medium text-gray-700 mb-2">体重 (kg)</label>
+          <input type="number" id="userWeight" class="input-field" placeholder="请输入您的体重">
+        </div>
+        <div class="border-t border-gray-200 pt-4">
+          <h4 class="text-sm font-medium text-gray-700 mb-2">健康目标</h4>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label for="targetSystolic" class="block text-xs text-gray-500 mb-1">目标收缩压 (mmHg)</label>
+              <input type="number" id="targetSystolic" class="input-field" placeholder="例如: 120">
+            </div>
+            <div>
+              <label for="targetDiastolic" class="block text-xs text-gray-500 mb-1">目标舒张压 (mmHg)</label>
+              <input type="number" id="targetDiastolic" class="input-field" placeholder="例如: 80">
+            </div>
+          </div>
+        </div>
+        <div class="border-t border-gray-200 pt-4">
+          <h4 class="text-sm font-medium text-gray-700 mb-2">健康状况</h4>
+          <div class="flex flex-wrap gap-2">
+            <label class="inline-flex items-center">
+              <input type="checkbox" name="healthConditions" value="diabetes" class="form-checkbox text-primary h-5 w-5">
+              <span class="ml-2 text-sm text-gray-700">糖尿病</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input type="checkbox" name="healthConditions" value="heartDisease" class="form-checkbox text-primary h-5 w-5">
+              <span class="ml-2 text-sm text-gray-700">心脏病</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input type="checkbox" name="healthConditions" value="kidneyDisease" class="form-checkbox text-primary h-5 w-5">
+              <span class="ml-2 text-sm text-gray-700">肾病</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input type="checkbox" name="healthConditions" value="stroke" class="form-checkbox text-primary h-5 w-5">
+              <span class="ml-2 text-sm text-gray-700">中风</span>
+            </label>
+            <label class="inline-flex items-center">
+              <input type="checkbox" name="healthConditions" value="none" class="form-checkbox text-primary h-5 w-5">
+              <span class="ml-2 text-sm text-gray-700">无</span>
+            </label>
+          </div>
+        </div>
+        <div class="border-t border-gray-200 pt-4">
+          <h4 class="text-sm font-medium text-gray-700 mb-2">通知设置</h4>
+          <div class="space-y-2">
+            <label class="inline-flex items-center justify-between w-full">
+              <span class="text-sm text-gray-700">异常血压提醒</span>
+              <div class="relative">
+                <input type="checkbox" id="abnormalAlert" class="sr-only peer" checked>
+                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+              </div>
+            </label>
+            <label class="inline-flex items-center justify-between w-full">
+              <span class="text-sm text-gray-700">测量提醒</span>
+              <div class="relative">
+                <input type="checkbox" id="measurementReminder" class="sr-only peer">
+                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+              </div>
+            </label>
+            <label class="inline-flex items-center justify-between w-full">
+              <span class="text-sm text-gray-700">健康报告提醒</span>
+              <div class="relative">
+                <input type="checkbox" id="reportReminder" class="sr-only peer" checked>
+                <div class="w-11 h-6 bg-gray-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-gray-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary"></div>
+              </div>
+            </label>
+          </div>
+        </div>
+        <div class="flex justify-end space-x-4 pt-4">
+          <button type="button" class="close-modal btn-outline">取消</button>
+          <button type="submit" class="btn-primary">保存设置</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 通知模态框 -->
+  <div id="notificationModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+    <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="text-xl font-semibold text-gray-700">通知中心</h3>
+        <button class="close-modal text-gray-500 hover:text-gray-700">
+          <i class="fa fa-times text-xl"></i>
+        </button>
+      </div>
+      <div id="notificationList" class="space-y-4 max-h-80 overflow-y-auto">
+        <!-- 通知将通过JavaScript动态添加 -->
+        <div class="text-center text-gray-500 py-8">
+          <i class="fa fa-bell-slash-o text-3xl mb-2"></i>
+          <p>暂无通知</p>
+        </div>
+      </div>
+      <div class="flex justify-between mt-6 pt-4 border-t border-gray-200">
+        <button id="markAllAsReadBtn" class="text-primary hover:text-primary-dark text-sm font-medium">
+          全部标为已读
+        </button>
+        <button id="clearAllNotificationsBtn" class="text-gray-500 hover:text-gray-700 text-sm font-medium">
+          清除全部
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 确认删除模态框 -->
+  <div id="confirmDeleteModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center hidden">
+    <div class="bg-white rounded-xl p-6 max-w-md w-full mx-4">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center mx-auto mb-4">
+          <i class="fa fa-trash text-danger text-2xl"></i>
+        </div>
+        <h3 class="text-xl font-semibold text-gray-700 mb-2">确认删除</h3>
+        <p class="text-gray-500" id="deleteConfirmMessage">您确定要删除这条记录吗？此操作无法撤销。</p>
+      </div>
+      <div class="flex justify-center space-x-4">
+        <button class="close-modal btn-outline">取消</button>
+        <button id="confirmDeleteBtn" class="btn-danger bg-danger hover:bg-red-700 text-white font-medium py-2 px-4 rounded-lg transition-all duration-300 transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-danger focus:ring-opacity-50">
+          确认删除
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成功提示 -->
+  <div id="successToast" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-success text-white px-6 py-3 rounded-lg shadow-lg flex items-center z-50 hidden">
+    <i class="fa fa-check-circle mr-2"></i>
+    <span id="successToastMessage">操作成功</span>
+  </div>
+
+  <!-- 错误提示 -->
+  <div id="errorToast" class="fixed bottom-20 left-1/2 transform -translate-x-1/2 bg-danger text-white px-6 py-3 rounded-lg shadow-lg flex items-center z-50 hidden">
+    <i class="fa fa-exclamation-circle mr-2"></i>
+    <span id="errorToastMessage">操作失败</span>
+  </div>
+
+  <script>
+    // 全局变量
+    let bloodPressureData = [];
+    let userSettings = {
+      name: '',
+      age: '',
+      gender: '',
+      height: '',
+      weight: '',
+      targetSystolic: 120,
+      targetDiastolic: 80,
+      healthConditions: [],
+      notifications: {
+        abnormalAlert: true,
+        measurementReminder: false,
+        reportReminder: true
+      }
+    };
+    let notifications = [];
+    let currentPage = 1;
+    const recordsPerPage = 10;
+    let currentTab = 'dashboard';
+    let recordToDelete = null;
+    let analysisDateRange = {
+      start: null,
+      end: null
+    };
+
+    // DOM 加载完成后执行
+    document.addEventListener('DOMContentLoaded', function() {
+      // 初始化应用
+      initApp();
+      
+      // 设置当前日期时间
+      const now = new Date();
+      const dateTimeString = now.toISOString().slice(0, 16);
+      document.getElementById('recordTime').value = dateTimeString;
+      
+      // 设置日期范围默认值
+      const today = new Date();
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(today.getDate() - 30);
+      
+      document.getElementById('dateRangeStart').valueAsDate = thirtyDaysAgo;
+      document.getElementById('dateRangeEnd').valueAsDate = today;
+      
+      analysisDateRange.start = thirtyDaysAgo;
+      analysisDateRange.end = today;
+      
+      // 绑定事件监听器
+      bindEventListeners();
+      
+      // 初始化图表
+      initCharts();
+      
+      // 模拟数据（实际应用中应从本地存储或API获取）
+      generateMockData();
+      
+      // 更新UI
+      updateUI();
+    });
+
+    // 初始化应用
+    function initApp() {
+      // 从本地存储加载数据
+      loadDataFromLocalStorage();
+      
+      // 初始化标签页
+      showTab('dashboard');
+    }
+
+    // 绑定事件监听器
+    function bindEventListeners() {
+      // 标签页切换
+      document.querySelectorAll('#tabs button').forEach(tab => {
+        tab.addEventListener('click', function() {
+          const tabId = this.getAttribute('data-tab');
+          showTab(tabId);
+        });
+      });
+      
+      // 底部导航切换
+      document.querySelectorAll('.footer-tab').forEach(tab => {
+        tab.addEventListener('click', function() {
+          const tabId = this.getAttribute('data-tab');
+          showTab(tabId);
+        });
+      });
+      
+      // 表单提交
+      document.getElementById('bloodPressureForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        saveBloodPressureRecord();
+      });
+      
+      // 重置表单
+      document.getElementById('resetFormBtn').addEventListener('click', function() {
+        document.getElementById('bloodPressureForm').reset();
+        
+        // 重置时间为当前时间
+        const now = new Date();
+        const dateTimeString = now.toISOString().slice(0, 16);
+        document.getElementById('recordTime').value = dateTimeString;
+      });
+      
+      // 设置按钮
+      document.getElementById('settingsBtn').addEventListener('click', function() {
+        showSettingsModal();
+      });
+      
+      // 快速设置按钮
+      document.getElementById('quickSettingsBtn').addEventListener('click', function() {
+        showSettingsModal();
+      });
+      
+      // 设置表单提交
+      document.getElementById('settingsForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        saveUserSettings();
+      });
+      
+      // 通知按钮
+      document.getElementById('notificationBtn').addEventListener('click', function() {
+        showNotificationModal();
+      });
+      
+      // 用户菜单按钮
+      document.getElementById('userMenuBtn').addEventListener('click', function() {
+        document.getElementById('userMenuDropdown').classList.toggle('hidden');
+      });
+      
+      // 点击其他地方关闭用户菜单
+      document.addEventListener('click', function(e) {
+        if (!document.getElementById('userMenu').contains(e.target)) {
+          document.getElementById('userMenuDropdown').classList.add('hidden');
+        }
+      });
+      
+      // 导出数据按钮
+      document.getElementById('exportDataBtn').addEventListener('click', function() {
+        exportDataAsCSV();
+      });
+      
+      // 清除数据按钮
+      document.getElementById('clearDataBtn').addEventListener('click', function() {
+        showClearDataConfirm();
+      });
+      
+      // 快速添加按钮
+      document.getElementById('quickAddBtn').addEventListener('click', function() {
+        showTab('record');
+      });
+      
+      // 快速导出按钮
+      document.getElementById('quickExportBtn').addEventListener('click', function() {
+        exportDataAsCSV();
+      });
+      
+      // 快速历史按钮
+      document.getElementById('quickHistoryBtn').addEventListener('click', function() {
+        showTab('history');
+      });
+      
+      // 查看详细统计按钮
+      document.getElementById('viewDetailedStatsBtn').addEventListener('click', function() {
+        showTab('analysis');
+      });
+      
+      // 时间筛选按钮
+      document.querySelectorAll('.time-filter-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.time-filter-btn').forEach(b => b.classList.remove('active'));
+          this.classList.add('active');
+          
+          const days = parseInt(this.getAttribute('data-days'));
+          updateTrendChart(days);
+        });
+      });
+      
+      // 应用日期范围按钮
+      document.getElementById('applyDateRangeBtn').addEventListener('click', function() {
+        const startDate = document.getElementById('dateRangeStart').value;
+        const endDate = document.getElementById('dateRangeEnd').value;
+        
+        if (!startDate || !endDate) {
+          showErrorToast('请选择开始和结束日期');
+          return;
+        }
+        
+        analysisDateRange.start = new Date(startDate);
+        analysisDateRange.end = new Date(endDate);
+        
+        if (analysisDateRange.start > analysisDateRange.end) {
+          showErrorToast('开始日期不能晚于结束日期');
+          return;
+        }
+        
+        updateAnalysisCharts();
+        updateAnalysisStats();
+      });
+      
+      // 生成PDF报告按钮
+      document.getElementById('generatePdfReportBtn').addEventListener('click', function() {
+        generatePdfReport();
+      });
+      
+      // 导出CSV按钮
+      document.getElementById('exportCsvBtn').addEventListener('click', function() {
+        exportDataAsCSV();
+      });
+      
+      // 打印报告按钮
+      document.getElementById('printReportBtn').addEventListener('click', function() {
+        printReport();
+      });
+      
+      // 刷新AI分析按钮
+      document.getElementById('refreshAiAnalysisBtn').addEventListener('click', function() {
+        runAiAnalysis();
+      });
+      
+      // 导出AI建议按钮
+      document.getElementById('exportAiReportBtn').addEventListener('click', function() {
+        exportAiRecommendations();
+      });
+      
+      // 历史记录搜索
+      document.getElementById('historySearch').addEventListener('input', function() {
+        currentPage = 1;
+        updateHistoryTable();
+      });
+      
+      // 历史记录筛选
+      document.getElementById('historyFilter').addEventListener('change', function() {
+        currentPage = 1;
+        updateHistoryTable();
+      });
+      
+      // 历史记录排序
+      document.getElementById('historySort').addEventListener('change', function() {
+        currentPage = 1;
+        updateHistoryTable();
+      });
+      
+      // 分页按钮
+      document.getElementById('prevPageBtn').addEventListener('click', function() {
+        if (currentPage > 1) {
+          currentPage--;
+          updateHistoryTable();
+        }
+      });
+      
+      document.getElementById('nextPageBtn').addEventListener('click', function() {
+        const filteredData = getFilteredAndSortedData();
+        const totalPages = Math.ceil(filteredData.length / recordsPerPage);
+        
+        if (currentPage < totalPages) {
+          currentPage++;
+          updateHistoryTable();
+        }
+      });
+      
+      // 关闭模态框按钮
+      document.querySelectorAll('.close-modal').forEach(btn => {
+        btn.addEventListener('click', function() {
+          document.querySelectorAll('.fixed.inset-0.bg-black.bg-opacity-50').forEach(modal => {
+            modal.classList.add('hidden');
+          });
+        });
+      });
+      
+      // 确认删除按钮
+      document.getElementById('confirmDeleteBtn').addEventListener('click', function() {
+        confirmDelete();
+      });
+      
+      // 标记所有通知为已读
+      document.getElementById('markAllAsReadBtn').addEventListener('click', function() {
+        markAllNotificationsAsRead();
+      });
+      
+      // 清除所有通知
+      document.getElementById('clearAllNotificationsBtn').addEventListener('click', function() {
+        clearAllNotifications();
+      });
+    }
+
+    // 初始化图表
+    function initCharts() {
+      // 趋势图表
+      const trendCtx = document.getElementById('trendChart').getContext('2d');
+      window.trendChart = new Chart(trendCtx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: '收缩压',
+              data: [],
+              borderColor: '#1E88E5',
+              backgroundColor: 'rgba(30, 136, 229, 0.1)',
+              borderWidth: 2,
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: '舒张压',
+              data: [],
+              borderColor: '#F44336',
+              backgroundColor: 'rgba(244, 67, 54, 0.1)',
+              borderWidth: 2,
+              tension: 0.3,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                display: false
+              }
+            },
+            y: {
+              beginAtZero: false,
+              min: 40,
+              max: 180,
+              ticks: {
+                stepSize: 20
+              }
+            }
+          }
+        }
+      });
+      
+      // 分析趋势图表
+      const analysisTrendCtx = document.getElementById('analysisTrendChart').getContext('2d');
+      window.analysisTrendChart = new Chart(analysisTrendCtx, {
+        type: 'line',
+        data: {
+          labels: [],
+          datasets: [
+            {
+              label: '收缩压',
+              data: [],
+              borderColor: '#1E88E5',
+              backgroundColor: 'rgba(30, 136, 229, 0.1)',
+              borderWidth: 2,
+              tension: 0.3,
+              fill: true
+            },
+            {
+              label: '舒张压',
+              data: [],
+              borderColor: '#F44336',
+              backgroundColor: 'rgba(244, 67, 54, 0.1)',
+              borderWidth: 2,
+              tension: 0.3,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+            },
+            tooltip: {
+              mode: 'index',
+              intersect: false,
+            }
+          },
+          scales: {
+            x: {
+              grid: {
+                display: false
+              }
+            },
+            y: {
+              beginAtZero: false,
+              min: 40,
+              max: 180,
+              ticks: {
+                stepSize: 20
+              }
+            }
+          }
+        }
+      });
+      
+      // 散点图表
+      const scatterCtx = document.getElementById('scatterChart').getContext('2d');
+      window.scatterChart = new Chart(scatterCtx, {
+        type: 'scatter',
+        data: {
+          datasets: [
+            {
+              label: '血压数据',
+              data: [],
+              backgroundColor: function(context) {
+                const value = context.raw;
+                const systolic = value.x;
+                const diastolic = value.y;
+                
+                if (systolic < 90 || diastolic < 60) {
+                  return '#2196F3'; // 低血压 - 蓝色
+                } else if (systolic <= 120 && diastolic <= 80) {
+                  return '#4CAF50'; // 正常 - 绿色
+                } else if (systolic <= 140 && diastolic <= 90) {
+                  return '#FFC107'; // 偏高 - 黄色
+                } else {
+                  return '#F44336'; // 高血压 - 红色
+                }
+              },
+              borderColor: 'rgba(0, 0, 0, 0.1)',
+              borderWidth: 1,
+              pointRadius: 6,
+              pointHoverRadius: 8
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              display: false
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const value = context.raw;
+                  const date = new Date(value.timestamp);
+                  return `${date.toLocaleDateString()} ${date.toLocaleTimeString()}: ${value.x}/${value.y} mmHg`;
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: '收缩压 (mmHg)'
+              },
+              min: 70,
+              max: 180
+            },
+            y: {
+              title: {
+                display: true,
+                text: '舒张压 (mmHg)'
+              },
+              min: 40,
+              max: 120
+            }
+          }
+        }
+      });
+    }
+
+    // 生成模拟数据
+    function generateMockData() {
+      // 如果已有数据，则不生成模拟数据
+      if (bloodPressureData.length > 0) return;
+      
+      const now = new Date();
+      const mockData = [];
+      
+      // 生成过去30天的数据
+      for (let i = 29; i >= 0; i--) {
+        const date = new Date();
+        date.setDate(now.getDate() - i);
+        
+        // 每天生成1-3条记录
+        const recordsCount = Math.floor(Math.random() * 3) + 1;
+        
+        for (let j = 0; j < recordsCount; j++) {
+          // 随机时间
+          const hours = Math.floor(Math.random() * 24);
+          const minutes = Math.floor(Math.random() * 60);
+          date.setHours(hours, minutes, 0, 0);
+          
+          // 生成随机血压数据（模拟正常、偏高和偏高的情况）
+          let systolic, diastolic, pulse;
+          const rand = Math.random();
+          
+          if (rand < 0.6) {
+            // 正常血压
+            systolic = Math.floor(Math.random() * 20) + 110; // 110-130
+            diastolic = Math.floor(Math.random() * 15) + 70; // 70-85
+          } else if (rand < 0.85) {
+            // 血压偏高
+            systolic = Math.floor(Math.random() * 20) + 130; // 130-150
+            diastolic = Math.floor(Math.random() * 15) + 85; // 85-100
+          } else {
+            // 高血压
+            systolic = Math.floor(Math.random() * 30) + 150; // 150-180
+            diastolic = Math.floor(Math.random() * 20) + 100; // 100-120
+          }
+          
+          pulse = Math.floor(Math.random() * 30) + 60; // 60-90
+          
+          // 随机标签
+          const allTags = ['早晨', '中午', '晚上', '饭前', '饭后', '运动后', '服药后'];
+          const tags = [];
+          const tagCount = Math.floor(Math.random() * 2) + 1;
+          
+          for (let k = 0; k < tagCount; k++) {
+            const randomTag = allTags[Math.floor(Math.random() * allTags.length)];
+            if (!tags.includes(randomTag)) {
+              tags.push(randomTag);
+            }
+          }
+          
+          // 添加一些备注
+          let note = '';
+          if (Math.random() > 0.7) {
+            const notes = [
+              '测量前进行了轻度运动',
+              '今天感觉有点疲劳',
+              '睡眠质量良好',
+              '工作压力较大',
+              '饮食偏咸',
+              '饮水较多'
+            ];
+            note = notes[Math.floor(Math.random() * notes.length)];
+          }
+          
+          mockData.push({
+            id: `mock-${i}-${j}`,
+            timestamp: date.getTime(),
+            systolic: systolic,
+            diastolic: diastolic,
+            pulse: pulse,
+            note: note,
+            tags: tags
+          });
+        }
+      }
+      
+      // 按时间排序
+      mockData.sort((a, b) => a.timestamp - b.timestamp);
+      
+      // 添加到全局数据
+      bloodPressureData = mockData;
+      
+      // 保存到本地存储
+      saveDataToLocalStorage();
+      
+      // 生成一些通知
+      generateMockNotifications();
+    }
+
+    // 生成模拟通知
+    function generateMockNotifications() {
+      const now = new Date();
+      
+      notifications = [
+        {
+          id: '1',
+          type: 'warning',
+          title: '血压异常提醒',
+          message: '您的血压读数偏高，请注意休息并咨询医生。',
+          timestamp: now.getTime() - 3600000, // 1小时前
+          read: false
+        },
+        {
+          id: '2',
+          type: 'info',
+          title: '测量提醒',
+          message: '现在是您通常测量血压的时间。',
+          timestamp: now.getTime() - 7200000, // 2小时前
+          read: false
+        },
+        {
+          id: '3',
+          type: 'success',
+          title: '健康周报',
+          message: '您的本周健康报告已生成，点击查看详情。',
+          timestamp: now.getTime() - 86400000, // 1天前
+          read: true
+        }
+      ];
+      
+      // 更新通知徽章
+      updateNotificationBadge();
+    }
+
+    // 显示标签页
+    function showTab(tabId) {
+      // 隐藏所有标签页内容
+      document.querySelectorAll('.tab-content').forEach(tab => {
+        tab.classList.add('hidden');
+      });
+      
+      // 显示选中的标签页内容
+      document.getElementById(tabId).classList.remove('hidden');
+      
+      // 更新顶部导航栏标签状态
+      document.querySelectorAll('#tabs button').forEach(tab => {
+        if (tab.getAttribute('data-tab') === tabId) {
+          tab.classList.remove('tab-inactive');
+          tab.classList.add('tab-active');
+          tab.setAttribute('aria-selected', 'true');
+        } else {
+          tab.classList.remove('tab-active');
+          tab.classList.add('tab-inactive');
+          tab.setAttribute('aria-selected', 'false');
+        }
+      });
+      
+      // 更新底部导航栏标签状态
+      document.querySelectorAll('.footer-tab').forEach(tab => {
+        if (tab.getAttribute('data-tab') === tabId) {
+          tab.classList.add('active');
+          tab.querySelector('i').classList.remove('text-gray-500');
+          tab.querySelector('i').classList.add('text-primary');
+          tab.querySelector('span').classList.remove('text-gray-500');
+          tab.querySelector('span').classList.add('text-primary');
+        } else {
+          tab.classList.remove('active');
+          tab.querySelector('i').classList.remove('text-primary');
+          tab.querySelector('i').classList.add('text-gray-500');
+          tab.querySelector('span').classList.remove('text-primary');
+          tab.querySelector('span').classList.add('text-gray-500');
+        }
+      });
+      
+      // 更新当前标签页
+      currentTab = tabId;
+      
+      // 根据标签页执行特定操作
+      switch (tabId) {
+        case 'dashboard':
+          updateDashboard();
+          break;
+        case 'history':
+          updateHistoryTable();
+          break;
+        case 'analysis':
+          updateAnalysisCharts();
+          updateAnalysisStats();
+          break;
+        case 'ai':
+          runAiAnalysis();
+          break;
+      }
+    }
+
+    // 更新仪表盘
+    function updateDashboard() {
+      // 如果没有数据，显示默认值
+      if (bloodPressureData.length === 0) {
+        document.getElementById('currentSystolic').textContent = '--';
+        document.getElementById('currentDiastolic').textContent = '--';
+        document.getElementById('lastUpdateTime').textContent = '最后更新: 暂无数据';
+        
+        // 更新健康状态
+        document.getElementById('healthStatusIcon').innerHTML = '<i class="fa fa-question text-4xl text-gray-400"></i>';
+        document.getElementById('healthStatusText').textContent = '暂无数据';
+        document.getElementById('healthStatusDesc').textContent = '请先记录您的血压数据';
+        
+        // 更新统计信息
+        document.getElementById('weeklyAvg').textContent = '--/-- mmHg';
+        document.getElementById('weeklyAvgProgress').style.width = '0%';
+        document.getElementById('normalRate').textContent = '--%';
+        document.getElementById('normalRateProgress').style.width = '0%';
+        document.getElementById('abnormalCount').textContent = '-- 次';
+        document.getElementById('abnormalCountProgress').style.width = '0%';
+        
+        // 更新趋势图表
+        updateTrendChart(7);
+        
+        return;
+      }
+      
+      // 获取最新的血压记录
+      const latestRecord = bloodPressureData[bloodPressureData.length - 1];
+      
+      // 更新当前血压显示
+      document.getElementById('currentSystolic').textContent = latestRecord.systolic;
+      document.getElementById('currentDiastolic').textContent = latestRecord.diastolic;
+      
+      // 更新最后更新时间
+      const updateTime = new Date(latestRecord.timestamp);
+      document.getElementById('lastUpdateTime').textContent = `最后更新: ${updateTime.toLocaleString()}`;
+      
+      // 更新仪表盘圆弧
+      updateGaugeArcs(latestRecord.systolic, latestRecord.diastolic);
+      
+      // 更新健康状态
+      updateHealthStatus(latestRecord.systolic, latestRecord.diastolic);
+      
+      // 更新统计信息
+      updateStatistics();
+      
+      // 更新趋势图表
+      updateTrendChart(7);
+      
+      // 更新快速记录
+      updateQuickRecord();
+    }
+
+    // 更新仪表盘圆弧
+    function updateGaugeArcs(systolic, diastolic) {
+      // 收缩压圆弧（范围：70-180）
+      const systolicPercentage = Math.min(Math.max((systolic - 70) / (180 - 70), 0), 1);
+      const systolicLength = 283 * systolicPercentage;
+      document.getElementById('systolicArc').style.strokeDasharray = `${systolicLength} 283`;
+      
+      // 舒张压圆弧（范围：40-120）
+      const diastolicPercentage = Math.min(Math.max((diastolic - 40) / (120 - 40), 0), 1);
+      const diastolicLength = 283 * diastolicPercentage;
+      document.getElementById('diastolicArc').style.strokeDasharray = `${diastolicLength} 283`;
+    }
+
+    // 更新健康状态
+    function updateHealthStatus(systolic, diastolic) {
+      const healthStatusIcon = document.getElementById('healthStatusIcon');
+      const healthStatusText = document.getElementById('healthStatusText');
+      const healthStatusDesc = document.getElementById('healthStatusDesc');
+      
+      if (systolic < 90 || diastolic < 60) {
+        // 低血压
+        healthStatusIcon.className = 'w-24 h-24 rounded-full flex items-center justify-center mb-4 bg-blue-100';
+        healthStatusIcon.innerHTML = '<i class="fa fa-arrow-down text-info text-4xl"></i>';
+        healthStatusText.className = 'text-xl font-bold text-info mb-2';
+        healthStatusText.textContent = '低血压';
+        healthStatusDesc.textContent = '您的血压偏低，如有头晕等症状请咨询医生';
+      } else if (systolic <= 120 && diastolic <= 80) {
+        // 正常血压
+        healthStatusIcon.className = 'w-24 h-24 rounded-full flex items-center justify-center mb-4 bg-green-100';
+        healthStatusIcon.innerHTML = '<i class="fa fa-check text-success text-4xl"></i>';
+        healthStatusText.className = 'text-xl font-bold text-success mb-2';
+        healthStatusText.textContent = '正常';
+        healthStatusDesc.textContent = '您的血压在正常范围内，请继续保持';
+      } else if (systolic <= 140 && diastolic <= 90) {
+        // 血压偏高
+        healthStatusIcon.className = 'w-24 h-24 rounded-full flex items-center justify-center mb-4 bg-yellow-100';
+        healthStatusIcon.innerHTML = '<i class="fa fa-exclamation text-warning text-4xl"></i>';
+        healthStatusText.className = 'text-xl font-bold text-warning mb-2';
+        healthStatusText.textContent = '偏高';
+        healthStatusDesc.textContent = '您的血压略高于正常范围，请注意监测';
+      } else {
+        // 高血压
+        healthStatusIcon.className = 'w-24 h-24 rounded-full flex items-center justify-center mb-4 bg-red-100';
+        healthStatusIcon.innerHTML = '<i class="fa fa-exclamation-triangle text-danger text-4xl"></i>';
+        healthStatusText.className = 'text-xl font-bold text-danger mb-2';
+        healthStatusText.textContent = '高血压';
+        healthStatusDesc.textContent = '您的血压明显偏高，建议咨询医生';
+      }
+    }
+
+    // 更新统计信息
+    function updateStatistics() {
+      // 获取最近7天的数据
+      const now = new Date();
+      const sevenDaysAgo = new Date();
+      sevenDaysAgo.setDate(now.getDate() - 7);
+      
+      const recentData = bloodPressureData.filter(record => {
+        const recordDate = new Date(record.timestamp);
+        return recordDate >= sevenDaysAgo && recordDate <= now;
+      });
+      
+      if (recentData.length === 0) {
+        document.getElementById('weeklyAvg').textContent = '--/-- mmHg';
+        document.getElementById('weeklyAvgProgress').style.width = '0%';
+        document.getElementById('normalRate').textContent = '--%';
+        document.getElementById('normalRateProgress').style.width = '0%';
+        document.getElementById('abnormalCount').textContent = '-- 次';
+        document.getElementById('abnormalCountProgress').style.width = '0%';
+        return;
+      }
+      
+      // 计算平均血压
+      const avgSystolic = Math.round(recentData.reduce((sum, record) => sum + record.systolic, 0) / recentData.length);
+      const avgDiastolic = Math.round(recentData.reduce((sum, record) => sum + record.diastolic, 0) / recentData.length);
+      
+      document.getElementById('weeklyAvg').textContent = `${avgSystolic}/${avgDiastolic} mmHg`;
+      
+      // 计算平均血压进度条（基于目标血压）
+      const targetSystolic = userSettings.targetSystolic || 120;
+      const targetDiastolic = userSettings.targetDiastolic || 80;
+      
+      const avgDiff = Math.abs(avgSystolic - targetSystolic) + Math.abs(avgDiastolic - targetDiastolic);
+      const maxDiff = 100; // 最大差值
+      const avgProgress = Math.max(0, 100 - (avgDiff / maxDiff * 100));
+      
+      document.getElementById('weeklyAvgProgress').style.width = `${avgProgress}%`;
+      
+      // 计算正常率
+      const normalCount = recentData.filter(record => 
+        record.systolic <= 120 && record.diastolic <= 80
+      ).length;
+      
+      const normalRate = Math.round((normalCount / recentData.length) * 100);
+      document.getElementById('normalRate').textContent = `${normalRate}%`;
+      document.getElementById('normalRateProgress').style.width = `${normalRate}%`;
+      
+      // 计算异常次数
+      const abnormalCount = recentData.filter(record => 
+        record.systolic > 140 || record.diastolic > 90 || record.systolic < 90 || record.diastolic < 60
+      ).length;
+      
+      document.getElementById('abnormalCount').textContent = `${abnormalCount} 次`;
+      
+      // 异常次数进度条（最多10次）
+      const abnormalProgress = Math.min(abnormalCount * 10, 100);
+      document.getElementById('abnormalCountProgress').style.width = `${abnormalProgress}%`;
+    }
+
+    // 更新趋势图表
+    function updateTrendChart(days) {
+      const now = new Date();
+      const startDate = new Date();
+      startDate.setDate(now.getDate() - days);
+      
+      // 筛选指定时间范围内的数据
+      const filteredData = bloodPressureData.filter(record => {
+        const recordDate = new Date(record.timestamp);
+        return recordDate >= startDate && recordDate <= now;
+      });
+      
+      // 如果没有数据，显示空图表
+      if (filteredData.length === 0) {
+        window.trendChart.data.labels = [];
+        window.trendChart.data.datasets[0].data = [];
+        window.trendChart.data.datasets[1].data = [];
+        window.trendChart.update();
+        return;
+      }
+      
+      // 按日期分组数据
+      const groupedData = {};
+      
+      filteredData.forEach(record => {
+        const date = new Date(record.timestamp);
+        const dateKey = date.toISOString().split('T')[0]; // YYYY-MM-DD
+        
+        if (!groupedData[dateKey]) {
+          groupedData[dateKey] = {
+            systolic: [],
+            diastolic: [],
+            date: date
+          };
+        }
+        
+        groupedData[dateKey].systolic.push(record.systolic);
+        groupedData[dateKey].diastolic.push(record.diastolic);
+      });
+      
+      // 计算每天的平均血压
+      const dates = Object.keys(groupedData).sort();
+      const avgSystolicData = [];
+      const avgDiastolicData = [];
+      const labels = [];
+      
+      dates.forEach(dateKey => {
+        const dayData = groupedData[dateKey];
+        const avgSystolic = Math.round(dayData.systolic.reduce((sum, val) => sum + val, 0) / dayData.systolic.length);
+        const avgDiastolic = Math.round(dayData.diastolic.reduce((sum, val) => sum + val, 0) / dayData.diastolic.length);
+        
+        avgSystolicData.push(avgSystolic);
+        avgDiastolicData.push(avgDiastolic);
+        
+        // 格式化日期标签
+        const date = new Date(dateKey);
+        labels.push(`${date.getMonth() + 1}/${date.getDate()}`);
+      });
+      
+      // 更新图表数据
+      window.trendChart.data.labels = labels;
+      window.trendChart.data.datasets[0].data = avgSystolicData;
+      window.trendChart.data.datasets[1].data = avgDiastolicData;
+      
+      // 更新图表
+      window.trendChart.update();
+    }
+
+    // 更新快速记录
+    function updateQuickRecord() {
+      const quickRecordContainer = document.getElementById('quickRecordContainer');
+      
+      if (bloodPressureData.length === 0) {
+        quickRecordContainer.innerHTML = `
+          <div class="text-center text-gray-500 py-8">
+            <i class="fa fa-info-circle text-3xl mb-2"></i>
+            <p>暂无记录数据，请先添加一条完整记录</p>
+          </div>
+        `;
+        return;
+      }
+      
+      // 获取最新的记录
+      const latestRecord = bloodPressureData[bloodPressureData.length - 1];
+      const latestDate = new Date(latestRecord.timestamp);
+      
+      // 生成快速记录表单
+      quickRecordContainer.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex justify-between items-center">
+            <span class="text-sm font-medium text-gray-700">上次记录时间</span>
+            <span class="text-sm text-gray-500">${latestDate.toLocaleString()}</span>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label for="quickSystolic" class="block text-sm font-medium text-gray-700 mb-2">收缩压 (mmHg)</label>
+              <input type="number" id="quickSystolic" class="input-field" value="${latestRecord.systolic}" placeholder="请输入收缩压">
+            </div>
+            <div>
+              <label for="quickDiastolic" class="block text-sm font-medium text-gray-700 mb-2">舒张压 (mmHg)</label>
+              <input type="number" id="quickDiastolic" class="input-field" value="${latestRecord.diastolic}" placeholder="请输入舒张压">
+            </div>
+          </div>
+          <div>
+            <label for="quickPulse" class="block text-sm font-medium text-gray-700 mb-2">脉搏 (次/分)</label>
+            <input type="number" id="quickPulse" class="input-field" value="${latestRecord.pulse}" placeholder="请输入脉搏">
+          </div>
+          <div class="flex justify-end">
+            <button id="saveQuickRecordBtn" class="btn-primary">
+              <i class="fa fa-save mr-2"></i>快速保存
+            </button>
+          </div>
+        </div>
+      `;
+      
+      // 绑定快速保存按钮事件
+      document.getElementById('saveQuickRecordBtn').addEventListener('click', function() {
+        saveQuickRecord();
+      });
+    }
+
+    // 保存快速记录
+    function saveQuickRecord() {
+      const systolic = parseInt(document.getElementById('quickSystolic').value);
+      const diastolic = parseInt(document.getElementById('quickDiastolic').value);
+      const pulse = parseInt(document.getElementById('quickPulse').value);
+      
+      // 验证输入
+      if (isNaN(systolic) || systolic < 70 || systolic > 250) {
+        showErrorToast('请输入有效的收缩压（70-250 mmHg）');
+        return;
+      }
+      
+      if (isNaN(diastolic) || diastolic < 40 || diastolic > 150) {
+        showErrorToast('请输入有效的舒张压（40-150 mmHg）');
+        return;
+      }
+      
+      if (isNaN(pulse) || pulse < 40 || pulse > 200) {
+        showErrorToast('请输入有效的脉搏（40-200 次/分）');
+        return;
+      }
+      
+      // 创建新记录
+      const now = new Date();
+      const newRecord = {
+        id: `record-${now.getTime()}`,
+        timestamp: now.getTime(),
+        systolic: systolic,
+        diastolic: diastolic,
+        pulse: pulse,
+        note: '',
+        tags: []
+      };
+      
+      // 添加到数据数组
+      bloodPressureData.push(newRecord);
+      
+      // 保存到本地存储
+      saveDataToLocalStorage();
+      
+      // 显示成功提示
+      showSuccessToast('快速记录保存成功');
+      
+      // 检查是否需要添加异常血压通知
+      checkAbnormalBloodPressure(newRecord);
+      
+      // 更新UI
+      updateDashboard();
+      updateHistoryTable();
+    }
+
+    // 保存血压记录
+    function saveBloodPressureRecord() {
+      const systolic = parseInt(document.getElementById('systolic').value);
+      const diastolic = parseInt(document.getElementById('diastolic').value);
+      const pulse = parseInt(document.getElementById('pulse').value) || null;
+      const recordTime = document.getElementById('recordTime').value;
+      const note = document.getElementById('note').value;
+      
+      // 获取选中的标签
+      const tags = [];
+      document.querySelectorAll('input[name="tags"]:checked').forEach(checkbox => {
+        tags.push(checkbox.value);
+      });
+      
+      // 验证输入
+      if (isNaN(systolic) || systolic < 70 || systolic > 250) {
+        showErrorToast('请输入有效的收缩压（70-250 mmHg）');
+        return;
+      }
+      
+      if (isNaN(diastolic) || diastolic < 40 || diastolic > 150) {
+        showErrorToast('请输入有效的舒张压（40-150 mmHg）');
+        return;
+      }
+      
+      if (pulse !== null && (pulse < 40 || pulse > 200)) {
+        showErrorToast('请输入有效的脉搏（40-200 次/分）');
+        return;
+      }
+      
+      if (!recordTime) {
+        showErrorToast('请选择测量时间');
+        return;
+      }
+      
+      // 创建新记录
+      const recordTimeStamp = new Date(recordTime).getTime();
+      const newRecord = {
+        id: `record-${recordTimeStamp}`,
+        timestamp: recordTimeStamp,
+        systolic: systolic,
+        diastolic: diastolic,
+        pulse: pulse,
+        note: note,
+        tags: tags
+      };
+      
+      // 添加到数据数组
+      bloodPressureData.push(newRecord);
+      
+      // 按时间排序
+      bloodPressureData.sort((a, b) => a.timestamp - b.timestamp);
+      
+      // 保存到本地存储
+      saveDataToLocalStorage();
+      
+      // 重置表单
+      document.getElementById('bloodPressureForm').reset();
+      
+      // 设置当前时间
+      const now = new Date();
+      const dateTimeString = now.toISOString().slice(0, 16);
+      document.getElementById('recordTime').value = dateTimeString;
+      
+      // 显示成功提示
+      showSuccessToast('记录保存成功');
+      
+      // 检查是否需要添加异常血压通知
+      checkAbnormalBloodPressure(newRecord);
+      
+      // 更新UI
+      updateDashboard();
+      updateHistoryTable();
+    }
+
+    // 检查异常血压并添加通知
+    function checkAbnormalBloodPressure(record) {
+      const { systolic, diastolic } = record;
+      
+      // 如果通知设置关闭，不添加通知
+      if (!userSettings.notifications.abnormalAlert) return;
+      
+      // 检查是否异常
+      if (systolic > 140 || diastolic > 90) {
+        // 高血压
+        addNotification({
+          type: 'warning',
+          title: '血压异常提醒',
+          message: `您的血压读数偏高（${systolic}/${diastolic} mmHg），请注意休息并咨询医生。`,
+          timestamp: Date.now(),
+          read: false
+        });
+      } else if (systolic < 90 || diastolic < 60) {
+        // 低血压
+        addNotification({
+          type: 'warning',
+          title: '血压异常提醒',
+          message: `您的血压读数偏低（${systolic}/${diastolic} mmHg），如有头晕等症状请咨询医生。`,
+          timestamp: Date.now(),
+          read: false
+        });
+      }
+    }
+
+    // 更新历史记录表格
+    function updateHistoryTable() {
+      const tableBody = document.getElementById('historyTableBody');
+      const filteredData = getFilteredAndSortedData();
+      
+      // 计算分页
+      const totalPages = Math.ceil(filteredData.length / recordsPerPage);
+      const startIndex = (currentPage - 1) * recordsPerPage;
+      const endIndex = startIndex + recordsPerPage;
+      const paginatedData = filteredData.slice(startIndex, endIndex);
+      
+      // 更新分页信息
+      document.getElementById('showingRecords').textContent = paginatedData.length;
+      document.getElementById('totalRecords').textContent = filteredData.length;
+      
+      // 更新分页按钮状态
+      document.getElementById('prevPageBtn').disabled = currentPage === 1;
+      document.getElementById('nextPageBtn').disabled = currentPage === totalPages;
+      
+      // 如果没有数据，显示空状态
+      if (paginatedData.length === 0) {
+        tableBody.innerHTML = `
+          <tr>
+            <td colspan="7" class="px-6 py-10 text-center text-gray-500">
+              <i class="fa fa-folder-open-o text-3xl mb-2"></i>
+              <p>暂无记录</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+      
+      // 生成表格行
+      let tableHTML = '';
+      
+      paginatedData.forEach(record => {
+        const date = new Date(record.timestamp);
+        const formattedDate = date.toLocaleString();
+        const status = getBloodPressureStatus(record.systolic, record.diastolic);
+        const statusClass = getStatusClass(status);
+        
+        tableHTML += `
+          <tr class="hover:bg-gray-50">
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900">${formattedDate}</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900 font-medium">${record.systolic}</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900 font-medium">${record.diastolic}</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900">${record.pulse || '-'}</div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">
+                ${status}
+              </span>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap">
+              <div class="text-sm text-gray-900">
+                ${record.tags.length > 0 ? record.tags.join(', ') : '-'}
+              </div>
+            </td>
+            <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
+              <div class="flex justify-end space-x-2">
+                <button class="text-primary hover:text-primary-dark view-record" data-id="${record.id}">
+                  <i class="fa fa-eye"></i>
+                </button>
+                <button class="text-gray-500 hover:text-gray-700 edit-record" data-id="${record.id}">
+                  <i class="fa fa-pencil"></i>
+                </button>
+                <button class="text-danger hover:text-red-700 delete-record" data-id="${record.id}">
+                  <i class="fa fa-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      });
+      
+      tableBody.innerHTML = tableHTML;
+      
+      // 绑定行操作按钮事件
+      document.querySelectorAll('.view-record').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const recordId = this.getAttribute('data-id');
+          viewRecord(recordId);
+        });
+      });
+      
+      document.querySelectorAll('.edit-record').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const recordId = this.getAttribute('data-id');
+          editRecord(recordId);
+        });
+      });
+      
+      document.querySelectorAll('.delete-record').forEach(btn => {
+        btn.addEventListener('click', function() {
+          const recordId = this.getAttribute('data-id');
+          confirmDeleteRecord(recordId);
+        });
+      });
+    }
+
+    // 获取筛选和排序后的数据
+    function getFilteredAndSortedData() {
+      const searchTerm = document.getElementById('historySearch').value.toLowerCase();
+      const filterValue = document.getElementById('historyFilter').value;
+      const sortValue = document.getElementById('historySort').value;
+      
+      // 筛选数据
+      let filteredData = bloodPressureData.filter(record => {
+        // 搜索筛选
+        const matchesSearch = !searchTerm || 
+          record.note.toLowerCase().includes(searchTerm) || 
+          record.tags.some(tag => tag.toLowerCase().includes(searchTerm)) ||
+          record.systolic.toString().includes(searchTerm) ||
+          record.diastolic.toString().includes(searchTerm);
+        
+        // 状态筛选
+        let matchesFilter = true;
+        if (filterValue !== 'all') {
+          const status = getBloodPressureStatus(record.systolic, record.diastolic);
+          matchesFilter = (filterValue === 'normal' && status === '正常') ||
+                         (filterValue === 'elevated' && status === '偏高') ||
+                         (filterValue === 'hypertension' && status === '高血压') ||
+                         (filterValue === 'hypotension' && status === '低血压');
+        }
+        
+        return matchesSearch && matchesFilter;
+      });
+      
+      // 排序数据
+      filteredData.sort((a, b) => {
+        switch (sortValue) {
+          case 'newest':
+            return b.timestamp - a.timestamp;
+          case 'oldest':
+            return a.timestamp - b.timestamp;
+          case 'highest':
+            return (b.systolic + b.diastolic) - (a.systolic + a.diastolic);
+          case 'lowest':
+            return (a.systolic + a.diastolic) - (b.systolic + b.diastolic);
+          default:
+            return b.timestamp - a.timestamp;
+        }
+      });
+      
+      return filteredData;
+    }
+
+    // 获取血压状态
+    function getBloodPressureStatus(systolic, diastolic) {
+      if (systolic < 90 || diastolic < 60) {
+        return '低血压';
+      } else if (systolic <= 120 && diastolic <= 80) {
+        return '正常';
+      } else if (systolic <= 140 && diastolic <= 90) {
+        return '偏高';
+      } else {
+        return '高血压';
+      }
+    }
+
+    // 获取状态样式类
+    function getStatusClass(status) {
+      switch (status) {
+        case '正常':
+          return 'bg-green-100 text-green-800';
+        case '偏高':
+          return 'bg-yellow-100 text-yellow-800';
+        case '高血压':
+          return 'bg-red-100 text-red-800';
+        case '低血压':
+          return 'bg-blue-100 text-blue-800';
+        default:
+          return 'bg-gray-100 text-gray-800';
+      }
+    }
+
+    // 确认删除记录
+    function confirmDeleteRecord(recordId) {
+      recordToDelete = recordId;
+      document.getElementById('confirmDeleteModal').classList.remove('hidden');
+    }
+
+    // 确认删除
+    function confirmDelete() {
+      if (!recordToDelete) return;
+      
+      // 从数据数组中删除记录
+      bloodPressureData = bloodPressureData.filter(record => record.id !== recordToDelete);
+      
+      // 保存到本地存储
+      saveDataToLocalStorage();
+      
+      // 关闭模态框
+      document.getElementById('confirmDeleteModal').classList.add('hidden');
+      
+      // 显示成功提示
+      showSuccessToast('记录已删除');
+      
+      // 更新UI
+      updateDashboard();
+      updateHistoryTable();
+      
+      // 重置删除记录ID
+      recordToDelete = null;
+    }
+
+    // 更新分析图表
+    function updateAnalysisCharts() {
+      const startDate = analysisDateRange.start;
+      const endDate = analysisDateRange.end;
+      
+      // 筛选日期范围内的数据
+      const filteredData = bloodPressureData.filter(record => {
+        const recordDate = new Date(record.timestamp);
+        return recordDate >= startDate && recordDate <= endDate;
+      });
+      
+      // 更新趋势图表
+      updateAnalysisTrendChart(filteredData);
+      
+      // 更新散点图表
+      updateScatterChart(filteredData);
+    }
+
+    // 更新分析趋势图表
+    function updateAnalysisTrendChart(filteredData) {
+      if (filteredData.length === 0) {
+        window.analysisTrendChart.data.labels = [];
+        window.analysisTrendChart.data.datasets[0].data = [];
+        window.analysisTrendChart.data.datasets[1].data = [];
+        window.analysisTrendChart.update();
+        return;
+      }
+      
+      // 按日期分组数据
+      const groupedData = {};
+      
+      filteredData.forEach(record => {
+        const date = new Date(record.timestamp);
+        const dateKey = date.toISOString().split('T')[0]; // YYYY-MM-DD
+        
+        if (!groupedData[dateKey]) {
+          groupedData[dateKey] = {
+            systolic: [],
+            diastolic: [],
+            date: date
+          };
+        }
+        
+        groupedData[dateKey].systolic.push(record.systolic);
+        groupedData[dateKey].diastolic.push(record.diastolic);
+      });
+      
+      // 计算每天的平均血压
+      const dates = Object.keys(groupedData).sort();
+      const avgSystolicData = [];
+      const avgDiastolicData = [];
+      const labels = [];
+      
+      dates.forEach(dateKey => {
+        const dayData = groupedData[dateKey];
+        const avgSystolic = Math.round(dayData.systolic.reduce((sum, val) => sum + val, 0) / dayData.systolic.length);
+        const avgDiastolic = Math.round(dayData.diastolic.reduce((sum, val) => sum + val, 0) / dayData.diastolic.length);
+        
+        avgSystolicData.push(avgSystolic);
+        avgDiastolicData.push(avgDiastolic);
+        
+        // 格式化日期标签
+        const date = new Date(dateKey);
+        labels.push(`${date.getMonth() + 1}/${date.getDate()}`);
+      });
+      
+      // 更新图表数据
+      window.analysisTrendChart.data.labels = labels;
+      window.analysisTrendChart.data.datasets[0].data = avgSystolicData;
+      window.analysisTrendChart.data.datasets[1].data = avgDiastolicData;
+      
+      // 更新图表
+      window.analysisTrendChart.update();
+    }
+
+    // 更新散点图表
+    function updateScatterChart(filteredData) {
+      if (filteredData.length === 0) {
+        window.scatterChart.data.datasets[0].data = [];
+        window.scatterChart.update();
+        return;
+      }
+      
+      // 准备散点图数据
+      const scatterData = filteredData.map(record => {
+        return {
+          x: record.systolic,
+          y: record.diastolic,
+          timestamp: record.timestamp
+        };
+      });
+      
+      // 更新图表数据
+      window.scatterChart.data.datasets[0].data = scatterData;
+      
+      // 更新图表
+      window.scatterChart.update();
+    }
+
+    // 更新分析统计数据
+    function updateAnalysisStats() {
+      const startDate = analysisDateRange.start;
+      const endDate = analysisDateRange.end;
+      
+      // 筛选日期范围内的数据
+      const filteredData = bloodPressureData.filter(record => {
+        const recordDate = new Date(record.timestamp);
+        return recordDate >= startDate && recordDate <= endDate;
+      });
+      
+      if (filteredData.length === 0) {
+        // 重置所有统计数据
+        document.getElementById('avgSystolic').textContent = '--';
+        document.getElementById('avgDiastolic').textContent = '--';
+        document.getElementById('maxSystolic').textContent = '--';
+        document.getElementById('maxDiastolic').textContent = '--';
+        document.getElementById('minSystolic').textContent = '--';
+        document.getElementById('minDiastolic').textContent = '--';
+        document.getElementById('normalCount').textContent = '--';
+        document.getElementById('elevatedCount').textContent = '--';
+        document.getElementById('hypertensionCount').textContent = '--';
+        document.getElementById('hypotensionCount').textContent = '--';
+        return;
+      }
+      
+      // 计算平均血压
+      const avgSystolic = Math.round(filteredData.reduce((sum, record) => sum + record.systolic, 0) / filteredData.length);
+      const avgDiastolic = Math.round(filteredData.reduce((sum, record) => sum + record.diastolic, 0) / filteredData.length);
+      
+      document.getElementById('avgSystolic').textContent = avgSystolic;
+      document.getElementById('avgDiastolic').textContent = avgDiastolic;
+      
+      // 计算最高血压
+      const maxSystolic = Math.max(...filteredData.map(record => record.systolic));
+      const maxDiastolic = Math.max(...filteredData.map(record => record.diastolic));
+      
+      document.getElementById('maxSystolic').textContent = maxSystolic;
+      document.getElementById('maxDiastolic').textContent = maxDiastolic;
+      
+      // 计算最低血压
+      const minSystolic = Math.min(...filteredData.map(record => record.systolic));
+      const minDiastolic = Math.min(...filteredData.map(record => record.diastolic));
+      
+      document.getElementById('minSystolic').textContent = minSystolic;
+      document.getElementById('minDiastolic').textContent = minDiastolic;
+      
+      // 计算各类血压数量
+      const normalCount = filteredData.filter(record => 
+        record.systolic <= 120 && record.diastolic <= 80
+      ).length;
+      
+      const elevatedCount = filteredData.filter(record => 
+        (record.systolic > 120 && record.systolic <= 140) || 
+        (record.diastolic > 80 && record.diastolic <= 90)
+      ).length;
+      
+      const hypertensionCount = filteredData.filter(record => 
+        record.systolic > 140 || record.diastolic > 90
+      ).length;
+      
+      const hypotensionCount = filteredData.filter(record => 
+        record.systolic < 90 || record.diastolic < 60
+      ).length;
+      
+      document.getElementById('normalCount').textContent = normalCount;
+      document.getElementById('elevatedCount').textContent = elevatedCount;
+      document.getElementById('hypertensionCount').textContent = hypertensionCount;
+      document.getElementById('hypotensionCount').textContent = hypotensionCount;
+    }
+
+    // 运行AI分析
+    function runAiAnalysis() {
+      // 显示加载状态
+      document.getElementById('aiLoadingState').classList.remove('hidden');
+      document.getElementById('aiContent').classList.add('hidden');
+      
+      // 重置进度条
+      document.getElementById('aiProgressBar').style.width = '0%';
+      document.getElementById('aiProgressPercentage').textContent = '0%';
+      
+      // 模拟分析进度
+      let progress = 0;
+      const progressInterval = setInterval(() => {
+        progress += 5;
+        document.getElementById('aiProgressBar').style.width = `${progress}%`;
+        document.getElementById('aiProgressPercentage').textContent = `${progress}%`;
+        
+        if (progress >= 100) {
+          clearInterval(progressInterval);
+          
+          // 延迟显示结果，模拟处理时间
+          setTimeout(() => {
+            document.getElementById('aiLoadingState').classList.add('hidden');
+            document.getElementById('aiContent').classList.remove('hidden');
+            
+            // 生成AI建议
+            generateAiRecommendations();
+          }, 500);
+        }
+      }, 100);
+    }
+
+    // 生成AI建议
+    function generateAiRecommendations() {
+      // 如果没有数据，显示提示
+      if (bloodPressureData.length === 0) {
+        document.getElementById('healthSummary').textContent = '暂无足够的血压数据进行分析。请先记录一些血压数据，然后再尝试使用AI分析功能。';
+        document.getElementById('trendAnalysis').innerHTML = '';
+        document.getElementById('lifestyleRecommendations').innerHTML = '';
+        document.getElementById('dietRecommendations').innerHTML = '';
+        document.getElementById('exerciseRecommendations').innerHTML = '';
+        document.getElementById('riskWarnings').classList.add('hidden');
+        document.getElementById('doctorAdvice').textContent = '请先记录足够的血压数据，以便AI能够提供更准确的健康建议。';
+        return;
+      }
+      
+      // 获取最近30天的数据
+      const now = new Date();
+      const thirtyDaysAgo = new Date();
+      thirtyDaysAgo.setDate(now.getDate() - 30);
+      
+      const recentData = bloodPressureData.filter(record => {
+        const recordDate = new Date(record.timestamp);
+        return recordDate >= thirtyDaysAgo && recordDate <= now;
+      });
+      
+      // 计算平均血压
+      const avgSystolic = Math.round(recentData.reduce((sum, record) => sum + record.systolic, 0) / recentData.length);
+      const avgDiastolic = Math.round(recentData.reduce((sum, record) => sum + record.diastolic, 0) / recentData.length);
+      
+      // 计算最高血压
+      const maxSystolic = Math.max(...recentData.map(record => record.systolic));
+      const maxDiastolic = Math.max(...recentData.map(record => record.diastolic));
+      
+      // 计算最低血压
+      const minSystolic = Math.min(...recentData.map(record => record.systolic));
+      const minDiastolic = Math.min(...recentData.map(record => record.diastolic));
+      
+      // 计算高血压和低血压次数
+      const hypertensionCount = recentData.filter(record => 
+        record.systolic > 140 || record.diastolic > 90
+      ).length;
+      
+      const hypotensionCount = recentData.filter(record => 
+        record.systolic < 90 || record.diastolic < 60
+      ).length;
+      
+      // 计算正常率
+      const normalCount = recentData.filter(record => 
+        record.systolic <= 120 && record.diastolic <= 80
+      ).length;
+      
+      const normalRate = Math.round((normalCount / recentData.length) * 100);
+      
+      // 生成健康总结
+      let healthSummary = '';
+      let showRiskWarnings = false;
+      let warningContent = '';
+      
+      if (avgSystolic <= 120 && avgDiastolic <= 80) {
+        healthSummary = `您的平均血压为 ${avgSystolic}/${avgDiastolic} mmHg，处于正常范围内。您的血压控制良好，正常率达到 ${normalRate}%。继续保持健康的生活方式。`;
+      } else if (avgSystolic <= 140 && avgDiastolic <= 90) {
+        healthSummary = `您的平均血压为 ${avgSystolic}/${avgDiastolic} mmHg，略高于正常范围。您的血压正常率为 ${normalRate}%，有 ${hypertensionCount} 次读数偏高。建议您注意调整生活方式。`;
+      } else {
+        healthSummary = `您的平均血压为 ${avgSystolic}/${avgDiastolic} mmHg，明显高于正常范围。您的血压正常率仅为 ${normalRate}%，有 ${hypertensionCount} 次读数达到高血压水平。建议您尽快咨询医生。`;
+        showRiskWarnings = true;
+        warningContent = `您的血压持续偏高，存在以下风险：<br>1. 心血管疾病风险增加<br>2. 心脏负担加重<br>3. 可能影响肾功能<br>4. 增加中风风险`;
+      }
+      
+      document.getElementById('healthSummary').textContent = healthSummary;
+      
+      // 显示或隐藏风险预警
+      if (showRiskWarnings) {
+        document.getElementById('riskWarnings').classList.remove('hidden');
+        document.getElementById('warningContent').innerHTML = warningContent;
+      } else {
+        document.getElementById('riskWarnings').classList.add('hidden');
+      }
+      
+      // 生成趋势分析
+      let trendAnalysis = '';
+      
+      // 检查血压趋势
+      if (recentData.length >= 7) {
+        // 分为前半段和后半段
+        const midPoint = Math.floor(recentData.length / 2);
+        const firstHalf = recentData.slice(0, midPoint);
+        const secondHalf = recentData.slice(midPoint);
+        
+        const firstHalfAvgSystolic = Math.round(firstHalf.reduce((sum, record) => sum + record.systolic, 0) / firstHalf.length);
+        const firstHalfAvgDiastolic = Math.round(firstHalf.reduce((sum, record) => sum + record.diastolic, 0) / firstHalf.length);
+        
+        const secondHalfAvgSystolic = Math.round(secondHalf.reduce((sum, record) => sum + record.systolic, 0) / secondHalf.length);
+        const secondHalfAvgDiastolic = Math.round(secondHalf.reduce((sum, record) => sum + record.diastolic, 0) / secondHalf.length);
+        
+        const systolicDiff = secondHalfAvgSystolic - firstHalfAvgSystolic;
+        const diastolicDiff = secondHalfAvgDiastolic - firstHalfAvgDiastolic;
+        
+        if (systolicDiff > 5 || diastolicDiff > 5) {
+          trendAnalysis += `
+            <div class="flex items-start space-x-3 p-3 bg-red-50 rounded-lg">
+              <i class="fa fa-arrow-up text-danger text-lg mt-1"></i>
+              <div>
+                <h5 class="font-medium text-gray-800">血压上升趋势</h5>
+                <p class="text-sm text-gray-600">您的血压有上升趋势，收缩压上升了 ${systolicDiff} mmHg，舒张压上升了 ${diastolicDiff} mmHg。请密切关注并咨询医生。</p>
+              </div>
+            </div>
+          `;
+        } else if (systolicDiff < -5 || diastolicDiff < -5) {
+          trendAnalysis += `
+            <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+              <i class="fa fa-arrow-down text-success text-lg mt-1"></i>
+              <div>
+                <h5 class="font-medium text-gray-800">血压下降趋势</h5>
+                <p class="text-sm text-gray-600">您的血压有下降趋势，收缩压下降了 ${Math.abs(systolicDiff)} mmHg，舒张压下降了 ${Math.abs(diastolicDiff)} mmHg。继续保持良好的生活习惯。</p>
+              </div>
+            </div>
+          `;
+        } else {
+          trendAnalysis += `
+            <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+              <i class="fa fa-minus text-info text-lg mt-1"></i>
+              <div>
+                <h5 class="font-medium text-gray-800">血压稳定</h5>
+                <p class="text-sm text-gray-600">您的血压相对稳定，波动在正常范围内。继续保持健康的生活方式。</p>
+              </div>
+            </div>
+          `;
+        }
+      }
+      
+      // 检查血压波动
+      const systolicValues = recentData.map(record => record.systolic);
+      const diastolicValues = recentData.map(record => record.diastolic);
+      
+      const systolicVariance = calculateVariance(systolicValues);
+      const diastolicVariance = calculateVariance(diastolicValues);
+      
+      if (systolicVariance > 100 || diastolicVariance > 50) {
+        trendAnalysis += `
+          <div class="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg">
+            <i class="fa fa-area-chart text-warning text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">血压波动较大</h5>
+              <p class="text-sm text-gray-600">您的血压波动较大，可能与生活习惯、压力或药物有关。建议规律作息，减少压力，并咨询医生是否需要调整治疗方案。</p>
+            </div>
+          </div>
+        `;
+      }
+      
+      document.getElementById('trendAnalysis').innerHTML = trendAnalysis || `
+        <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+          <i class="fa fa-info-circle text-info text-lg mt-1"></i>
+          <div>
+            <h5 class="font-medium text-gray-800">数据不足</h5>
+            <p class="text-sm text-gray-600">需要更多的血压数据来分析趋势。请继续记录您的血压读数。</p>
+          </div>
+        </div>
+      `;
+      
+      // 生成生活方式建议
+      let lifestyleRecommendations = '';
+      
+      if (avgSystolic > 120 || avgDiastolic > 80) {
+        lifestyleRecommendations += `
+          <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+            <i class="fa fa-bed text-info text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">改善睡眠质量</h5>
+              <p class="text-sm text-gray-600">保证每晚7-8小时的优质睡眠，有助于降低血压。建议保持规律的睡眠时间，睡前避免使用电子设备。</p>
+            </div>
+          </div>
+        `;
+        
+        lifestyleRecommendations += `
+          <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+            <i class="fa fa-leaf text-info text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">减轻压力</h5>
+              <p class="text-sm text-gray-600">长期压力会导致血压升高。尝试冥想、深呼吸或瑜伽等放松技巧，每天至少进行15-20分钟。</p>
+            </div>
+          </div>
+        `;
+        
+        lifestyleRecommendations += `
+          <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+            <i class="fa fa-glass text-info text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">限制酒精摄入</h5>
+              <p class="text-sm text-gray-600">过量饮酒会升高血压。建议男性每天不超过两杯，女性不超过一杯（一杯指15克纯酒精）。</p>
+            </div>
+          </div>
+        `;
+      } else {
+        lifestyleRecommendations += `
+          <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+            <i class="fa fa-check-circle text-success text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">保持良好习惯</h5>
+              <p class="text-sm text-gray-600">您的生活方式已经对血压控制产生了积极影响。继续保持当前的健康习惯。</p>
+            </div>
+          </div>
+        `;
+      }
+      
+      document.getElementById('lifestyleRecommendations').innerHTML = lifestyleRecommendations;
+      
+      // 生成饮食建议
+      let dietRecommendations = '';
+      
+      if (avgSystolic > 120 || avgDiastolic > 80) {
+        dietRecommendations += `
+          <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+            <i class="fa fa-cutlery text-info text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">低盐饮食</h5>
+              <p class="text-sm text-gray-600">减少钠的摄入，每天盐的摄入量控制在5克以下。避免加工食品和腌制食品，多食用新鲜蔬果。</p>
+            </div>
+          </div>
+        `;
+        
+        dietRecommendations += `
+          <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+            <i class="fa fa-apple text-info text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">增加钾的摄入</h5>
+              <p class="text-sm text-gray-600">钾有助于降低血压。多食用香蕉、土豆、菠菜、橙子等富含钾的食物。</p>
+            </div>
+          </div>
+        `;
+        
+        dietRecommendations += `
+          <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+            <i class="fa fa-tint text-info text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">多喝水</h5>
+              <p class="text-sm text-gray-600">保持充分的水分摄入，每天至少喝8杯水（约2升），有助于稀释血液，降低血压。</p>
+            </div>
+          </div>
+        `;
+      } else {
+        dietRecommendations += `
+          <div class="flex items-start space-x-3 p-3 bg-green-50 rounded-lg">
+            <i class="fa fa-check-circle text-success text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">健康饮食</h5>
+              <p class="text-sm text-gray-600">您的饮食结构对血压控制有益。继续保持均衡饮食，多食用蔬果和全谷物。</p>
+            </div>
+          </div>
+        `;
+      }
+      
+      document.getElementById('dietRecommendations').innerHTML = dietRecommendations;
+      
+      // 生成运动建议
+      let exerciseRecommendations = '';
+      
+      if (avgSystolic > 140 || avgDiastolic > 90) {
+        exerciseRecommendations += `
+          <div class="flex items-start space-x-3 p-3 bg-yellow-50 rounded-lg">
+            <i class="fa fa-exclamation-triangle text-warning text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">谨慎运动</h5>
+              <p class="text-sm text-gray-600">由于您的血压较高，建议在医生指导下进行适当运动。初期可选择低强度活动，如散步、太极拳等。</p>
+            </div>
+          </div>
+        `;
+      } else {
+        exerciseRecommendations += `
+          <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+            <i class="fa fa-heartbeat text-info text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">有氧运动</h5>
+              <p class="text-sm text-gray-600">每周进行150分钟中等强度有氧运动，如快走、慢跑、游泳等。每次运动30分钟，每周5次。</p>
+            </div>
+          </div>
+        `;
+        
+        exerciseRecommendations += `
+          <div class="flex items-start space-x-3 p-3 bg-blue-50 rounded-lg">
+            <i class="fa fa-dumbbell text-info text-lg mt-1"></i>
+            <div>
+              <h5 class="font-medium text-gray-800">力量训练</h5>
+              <p class="text-sm text-gray-600">每周进行2-3次力量训练，有助于降低血压。注意避免憋气动作，保持正常呼吸。</p>
+            </div>
+          </div>
+        `;
+      }
+      
+      document.getElementById('exerciseRecommendations').innerHTML = exerciseRecommendations;
+      
+      // 生成医生咨询建议
+      let doctorAdvice = '';
+      
+      if (avgSystolic > 140 || avgDiastolic > 90) {
+        doctorAdvice = '您的血压明显偏高，强烈建议尽快咨询医生，可能需要药物治疗。同时调整生活方式，控制饮食，适当运动，减轻压力。';
+      } else if (avgSystolic > 120 || avgDiastolic > 80) {
+        doctorAdvice = '您的血压略高于正常范围，建议近期咨询医生，评估是否需要调整生活方式或进行进一步检查。';
+      } else {
+        doctorAdvice = '您的血压控制良好，建议每年进行一次常规体检，继续保持健康的生活方式。';
+      }
+      
+      document.getElementById('doctorAdvice').textContent = doctorAdvice;
+    }
+
+    // 计算方差
+    function calculateVariance(values) {
+      const mean = values.reduce((sum, val) => sum + val, 0) / values.length;
+      const squaredDifferences = values.map(val => Math.pow(val - mean, 2));
+      return squaredDifferences.reduce((sum, val) => sum + val, 0) / values.length;
+    }
+
+    // 显示设置模态框
+    function showSettingsModal() {
+      // 填充表单数据
+      document.getElementById('userName').value = userSettings.name || '';
+      document.getElementById('userAge').value = userSettings.age || '';
+      document.getElementById('userGender').value = userSettings.gender || '';
+      document.getElementById('userHeight').value = userSettings.height || '';
+      document.getElementById('userWeight').value = userSettings.weight || '';
+      document.getElementById('targetSystolic').value = userSettings.targetSystolic || 120;
+      document.getElementById('targetDiastolic').value = userSettings.targetDiastolic || 80;
+      
+      // 重置健康状况复选框
+      document.querySelectorAll('input[name="healthConditions"]').forEach(checkbox => {
+        checkbox.checked = false;
+      });
+      
+      // 设置健康状况复选框
+      userSettings.healthConditions.forEach(condition => {
+        const checkbox = document.querySelector(`input[name="healthConditions"][value="${condition}"]`);
+        if (checkbox) checkbox.checked = true;
+      });
+      
+      // 设置通知开关
+      document.getElementById('abnormalAlert').checked = userSettings.notifications.abnormalAlert;
+      document.getElementById('measurementReminder').checked = userSettings.notifications.measurementReminder;
+      document.getElementById('reportReminder').checked = userSettings.notifications.reportReminder;
+      
+      // 显示模态框
+      document.getElementById('settingsModal').classList.remove('hidden');
+    }
+
+    // 保存用户设置
+    function saveUserSettings() {
+      const name = document.getElementById('userName').value;
+      const age = document.getElementById('userAge').value;
+      const gender = document.getElementById('userGender').value;
+      const height = document.getElementById('userHeight').value;
+      const weight = document.getElementById('userWeight').value;
+      const targetSystolic = document.getElementById('targetSystolic').value;
+      const targetDiastolic = document.getElementById('targetDiastolic').value;
+      
+      // 获取选中的健康状况
+      const healthConditions = [];
+      document.querySelectorAll('input[name="healthConditions"]:checked').forEach(checkbox => {
+        healthConditions.push(checkbox.value);
+      });
+      
+      // 获取通知设置
+      const notifications = {
+        abnormalAlert: document.getElementById('abnormalAlert').checked,
+        measurementReminder: document.getElementById('measurementReminder').checked,
+        reportReminder: document.getElementById('reportReminder').checked
+      };
+      
+      // 更新用户设置
+      userSettings = {
+        name: name,
+        age: age,
+        gender: gender,
+        height: height,
+        weight: weight,
+        targetSystolic: targetSystolic ? parseInt(targetSystolic) : 120,
+        targetDiastolic: targetDiastolic ? parseInt(targetDiastolic) : 80,
+        healthConditions: healthConditions,
+        notifications: notifications
+      };
+      
+      // 保存到本地存储
+      localStorage.setItem('userSettings', JSON.stringify(userSettings));
+      
+      // 关闭模态框
+      document.getElementById('settingsModal').classList.add('hidden');
+      
+      // 显示成功提示
+      showSuccessToast('设置保存成功');
+      
+      // 更新UI
+      updateDashboard();
+    }
+
+    // 显示通知模态框
+    function showNotificationModal() {
+      const notificationList = document.getElementById('notificationList');
+      
+      // 如果没有通知，显示空状态
+      if (notifications.length === 0) {
+        notificationList.innerHTML = `
+          <div class="text-center text-gray-500 py-8">
+            <i class="fa fa-bell-slash-o text-3xl mb-2"></i>
+            <p>暂无通知</p>
+          </div>
+        `;
+      } else {
+        // 生成通知列表
+        let notificationsHTML = '';
+        
+        notifications.forEach(notification => {
+          const date = new Date(notification.timestamp);
+          const formattedDate = date.toLocaleString();
+          const unreadClass = notification.read ? '' : 'bg-blue-50';
+          const dotClass = notification.read ? 'hidden' : 'block';
+          
+          notificationsHTML += `
+            <div class="p-4 rounded-lg ${unreadClass} notification-item" data-id="${notification.id}">
+              <div class="flex items-start">
+                <div class="flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center mr-3
+                  ${notification.type === 'warning' ? 'bg-red-100 text-danger' : 
+                    notification.type === 'success' ? 'bg-green-100 text-success' : 'bg-blue-100 text-info'}">
+                  <i class="fa ${notification.type === 'warning' ? 'fa-exclamation-circle' : 
+                    notification.type === 'success' ? 'fa-check-circle' : 'fa-info-circle'}"></i>
+                </div>
+                <div class="flex-grow">
+                  <div class="flex justify-between items-start">
+                    <h4 class="font-medium text-gray-800">${notification.title}</h4>
+                    <span class="text-xs text-gray-500">${formattedDate}</span>
+                  </div>
+                  <p class="text-sm text-gray-600 mt-1">${notification.message}</p>
+                </div>
+                <div class="ml-2">
+                  <span class="w-2 h-2 rounded-full bg-primary ${dotClass}"></span>
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        
+        notificationList.innerHTML = notificationsHTML;
+        
+        // 绑定通知点击事件
+        document.querySelectorAll('.notification-item').forEach(item => {
+          item.addEventListener('click', function() {
+            const notificationId = this.getAttribute('data-id');
+            markNotificationAsRead(notificationId);
+          });
+        });
+      }
+      
+      // 显示模态框
+      document.getElementById('notificationModal').classList.remove('hidden');
+    }
+
+    // 添加通知
+    function addNotification(notification) {
+      notifications.unshift(notification);
+      
+      // 更新通知徽章
+      updateNotificationBadge();
+      
+      // 保存到本地存储
+      localStorage.setItem('notifications', JSON.stringify(notifications));
+    }
+
+    // 标记通知为已读
+    function markNotificationAsRead(notificationId) {
+      const notification = notifications.find(n => n.id === notificationId);
+      if (notification) {
+        notification.read = true;
+        
+        // 更新通知徽章
+        updateNotificationBadge();
+        
+        // 保存到本地存储
+        localStorage.setItem('notifications', JSON.stringify(notifications));
+        
+        // 刷新通知列表
+        showNotificationModal();
+      }
+    }
+
+    // 标记所有通知为已读
+    function markAllNotificationsAsRead() {
+      notifications.forEach(notification => {
+        notification.read = true;
+      });
+      
+      // 更新通知徽章
+      updateNotificationBadge();
+      
+      // 保存到本地存储
+      localStorage.setItem('notifications', JSON.stringify(notifications));
+      
+      // 刷新通知列表
+      showNotificationModal();
+    }
+
+    // 清除所有通知
+    function clearAllNotifications() {
+      notifications = [];
+      
+      // 更新通知徽章
+      updateNotificationBadge();
+      
+      // 保存到本地存储
+      localStorage.setItem('notifications', JSON.stringify(notifications));
+      
+      // 刷新通知列表
+      showNotificationModal();
+    }
+
+    // 更新通知徽章
+    function updateNotificationBadge() {
+      const unreadCount = notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('notificationBadge');
+      
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    // 显示清除数据确认
+    function showClearDataConfirm() {
+      document.getElementById('deleteConfirmMessage').textContent = '您确定要清除所有血压记录数据吗？此操作无法撤销。';
+      document.getElementById('confirmDeleteModal').classList.remove('hidden');
+      
+      // 保存当前操作类型
+      document.getElementById('confirmDeleteBtn').setAttribute('data-action', 'clearAll');
+    }
+
+    // 确认清除所有数据
+    function confirmClearAllData() {
+      // 清除数据
+      bloodPressureData = [];
+      
+      // 保存到本地存储
+      saveDataToLocalStorage();
+      
+      // 关闭模态框
+      document.getElementById('confirmDeleteModal').classList.add('hidden');
+      
+      // 显示成功提示
+      showSuccessToast('所有数据已清除');
+      
+      // 更新UI
+      updateDashboard();
+      updateHistoryTable();
+    }
+
+    // 导出数据为CSV
+    function exportDataAsCSV() {
+      if (bloodPressureData.length === 0) {
+        showErrorToast('暂无数据可导出');
+        return;
+      }
+      
+      // 创建CSV内容
+      let csvContent = "日期时间,收缩压(mmHg),舒张压(mmHg),脉搏(次/分),备注,标签\n";
+      
+      bloodPressureData.forEach(record => {
+        const date = new Date(record.timestamp);
+        const formattedDate = date.toLocaleString();
+        const systolic = record.systolic;
+        const diastolic = record.diastolic;
+        const pulse = record.pulse || '';
+        const note = record.note ? `"${record.note.replace(/"/g, '""')}"` : '';
+        const tags = record.tags.join(';');
+        
+        csvContent += `${formattedDate},${systolic},${diastolic},${pulse},${note},${tags}\n`;
+      });
+      
+      // 创建Blob对象
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      
+      // 创建下载链接
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `血压记录_${new Date().toISOString().split('T')[0]}.csv`);
+      link.style.visibility = 'hidden';
+      
+      // 添加到DOM并触发点击
+      document.body.appendChild(link);
+      link.click();
+      
+      // 清理
+      document.body.removeChild(link);
+      
+      // 显示成功提示
+      showSuccessToast('数据导出成功');
+    }
+
+    // 生成PDF报告
+    function generatePdfReport() {
+      // 模拟PDF生成
+      showSuccessToast('PDF报告生成中，请稍候...');
+      
+      setTimeout(() => {
+        showSuccessToast('PDF报告生成成功');
+      }, 2000);
+    }
+
+    // 打印报告
+    function printReport() {
+      // 模拟打印功能
+      showSuccessToast('正在准备打印报告...');
+      
+      setTimeout(() => {
+        showSuccessToast('报告已发送到打印机');
+      }, 1000);
+    }
+
+    // 导出AI建议
+    function exportAiRecommendations() {
+      // 模拟导出功能
+      showSuccessToast('AI建议导出成功');
+    }
+
+    // 显示成功提示
+    function showSuccessToast(message) {
+      const toast = document.getElementById('successToast');
+      document.getElementById('successToastMessage').textContent = message;
+      
+      toast.classList.remove('hidden');
+      
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    // 显示错误提示
+    function showErrorToast(message) {
+      const toast = document.getElementById('errorToast');
+      document.getElementById('errorToastMessage').textContent = message;
+      
+      toast.classList.remove('hidden');
+      
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    // 从本地存储加载数据
+    function loadDataFromLocalStorage() {
+      // 加载血压数据
+      const savedData = localStorage.getItem('bloodPressureData');
+      if (savedData) {
+        bloodPressureData = JSON.parse(savedData);
+      }
+      
+      // 加载用户设置
+      const savedSettings = localStorage.getItem('userSettings');
+      if (savedSettings) {
+        userSettings = JSON.parse(savedSettings);
+      }
+      
+      // 加载通知
+      const savedNotifications = localStorage.getItem('notifications');
+      if (savedNotifications) {
+        notifications = JSON.parse(savedNotifications);
+      }
+    }
+
+    // 保存数据到本地存储
+    function saveDataToLocalStorage() {
+      localStorage.setItem('bloodPressureData', JSON.stringify(bloodPressureData));
+    }
+  </script>
+</body>
+</html>

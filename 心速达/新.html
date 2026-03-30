@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家庭健康管理系统 - AI健康分析</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .card-shadow {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+      .btn-shadow {
+        box-shadow: 0 4px 12px rgba(30, 136, 229, 0.2);
+      }
+      .tab-active {
+        color: #1E88E5;
+        border-bottom: 2px solid #1E88E5;
+      }
+
+      /* AI 分析专用样式 */
+      .ai-typing {
+        border-right: 2px solid #1E88E5;
+        white-space: nowrap;
+        overflow: hidden;
+        animation: typing 3s steps(40, end), blink-caret 0.75s step-end infinite;
+      }
+      @keyframes typing {
+        from { width: 0 }
+        to { width: 100% }
+      }
+      @keyframes blink-caret {
+        from, to { border-color: transparent }
+        50% { border-color: #1E88E5 }
+      }
+      .ai-member-item.active {
+        border-color: #1E88E5;
+        background-color: rgba(30, 136, 229, 0.05);
+      }
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans">
+  <div class="container mx-auto px-4 py-8 max-w-6xl">
+    <!-- 顶部标题 -->
+    <div class="text-center mb-8">
+      <h1 class="text-[clamp(1.5rem,3vw,2.5rem)] font-bold text-gray-800 flex items-center justify-center">
+        <i class="fa fa-heartbeat text-red-500 mr-3"></i>家庭健康管理平台
+      </h1>
+      <p class="text-gray-500 mt-2">AI 智能健康分析 | 全家健康守护</p>
+    </div>
+
+    <!-- 导航标签 -->
+    <div class="flex border-b border-gray-200 mb-6 overflow-x-auto">
+      <button class="tab-btn px-6 py-3 font-medium text-lg text-gray-500 hover:text-primary whitespace-nowrap" data-tab="overview">家庭概览</button>
+      <button class="tab-btn px-6 py-3 font-medium text-lg text-gray-500 hover:text-primary whitespace-nowrap" data-tab="reports">健康报告</button>
+      <button class="tab-btn px-6 py-3 font-medium text-lg text-gray-500 hover:text-primary whitespace-nowrap" data-tab="remote">远程关怀</button>
+      <button class="tab-btn px-6 py-3 font-medium text-lg text-gray-500 hover:text-primary whitespace-nowrap" data-tab="alerts">智能预警</button>
+      <button class="tab-btn tab-active px-6 py-3 font-medium text-lg whitespace-nowrap" data-tab="ai-analysis">AI健康分析</button>
+    </div>
+
+    <!-- 主要内容区 -->
+    <div class="tab-content" id="overview">
+      <!-- 其他页面内容 -->
+    </div>
+    <div class="tab-content hidden" id="reports"></div>
+    <div class="tab-content hidden" id="remote"></div>
+    <div class="tab-content hidden" id="alerts"></div>
+
+    <!-- AI健康分析 - 完整功能模块 -->
+    <div id="ai-analysis" class="tab-content">
+      <div class="mb-8">
+        <div class="flex justify-between items-center mb-6">
+          <h2 class="text-xl font-bold">AI健康分析</h2>
+          <button id="startAnalysis" class="px-4 py-2 bg-blue-600 text-white rounded-lg btn-shadow flex items-center">
+            <i class="fa fa-magic mr-2"></i> 开始AI分析
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- 左侧：成员选择 -->
+          <div class="bg-white rounded-xl p-6 card-shadow h-fit">
+            <h3 class="text-lg font-semibold mb-4">选择分析成员</h3>
+            <div class="space-y-3" id="aiMemberList">
+              <div class="ai-member-item p-3 rounded-lg border border-gray-200 cursor-pointer hover:border-primary active" data-member="1">
+                <div class="flex items-center">
+                  <img src="https://picsum.photos/id/1005/96/96" class="w-10 h-10 rounded-full mr-3">
+                  <div>
+                    <p class="font-medium">爷爷</p>
+                    <p class="text-xs text-gray-500">高血压</p>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-member-item p-3 rounded-lg border border-gray-200 cursor-pointer hover:border-primary" data-member="2">
+                <div class="flex items-center">
+                  <img src="https://picsum.photos/id/1000/96/96" class="w-10 h-10 rounded-full mr-3">
+                  <div>
+                    <p class="font-medium">奶奶</p>
+                    <p class="text-xs text-gray-500">糖尿病</p>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-member-item p-3 rounded-lg border border-gray-200 cursor-pointer hover:border-primary" data-member="3">
+                <div class="flex items-center">
+                  <img src="https://picsum.photos/id/1012/96/96" class="w-10 h-10 rounded-full mr-3">
+                  <div>
+                    <p class="font-medium">爸爸</p>
+                    <p class="text-xs text-gray-500">亚健康</p>
+                  </div>
+                </div>
+              </div>
+              <div class="ai-member-item p-3 rounded-lg border border-gray-200 cursor-pointer hover:border-primary" data-member="4">
+                <div class="flex items-center">
+                  <img src="https://picsum.photos/id/1027/96/96" class="w-10 h-10 rounded-full mr-3">
+                  <div>
+                    <p class="font-medium">妈妈</p>
+                    <p class="text-xs text-gray-500">健康</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 右侧：AI分析结果 -->
+          <div class="lg:col-span-2 bg-white rounded-xl p-6 card-shadow">
+            <h3 class="text-lg font-semibold mb-4 flex items-center">
+              <i class="fa fa-robot text-blue-600 mr-2"></i> AI健康诊断报告
+            </h3>
+            
+            <!-- 加载状态 -->
+            <div id="aiLoading" class="hidden py-10 text-center">
+              <i class="fa fa-circle-o-notch fa-spin text-blue-600 text-3xl mb-3"></i>
+              <p class="text-gray-600">AI正在深度分析健康数据，请稍候...</p>
+            </div>
+
+            <!-- 分析结果 -->
+            <div id="aiResult" class="hidden space-y-6">
+              <div class="p-4 bg-blue-50 rounded-lg">
+                <h4 class="font-medium text-blue-600 mb-2">🧑‍⚕️ 综合健康评估</h4>
+                <p id="aiOverview" class="text-gray-700 ai-typing">根据成员健康数据综合分析，生成个性化评估报告...</p>
+              </div>
+
+              <div class="p-4 bg-yellow-50 rounded-lg">
+                <h4 class="font-medium text-yellow-600 mb-2">⚠️ 健康风险预警</h4>
+                <ul id="aiRisks" class="text-gray-700 space-y-2"></ul>
+              </div>
+
+              <div class="p-4 bg-green-50 rounded-lg">
+                <h4 class="font-medium text-green-600 mb-2">✅ 健康改善建议</h4>
+                <ul id="aiSuggestions" class="text-gray-700 space-y-2"></ul>
+              </div>
+
+              <div class="p-4 bg-blue-50 rounded-lg">
+                <h4 class="font-medium text-blue-600 mb-2">💊 个性化健康方案</h4>
+                <p id="aiPlan" class="text-gray-700"></p>
+              </div>
+
+              <div class="flex justify-end mt-4">
+                <button class="px-4 py-2 bg-blue-600 text-white rounded-lg btn-shadow flex items-center">
+                  <i class="fa fa-download mr-2"></i> 导出报告
+                </button>
+              </div>
+            </div>
+
+            <!-- 未分析状态 -->
+            <div id="aiEmpty" class="py-10 text-center">
+              <div class="w-16 h-16 mx-auto rounded-full bg-gray-100 flex items-center justify-center mb-4">
+                <i class="fa fa-comments-o text-gray-400 text-xl"></i>
+              </div>
+              <h3 class="text-gray-600 font-medium">点击上方按钮开始AI健康分析</h3>
+              <p class="text-sm text-gray-500 mt-2">AI将基于成员健康数据、体检报告、用药记录生成专业诊断</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 标签切换功能
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        btn.classList.add('tab-active');
+        document.getElementById(tab).classList.remove('hidden');
+      });
+    });
+
+    // ===================== AI健康分析功能 =====================
+    let currentAiMember = 1;
+    const familyHealthDetail = {
+      1: {
+        name: "爷爷",
+        age: 72,
+        condition: "高血压",
+        healthScore: 80,
+        bloodPressure: "135/85",
+        glucose: 5.6,
+        cholesterol: 5.8,
+        medication: "硝苯地平缓释片",
+        habits: "久坐、低盐饮食执行一般",
+        riskPoints: ["血压长期偏高", "血脂轻度异常", "缺乏运动"],
+        suggestions: [
+          "每日食盐摄入量控制在5克以内，避免腌制食品",
+          "每周3-4次太极拳、散步等温和运动，每次30分钟",
+          "固定每日7:00、19:00监测血压并记录",
+          "避免情绪激动，保证每日7小时睡眠"
+        ]
+      },
+      2: {
+        name: "奶奶",
+        age: 68,
+        condition: "糖尿病",
+        healthScore: 75,
+        bloodPressure: "125/78",
+        glucose: 7.8,
+        cholesterol: 5.2,
+        medication: "二甲双胍",
+        habits: "饮食规律、少量运动",
+        riskPoints: ["空腹血糖偏高", "餐后血糖波动", "骨质疏松风险"],
+        suggestions: [
+          "控制碳水化合物摄入，多吃高纤维蔬菜",
+          "每日监测空腹+餐后2小时血糖",
+          "补充钙质和维生素D，预防骨质疏松",
+          "每周5次散步，每次20-30分钟"
+        ]
+      },
+      3: {
+        name: "爸爸",
+        age: 45,
+        condition: "亚健康",
+        healthScore: 82,
+        bloodPressure: "120/75",
+        glucose: 5.2,
+        cholesterol: 5.1,
+        medication: "无",
+        habits: "熬夜、缺乏运动、应酬较多",
+        riskPoints: ["尿酸偏高", "颈椎劳损", "脂肪肝倾向"],
+        suggestions: [
+          "减少高嘌呤食物（海鲜、动物内脏）和酒精摄入",
+          "每日保证23点前入睡，避免熬夜",
+          "每周3次有氧运动，每次40分钟",
+          "每半年复查肝功能和尿酸"
+        ]
+      },
+      4: {
+        name: "妈妈",
+        age: 42,
+        condition: "健康",
+        healthScore: 90,
+        bloodPressure: "115/72",
+        glucose: 4.8,
+        cholesterol: 4.9,
+        medication: "无",
+        habits: "饮食均衡、规律运动",
+        riskPoints: ["乳腺增生轻度", "用眼疲劳"],
+        suggestions: [
+          "保持规律作息，避免长期熬夜看手机",
+          "每月自我乳腺检查，每年一次乳腺彩超",
+          "继续保持每周3次瑜伽运动",
+          "多吃富含叶黄素的食物，缓解用眼疲劳"
+        ]
+      }
+    };
+
+    // 成员选择切换
+    document.querySelectorAll('.ai-member-item').forEach(item => {
+      item.addEventListener('click', () => {
+        document.querySelectorAll('.ai-member-item').forEach(i => i.classList.remove('active'));
+        item.classList.add('active');
+        currentAiMember = item.getAttribute('data-member');
+      });
+    });
+
+    // 开始AI分析
+    document.getElementById('startAnalysis').addEventListener('click', () => {
+      document.getElementById('aiEmpty').classList.add('hidden');
+      document.getElementById('aiLoading').classList.remove('hidden');
+      document.getElementById('aiResult').classList.add('hidden');
+
+      setTimeout(() => {
+        document.getElementById('aiLoading').classList.add('hidden');
+        document.getElementById('aiResult').classList.remove('hidden');
+        
+        const member = familyHealthDetail[currentAiMember];
+        
+        document.getElementById('aiOverview').textContent = 
+          `${member.name}（${member.age}岁），${member.condition}，健康评分${member.healthScore}分。` +
+          `当前核心健康指标：血压${member.bloodPressure}mmHg，血糖${member.glucose}mmol/L，胆固醇${member.cholesterol}mmol/L。` +
+          `整体健康状态${member.healthScore >= 85 ? '良好' : member.healthScore >= 75 ? '一般' : '需关注'}，需重点关注${member.riskPoints[0]}问题。`;
+        
+        const riskList = document.getElementById('aiRisks');
+        riskList.innerHTML = '';
+        member.riskPoints.forEach(risk => {
+          const li = document.createElement('li');
+          li.innerHTML = `• ${risk}`;
+          riskList.appendChild(li);
+        });
+        
+        const suggestionList = document.getElementById('aiSuggestions');
+        suggestionList.innerHTML = '';
+        member.suggestions.forEach(suggestion => {
+          const li = document.createElement('li');
+          li.innerHTML = `• ${suggestion}`;
+          suggestionList.appendChild(li);
+        });
+        
+        document.getElementById('aiPlan').textContent = 
+          `AI已为${member.name}生成专属30天健康管理计划：1. 饮食：${member.suggestions[0]}；` +
+          `2. 运动：${member.suggestions[1]}；3. 监测：${member.suggestions[2]}；` +
+          `4. 生活习惯：${member.suggestions[3]}。` +
+          `建议每周更新健康数据，AI将动态优化管理方案。`;
+      }, 1500);
+    });
+  </script>
+</body>
+</html>

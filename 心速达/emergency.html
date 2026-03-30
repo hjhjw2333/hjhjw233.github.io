@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心速达 - 紧急医疗响应</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family: "Microsoft YaHei", sans-serif;}
+        nav{background:#2c3e50;padding:1rem;position:fixed;width:100%;top:0;z-index:999}
+        .nav-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+        .logo{color:white;font-size:1.5rem;font-weight:bold}
+        .back-btn{color:white;text-decoration:none;padding:8px 20px;background:#e74c3c;border-radius:5px;transition:0.3s}
+        .back-btn:hover{background:#c0392b}
+        .content{max-width:1200px;margin:0 auto;padding:8rem 1rem 5rem}
+        .page-title{font-size:2.5rem;color:#2c3e50;margin-bottom:2rem;text-align:center}
+        .feature-detail{background:#f8f9fa;padding:3rem;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1);line-height:1.8}
+        .feature-detail h3{color:#e74c3c;margin:1.5rem 0 1rem;font-size:1.5rem}
+        .feature-detail p{color:#333;margin-bottom:1rem}
+        .feature-list{margin:2rem 0;padding-left:2rem}
+        .feature-list li{margin-bottom:0.8rem;color:#555}
+        footer{background:#2c3e50;color:white;text-align:center;padding:2rem 1rem}
+        @media(max-width:768px){.page-title{font-size:2rem}.feature-detail{padding:2rem 1rem}}
+    </style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心速达 - 核心急救功能模块</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1E88E5',      // 医疗蓝
+                        secondary: '#F5F5F5',    // 浅灰
+                        danger: '#E53935',       // 紧急红
+                        success: '#43A047',      // 成功绿
+                        warning: '#FFB300',      // 警告黄
+                        info: '#1E88E5',         // 信息蓝
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'pulse-fast': 'pulse 1s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'bounce-fast': 'bounce 1s infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .btn-shadow {
+                box-shadow: 0 4px 0 0 theme('colors.danger.700');
+            }
+            .btn-shadow:active {
+                box-shadow: 0 2px 0 0 theme('colors.danger.700');
+                transform: translateY(2px);
+            }
+            .glass-effect {
+                background: rgba(255, 255, 255, 0.25);
+                backdrop-filter: blur(10px);
+                -webkit-backdrop-filter: blur(10px);
+                border: 1px solid rgba(255, 255, 255, 0.18);
+            }
+            .emergency-pulse {
+                animation: emergency-pulse 1.5s infinite;
+            }
+            @keyframes emergency-pulse {
+                0% {
+                    transform: scale(1);
+                    box-shadow: 0 0 0 0 rgba(229, 57, 53, 0.7);
+                }
+                70% {
+                    transform: scale(1.05);
+                    box-shadow: 0 0 0 15px rgba(229, 57, 53, 0);
+                }
+                100% {
+                    transform: scale(1);
+                    box-shadow: 0 0 0 0 rgba(229, 57, 53, 0);
+                }
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 主容器 -->
+    <div id="app" class="min-h-screen flex flex-col">
+        <!-- 顶部导航栏 -->
+        <header class="bg-primary text-white shadow-md">
+            <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+                <div class="flex items-center">
+                    <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1030176020972961933~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790411363&x-signature=Q3B1EY%2B%2FvQgZGyy0b0da25kzHPk%3D" alt="心速达Logo" class="h-10 w-10 mr-2">
+                    <h1 class="text-xl font-bold">心速达</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="settingsBtn" class="p-2 rounded-full hover:bg-primary-dark transition-colors">
+                        <i class="fa fa-cog text-xl"></i>
+                    </button>
+                    <button id="profileBtn" class="p-2 rounded-full hover:bg-primary-dark transition-colors">
+                        <i class="fa fa-user text-xl"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- 主内容区 -->
+        <main class="flex-grow container mx-auto px-4 py-6">
+            <!-- 紧急呼叫按钮 (始终固定在顶部) -->
+            <div class="mb-8">
+                <button id="emergencyBtn" class="w-full bg-danger text-white text-2xl font-bold py-6 rounded-xl shadow-lg btn-shadow flex items-center justify-center emergency-pulse">
+                    <i class="fa fa-phone mr-3 text-3xl"></i>
+                    一键紧急呼叫
+                </button>
+                <p class="text-center text-gray-600 mt-2 text-sm">长按或点击触发紧急救援</p>
+            </div>
+
+            <!-- 功能卡片区 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                <!-- AI智能急救指导 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-5">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-blue-100 p-3 rounded-full mr-4">
+                                <i class="fa fa-heartbeat text-primary text-2xl"></i>
+                            </div>
+                            <h2 class="text-xl font-bold text-gray-800">AI智能急救指导</h2>
+                        </div>
+                        <p class="text-gray-600 mb-4">根据症状提供专业急救指导，分步骤操作，关键时刻不慌乱</p>
+                        <button id="aiGuidanceBtn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-blue-600 transition-colors flex items-center justify-center">
+                            <i class="fa fa-stethoscope mr-2"></i>
+                            获取急救指导
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 急救中心直连 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-5">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-red-100 p-3 rounded-full mr-4">
+                                <i class="fa fa-ambulance text-danger text-2xl"></i>
+                            </div>
+                            <h2 class="text-xl font-bold text-gray-800">急救中心直连</h2>
+                        </div>
+                        <p class="text-gray-600 mb-4">自动定位并连接最近急救中心，快速推送位置和健康信息</p>
+                        <button id="emergencyConnectBtn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-blue-600 transition-colors flex items-center justify-center">
+                            <i class="fa fa-phone-square mr-2"></i>
+                            连接急救中心
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 电子病历/健康数据 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-5">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-green-100 p-3 rounded-full mr-4">
+                                <i class="fa fa-file-text-o text-success text-2xl"></i>
+                            </div>
+                            <h2 class="text-xl font-bold text-gray-800">健康数据</h2>
+                        </div>
+                        <p class="text-gray-600 mb-4">管理个人健康档案，紧急情况下自动同步给急救人员</p>
+                        <button id="healthDataBtn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-blue-600 transition-colors flex items-center justify-center">
+                            <i class="fa fa-heartbeat mr-2"></i>
+                            查看健康档案
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 紧急联系人 -->
+                <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                    <div class="p-5">
+                        <div class="flex items-center mb-4">
+                            <div class="bg-yellow-100 p-3 rounded-full mr-4">
+                                <i class="fa fa-users text-warning text-2xl"></i>
+                            </div>
+                            <h2 class="text-xl font-bold text-gray-800">紧急联系人</h2>
+                        </div>
+                        <p class="text-gray-600 mb-4">设置紧急联系人，危急时刻自动通知家属</p>
+                        <button id="contactsBtn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-blue-600 transition-colors flex items-center justify-center">
+                            <i class="fa fa-address-book mr-2"></i>
+                            管理联系人
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 救护车追踪 -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden mb-8">
+                <div class="p-5">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-purple-100 p-3 rounded-full mr-4">
+                            <i class="fa fa-map-marker text-purple-600 text-2xl"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800">救护车实时追踪</h2>
+                    </div>
+                    <div id="trackingContainer" class="bg-gray-100 rounded-lg p-4 h-64 flex items-center justify-center">
+                        <div class="text-center">
+                            <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1016319288127520929~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790411363&x-signature=7mVzelRYs%2BSlaNfY%2FxTeG9pIkzg%3D" alt="救护车" class="h-16 mx-auto mb-2">
+                            <p class="text-gray-600">紧急呼叫后将显示救护车位置和预计到达时间</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 离线急救指导 -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden">
+                <div class="p-5">
+                    <div class="flex items-center mb-4">
+                        <div class="bg-gray-100 p-3 rounded-full mr-4">
+                            <i class="fa fa-book text-gray-600 text-2xl"></i>
+                        </div>
+                        <h2 class="text-xl font-bold text-gray-800">离线急救指导</h2>
+                    </div>
+                    <p class="text-gray-600 mb-4">无网络环境下也能获取基础急救知识，关键时刻有备无患</p>
+                    <div class="grid grid-cols-2 gap-3">
+                        <button class="first-aid-item bg-gray-100 p-3 rounded-lg text-left hover:bg-gray-200 transition-colors">
+                            <i class="fa fa-heartbeat text-danger mr-2"></i>
+                            心脏骤停
+                        </button>
+                        <button class="first-aid-item bg-gray-100 p-3 rounded-lg text-left hover:bg-gray-200 transition-colors">
+                            <i class="fa fa-thermometer-full text-warning mr-2"></i>
+                            高烧
+                        </button>
+                        <button class="first-aid-item bg-gray-100 p-3 rounded-lg text-left hover:bg-gray-200 transition-colors">
+                            <i class="fa fa-medkit text-success mr-2"></i>
+                            外伤止血
+                        </button>
+                        <button class="first-aid-item bg-gray-100 p-3 rounded-lg text-left hover:bg-gray-200 transition-colors">
+                            <i class="fa fa-plus-square text-info mr-2"></i>
+                            更多急救知识
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 底部导航 -->
+        <footer class="bg-white shadow-inner py-3">
+            <div class="container mx-auto px-4">
+                <div class="flex justify-around">
+                    <button class="flex flex-col items-center text-primary">
+                        <i class="fa fa-home text-xl"></i>
+                        <span class="text-xs mt-1">首页</span>
+                    </button>
+                    <button class="flex flex-col items-center text-gray-500 hover:text-primary">
+                        <i class="fa fa-heartbeat text-xl"></i>
+                        <span class="text-xs mt-1">健康</span>
+                    </button>
+                    <button class="flex flex-col items-center text-gray-500 hover:text-primary">
+                        <i class="fa fa-bell text-xl"></i>
+                        <span class="text-xs mt-1">提醒</span>
+                    </button>
+                    <button class="flex flex-col items-center text-gray-500 hover:text-primary">
+                        <i class="fa fa-question-circle text-xl"></i>
+                        <span class="text-xs mt-1">帮助</span>
+                    </button>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- 紧急呼叫确认模态框 -->
+    <div id="emergencyConfirmModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-xl p-6 w-11/12 max-w-md">
+            <div class="text-center">
+                <div class="inline-block p-4 rounded-full bg-red-100 mb-4">
+                    <i class="fa fa-exclamation-triangle text-danger text-4xl"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-gray-800 mb-2">确认紧急呼叫</h2>
+                <p class="text-gray-600 mb-6">您确定要触发紧急救援吗？此操作将通知急救中心和您的紧急联系人。</p>
+                <div class="flex justify-center mb-4">
+                    <div id="countdown" class="text-4xl font-bold text-danger">3</div>
+                </div>
+                <div class="flex space-x-4">
+                    <button id="cancelEmergencyBtn" class="flex-1 py-3 rounded-lg border border-gray-300 text-gray-700 font-medium hover:bg-gray-100 transition-colors">
+                        取消
+                    </button>
+                    <button id="confirmEmergencyBtn" class="flex-1 py-3 rounded-lg bg-danger text-white font-medium hover:bg-red-600 transition-colors">
+                        确认呼叫
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 紧急呼叫进行中模态框 -->
+    <div id="emergencyActiveModal" class="fixed inset-0 bg-danger z-50 hidden flex flex-col items-center justify-center text-white">
+        <div class="text-center">
+            <div class="mb-6">
+                <i class="fa fa-phone text-6xl animate-pulse-fast"></i>
+            </div>
+            <h2 class="text-3xl font-bold mb-2">紧急救援已激活</h2>
+            <p class="text-xl mb-6">正在连接最近的急救中心...</p>
+            <div class="w-full max-w-md mx-auto mb-8">
+                <div class="h-4 bg-white bg-opacity-20 rounded-full overflow-hidden">
+                    <div id="progressBar" class="h-full bg-white rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+            <div id="emergencyStatus" class="mb-8">
+                <p class="text-xl">正在定位您的位置...</p>
+            </div>
+            <button id="cancelEmergencyActiveBtn" class="py-3 px-6 rounded-lg bg-white text-danger font-medium hover:bg-gray-100 transition-colors">
+                取消呼叫
+            </button>
+        </div>
+    </div>
+
+    <!-- AI急救指导模态框 -->
+    <div id="aiGuidanceModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-xl p-6 w-11/12 max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">AI智能急救指导</h2>
+                <button class="close-modal text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="mb-6">
+                <label class="block text-gray-700 mb-2">请选择您的症状：</label>
+                <div class="grid grid-cols-2 gap-3 mb-4">
+                    <button class="symptom-btn p-3 rounded-lg border border-gray-300 text-left hover:bg-blue-50 hover:border-primary transition-colors">
+                        <i class="fa fa-heartbeat text-danger mr-2"></i>
+                        胸痛/胸闷
+                    </button>
+                    <button class="symptom-btn p-3 rounded-lg border border-gray-300 text-left hover:bg-blue-50 hover:border-primary transition-colors">
+                        <i class="fa fa-bolt text-warning mr-2"></i>
+                        头晕/眩晕
+                    </button>
+                    <button class="symptom-btn p-3 rounded-lg border border-gray-300 text-left hover:bg-blue-50 hover:border-primary transition-colors">
+                        <i class="fa fa-thermometer-full text-danger mr-2"></i>
+                        高烧
+                    </button>
+                    <button class="symptom-btn p-3 rounded-lg border border-gray-300 text-left hover:bg-blue-50 hover:border-primary transition-colors">
+                        <i class="fa fa-tint text-info mr-2"></i>
+                        大量出血
+                    </button>
+                    <button class="symptom-btn p-3 rounded-lg border border-gray-300 text-left hover:bg-blue-50 hover:border-primary transition-colors">
+                        <i class="fa fa-lungs text-purple-600 mr-2"></i>
+                        呼吸困难
+                    </button>
+                    <button class="symptom-btn p-3 rounded-lg border border-gray-300 text-left hover:bg-blue-50 hover:border-primary transition-colors">
+                        <i class="fa fa-plus-square text-primary mr-2"></i>
+                        其他症状
+                    </button>
+                </div>
+            </div>
+            <div id="guidanceContent" class="hidden">
+                <div class="mb-6">
+                    <h3 id="guidanceTitle" class="text-xl font-bold text-gray-800 mb-3">胸痛急救指导</h3>
+                    <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                        <p class="text-gray-700"><strong>紧急程度：</strong><span id="emergencyLevel" class="text-danger">高</span></p>
+                        <p class="text-gray-700"><strong>可能原因：</strong><span id="possibleCauses">心脏病发作、心绞痛、肺部问题、消化不良</span></p>
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <h4 class="font-bold text-gray-800 mb-2">立即采取的措施：</h4>
+                    <ol class="list-decimal list-inside space-y-2 text-gray-700">
+                        <li id="step1">保持冷静，坐下或躺下休息</li>
+                        <li id="step2">松开紧身衣物</li>
+                        <li id="step3">如有阿司匹林，可咀嚼一片（除非对阿司匹林过敏）</li>
+                        <li id="step4">深呼吸，尝试放松</li>
+                        <li id="step5">等待救援，不要自行驾车前往医院</li>
+                    </ol>
+                </div>
+                <div class="mb-6">
+                    <h4 class="font-bold text-gray-800 mb-2">注意事项：</h4>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700">
+                        <li id="note1">不要忽视胸痛，尤其是持续超过几分钟的疼痛</li>
+                        <li id="note2">不要自行服用其他药物，除非医生建议</li>
+                        <li id="note3">不要进行剧烈活动</li>
+                    </ul>
+                </div>
+                <div class="bg-red-50 p-4 rounded-lg mb-6">
+                    <p class="text-danger font-medium"><i class="fa fa-exclamation-circle mr-2"></i>
+                        如果疼痛剧烈、持续不缓解或伴有出汗、恶心、呼吸困难，请立即呼叫急救服务！
+                    </p>
+                </div>
+                <button id="callEmergencyFromGuidanceBtn" class="w-full bg-danger text-white py-3 rounded-lg hover:bg-red-600 transition-colors flex items-center justify-center">
+                    <i class="fa fa-phone mr-2"></i>
+                    立即呼叫急救
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 健康数据模态框 -->
+    <div id="healthDataModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-xl p-6 w-11/12 max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">我的健康档案</h2>
+                <button class="close-modal text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="mb-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">基本信息</h3>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-gray-600 text-sm mb-1">姓名</label>
+                        <input type="text" class="w-full border border-gray-300 rounded-lg p-2" placeholder="请输入姓名">
+                    </div>
+                    <div>
+                        <label class="block text-gray-600 text-sm mb-1">年龄</label>
+                        <input type="number" class="w-full border border-gray-300 rounded-lg p-2" placeholder="请输入年龄">
+                    </div>
+                    <div>
+                        <label class="block text-gray-600 text-sm mb-1">性别</label>
+                        <select class="w-full border border-gray-300 rounded-lg p-2">
+                            <option value="">请选择</option>
+                            <option value="male">男</option>
+                            <option value="female">女</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-gray-600 text-sm mb-1">血型</label>
+                        <select class="w-full border border-gray-300 rounded-lg p-2">
+                            <option value="">请选择</option>
+                            <option value="a">A型</option>
+                            <option value="b">B型</option>
+                            <option value="ab">AB型</option>
+                            <option value="o">O型</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="mb-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">医疗信息</h3>
+                <div class="mb-4">
+                    <label class="block text-gray-600 text-sm mb-1">既往病史</label>
+                    <textarea class="w-full border border-gray-300 rounded-lg p-2" rows="3" placeholder="请输入既往病史"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-600 text-sm mb-1">过敏史</label>
+                    <textarea class="w-full border border-gray-300 rounded-lg p-2" rows="2" placeholder="请输入药物或食物过敏史"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-600 text-sm mb-1">当前服用药物</label>
+                    <textarea class="w-full border border-gray-300 rounded-lg p-2" rows="2" placeholder="请输入当前服用的药物"></textarea>
+                </div>
+            </div>
+            <div class="mb-6">
+                <h3 class="text-lg font-bold text-gray-800 mb-3">紧急联系人</h3>
+                <div class="mb-4">
+                    <label class="block text-gray-600 text-sm mb-1">联系人姓名</label>
+                    <input type="text" class="w-full border border-gray-300 rounded-lg p-2" placeholder="请输入联系人姓名">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-600 text-sm mb-1">关系</label>
+                    <input type="text" class="w-full border border-gray-300 rounded-lg p-2" placeholder="如：配偶、子女、父母等">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-600 text-sm mb-1">联系电话</label>
+                    <input type="tel" class="w-full border border-gray-300 rounded-lg p-2" placeholder="请输入联系电话">
+                </div>
+            </div>
+            <div class="bg-blue-50 p-4 rounded-lg mb-6">
+                <p class="text-primary"><i class="fa fa-info-circle mr-2"></i>
+                    紧急情况下，这些信息将自动共享给急救人员，帮助他们更好地了解您的健康状况。
+                </p>
+            </div>
+            <button id="saveHealthDataBtn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-blue-600 transition-colors flex items-center justify-center">
+                <i class="fa fa-save mr-2"></i>
+                保存健康档案
+            </button>
+        </div>
+    </div>
+
+    <!-- 紧急联系人模态框 -->
+    <div id="contactsModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-xl p-6 w-11/12 max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold text-gray-800">紧急联系人</h2>
+                <button class="close-modal text-gray-500 hover:text-gray-700 transition-colors">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="mb-6">
+                <p class="text-gray-600 mb-4">添加紧急联系人，在紧急情况下我们将自动通知他们您的位置和状况。</p>
+                
+                <!-- 联系人列表 -->
+                <div id="contactsList" class="space-y-4 mb-6">
+                    <!-- 联系人1 -->
+                    <div class="contact-card bg-white rounded-xl shadow-md p-5 border-l-4 border-primary transition-all hover:shadow-lg">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center text-xl font-bold mr-4">
+                                    张
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-800 text-lg">张先生</h3>
+                                    <p class="text-gray-500 text-sm">配偶</p>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="edit-contact-btn p-2 rounded-full hover:bg-blue-100 text-primary transition-colors" data-id="1">
+                                    <i class="fa fa-pencil"></i>
+                                </button>
+                                <button class="delete-contact-btn p-2 rounded-full hover:bg-red-100 text-danger transition-colors" data-id="1">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center mb-2">
+                            <i class="fa fa-phone text-gray-500 mr-3 w-5 text-center"></i>
+                            <span class="text-gray-700">138****1234</span>
+                        </div>
+                        <div class="flex items-center mb-2">
+                            <i class="fa fa-map-marker text-gray-500 mr-3 w-5 text-center"></i>
+                            <span class="text-gray-700">北京市朝阳区</span>
+                        </div>
+                        <div class="mt-3 flex items-center">
+                            <div class="relative inline-block w-10 align-middle select-none">
+                                <input type="checkbox" id="notifyContact1" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer checked:right-0 checked:border-primary transition-all duration-200 ease-in-out" checked>
+                                <label for="notifyContact1" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                            </div>
+                            <label for="notifyContact1" class="text-gray-600 text-sm ml-2">紧急情况下通知此人</label>
+                        </div>
+                    </div>
+                    
+                    <!-- 联系人2 -->
+                    <div class="contact-card bg-white rounded-xl shadow-md p-5 border-l-4 border-warning transition-all hover:shadow-lg">
+                        <div class="flex justify-between items-start mb-3">
+                            <div class="flex items-center">
+                                <div class="w-12 h-12 rounded-full bg-warning text-white flex items-center justify-center text-xl font-bold mr-4">
+                                    李
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-gray-800 text-lg">李女士</h3>
+                                    <p class="text-gray-500 text-sm">女儿</p>
+                                </div>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button class="edit-contact-btn p-2 rounded-full hover:bg-blue-100 text-primary transition-colors" data-id="2">
+                                    <i class="fa fa-pencil"></i>
+                                </button>
+                                <button class="delete-contact-btn p-2 rounded-full hover:bg-red-100 text-danger transition-colors" data-id="2">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="flex items-center mb-2">
+                            <i class="fa fa-phone text-gray-500 mr-3 w-5 text-center"></i>
+                            <span class="text-gray-700">159****5678</span>
+                        </div>
+                        <div class="flex items-center mb-2">
+                            <i class="fa fa-map-marker text-gray-500 mr-3 w-5 text-center"></i>
+                            <span class="text-gray-700">上海市浦东新区</span>
+                        </div>
+                        <div class="mt-3 flex items-center">
+                            <div class="relative inline-block w-10 align-middle select-none">
+                                <input type="checkbox" id="notifyContact2" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer checked:right-0 checked:border-primary transition-all duration-200 ease-in-out" checked>
+                                <label for="notifyContact2" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                            </div>
+                            <label for="notifyContact2" class="text-gray-600 text-sm ml-2">紧急情况下通知此人</label>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 添加/编辑联系人表单 -->
+                <div id="contactForm" class="bg-white rounded-xl shadow-md p-5 mb-6 hidden">
+                    <h3 id="formTitle" class="text-xl font-bold text-gray-800 mb-4">添加新联系人</h3>
+                    <input type="hidden" id="contactId">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2" for="contactName">
+                                姓名 <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="contactName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入联系人姓名">
+                        </div>
+                        <div>
+                            <label class="block text-gray-700 text-sm font-medium mb-2" for="contactRelation">
+                                关系 <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" id="contactRelation" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="如：配偶、子女、父母等">
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2" for="contactPhone">
+                            联系电话 <span class="text-danger">*</span>
+                        </label>
+                        <input type="tel" id="contactPhone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入联系电话">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2" for="contactAddress">
+                            地址
+                        </label>
+                        <input type="text" id="contactAddress" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入联系人地址">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 text-sm font-medium mb-2" for="contactNotes">
+                            备注信息
+                        </label>
+                        <textarea id="contactNotes" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入备注信息（如：已知医疗条件、特殊技能等）"></textarea>
+                    </div>
+                    <div class="flex items-center mb-4">
+                        <input type="checkbox" id="contactNotify" class="mr-2" checked>
+                        <label for="contactNotify" class="text-gray-700">紧急情况下通知此人</label>
+                    </div>
+                    <div class="flex justify-end space-x-3">
+                        <button id="cancelFormBtn" class="px-4 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-100 transition-colors">
+                            取消
+                        </button>
+                        <button id="saveContactBtn" class="px-4 py-2 bg-primary text-white rounded-lg hover:bg-blue-600 transition-colors">
+                            保存
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 添加新联系人按钮 -->
+                <button id="addContactBtn" class="w-full bg-primary bg-opacity-10 text-primary py-3 rounded-lg hover:bg-opacity-20 transition-all flex items-center justify-center font-medium">
+                    <i class="fa fa-plus-circle mr-2"></i>
+                    添加新联系人
+                </button>
+            </div>
+            <div class="bg-yellow-50 p-4 rounded-lg mb-6">
+                <p class="text-warning"><i class="fa fa-bell mr-2"></i>
+                    请确保您的紧急联系人知道如何在紧急情况下帮助您。建议与他们讨论您的健康状况和急救计划。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- 离线急救指导详情模态框 -->
+    <div id="firstAidDetailModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center">
+        <div class="bg-white rounded-xl p-6 w-11/12 max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 id="firstAidTitle" class="text-2xl font-bold text-gray-800">心脏骤停急救</h2>
+                <button class="close-modal text-gray-500 hover:text-gray-700">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            <div class="mb-6">
+                <img id="firstAidImage" src="https://p6-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/12539beda4944bda844ad45e371e5626~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026033016284195BF1D83A594422402A4&rrcfp=f06b921b&x-expires=1777451385&x-signature=uLvFAA8%2FwxdbSrF2X1gvmZHxBao%3D" alt="急救图示" class="w-full h-48 object-cover rounded-lg mb-4">
+                <div id="firstAidContent">
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">症状识别</h3>
+                    <ul class="list-disc list-inside space-y-1 text-gray-700 mb-4">
+                        <li>突然失去意识，倒地不起</li>
+                        <li>无呼吸或呼吸异常（如喘息）</li>
+                        <li>无法检测到脉搏</li>
+                        <li>皮肤苍白或发青</li>
+                    </ul>
+                    
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">急救步骤</h3>
+                    <ol class="list-decimal list-inside space-y-3 text-gray-700 mb-4">
+                        <li>
+                            <strong>确认安全</strong> - 确保现场安全，避免救助者也受到伤害
+                        </li>
+                        <li>
+                            <strong>检查反应</strong> - 轻拍肩膀，大声询问"您还好吗？"
+                        </li>
+                        <li>
+                            <strong>呼叫帮助</strong> - 立即拨打急救电话，如有条件，派人寻找AED（自动体外除颤器）
+                        </li>
+                        <li>
+                            <strong>检查呼吸</strong> - 观察胸部起伏，聆听和感受呼吸
+                        </li>
+                        <li>
+                            <strong>开始胸外按压</strong>：
+                            <ul class="list-disc list-inside ml-6 mt-1 space-y-1">
+                                <li>将患者平躺在硬平面上</li>
+                                <li>双手重叠放在胸部中央（两乳头连线中点）</li>
+                                <li>手臂伸直，利用上半身重量垂直按压</li>
+                                <li>按压深度5-6厘米，频率100-120次/分钟</li>
+                                <li>每30次按压后进行2次人工呼吸（如经过训练）</li>
+                            </ul>
+                        </li>
+                        <li>
+                            <strong>使用AED</strong> - 如有AED，按照语音提示操作
+                        </li>
+                        <li>
+                            <strong>持续CPR</strong> - 直到专业救援到达或患者恢复呼吸
+                        </li>
+                    </ol>
+                    
+                    <h3 class="text-lg font-bold text-gray-800 mb-2">注意事项</h3>
+                    <ul class="list-disc list-inside space-y-1 text-gray-700 mb-4">
+                        <li>按压时可能会听到肋骨断裂声，继续按压</li>
+                        <li>即使没有经过专业训练，也应立即开始胸外按压</li>
+                        <li>避免中断按压，每次中断时间不超过10秒</li>
+                        <li>如担心传染病风险，可只进行胸外按压，不做人工呼吸</li>
+                    </ul>
+                </div>
+            </div>
+            <div class="bg-red-50 p-4 rounded-lg mb-6">
+                <p class="text-danger font-medium"><i class="fa fa-exclamation-circle mr-2"></i>
+                    这些指导仅供参考，不能替代专业医疗培训。建议您参加正规的心肺复苏(CPR)培训课程。
+                </p>
+            </div>
+            <button id="callEmergencyFromFirstAidBtn" class="w-full bg-danger text-white py-3 rounded-lg hover:bg-red-600 transition-colors flex items-center justify-center">
+                <i class="fa fa-phone mr-2"></i>
+                立即呼叫急救
+            </button>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取DOM元素
+            const emergencyBtn = document.getElementById('emergencyBtn');
+            const emergencyConfirmModal = document.getElementById('emergencyConfirmModal');
+            const emergencyActiveModal = document.getElementById('emergencyActiveModal');
+            const cancelEmergencyBtn = document.getElementById('cancelEmergencyBtn');
+            const confirmEmergencyBtn = document.getElementById('confirmEmergencyBtn');
+            const cancelEmergencyActiveBtn = document.getElementById('cancelEmergencyActiveBtn');
+            const countdown = document.getElementById('countdown');
+            const progressBar = document.getElementById('progressBar');
+            const emergencyStatus = document.getElementById('emergencyStatus');
+            
+            const aiGuidanceBtn = document.getElementById('aiGuidanceBtn');
+            const aiGuidanceModal = document.getElementById('aiGuidanceModal');
+            const symptomBtns = document.querySelectorAll('.symptom-btn');
+            const guidanceContent = document.getElementById('guidanceContent');
+            const callEmergencyFromGuidanceBtn = document.getElementById('callEmergencyFromGuidanceBtn');
+            
+            const healthDataBtn = document.getElementById('healthDataBtn');
+            const healthDataModal = document.getElementById('healthDataModal');
+            const saveHealthDataBtn = document.getElementById('saveHealthDataBtn');
+            
+            const contactsBtn = document.getElementById('contactsBtn');
+            const contactsModal = document.getElementById('contactsModal');
+            const contactsList = document.getElementById('contactsList');
+            const contactForm = document.getElementById('contactForm');
+            const formTitle = document.getElementById('formTitle');
+            const contactId = document.getElementById('contactId');
+            const contactName = document.getElementById('contactName');
+            const contactRelation = document.getElementById('contactRelation');
+            const contactPhone = document.getElementById('contactPhone');
+            const contactAddress = document.getElementById('contactAddress');
+            const contactNotes = document.getElementById('contactNotes');
+            const contactNotify = document.getElementById('contactNotify');
+            const addContactBtn = document.getElementById('addContactBtn');
+            const saveContactBtn = document.getElementById('saveContactBtn');
+            const cancelFormBtn = document.getElementById('cancelFormBtn');
+            const editContactBtns = document.querySelectorAll('.edit-contact-btn');
+            const deleteContactBtns = document.querySelectorAll('.delete-contact-btn');
+            
+            const emergencyConnectBtn = document.getElementById('emergencyConnectBtn');
+            
+            const firstAidItems = document.querySelectorAll('.first-aid-item');
+            const firstAidDetailModal = document.getElementById('firstAidDetailModal');
+            const firstAidTitle = document.getElementById('firstAidTitle');
+            const firstAidImage = document.getElementById('firstAidImage');
+            const callEmergencyFromFirstAidBtn = document.getElementById('callEmergencyFromFirstAidBtn');
+            
+            const closeModalBtns = document.querySelectorAll('.close-modal');
+            
+            // 倒计时变量
+            let countdownInterval;
+            let countdownValue = 3;
+            
+            // 进度条变量
+            let progressInterval;
+            let progressValue = 0;
+            
+            // 紧急呼叫按钮点击事件
+            emergencyBtn.addEventListener('click', function() {
+                emergencyConfirmModal.classList.remove('hidden');
+                startCountdown();
+            });
+            
+            // 取消紧急呼叫按钮点击事件
+            cancelEmergencyBtn.addEventListener('click', function() {
+                emergencyConfirmModal.classList.add('hidden');
+                stopCountdown();
+            });
+            
+            // 确认紧急呼叫按钮点击事件
+            confirmEmergencyBtn.addEventListener('click', function() {
+                emergencyConfirmModal.classList.add('hidden');
+                emergencyActiveModal.classList.remove('hidden');
+                stopCountdown();
+                startEmergencyProcess();
+            });
+            
+            // 取消正在进行的紧急呼叫按钮点击事件
+            cancelEmergencyActiveBtn.addEventListener('click', function() {
+                emergencyActiveModal.classList.add('hidden');
+                stopEmergencyProcess();
+            });
+            
+            // AI急救指导按钮点击事件
+            aiGuidanceBtn.addEventListener('click', function() {
+                aiGuidanceModal.classList.remove('hidden');
+                guidanceContent.classList.add('hidden');
+            });
+            
+            // 症状按钮点击事件
+            symptomBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    symptomBtns.forEach(b => b.classList.remove('bg-blue-50', 'border-primary'));
+                    this.classList.add('bg-blue-50', 'border-primary');
+                    guidanceContent.classList.remove('hidden');
+                    
+                    // 根据选择的症状更新指导内容
+                    const symptomText = this.textContent.trim();
+                    updateGuidanceContent(symptomText);
+                });
+            });
+            
+            // 从急救指导中呼叫急救按钮点击事件
+            callEmergencyFromGuidanceBtn.addEventListener('click', function() {
+                aiGuidanceModal.classList.add('hidden');
+                emergencyActiveModal.classList.remove('hidden');
+                startEmergencyProcess();
+            });
+            
+            // 健康数据按钮点击事件
+            healthDataBtn.addEventListener('click', function() {
+                healthDataModal.classList.remove('hidden');
+            });
+            
+            // 保存健康数据按钮点击事件
+            saveHealthDataBtn.addEventListener('click', function() {
+                // 模拟保存成功
+                alert('健康档案保存成功！');
+                healthDataModal.classList.add('hidden');
+            });
+            
+            // 紧急联系人按钮点击事件
+            contactsBtn.addEventListener('click', function() {
+                contactsModal.classList.remove('hidden');
+                resetForm();
+                hideForm();
+            });
+            
+            // 添加新联系人按钮点击事件
+            addContactBtn.addEventListener('click', function() {
+                formTitle.textContent = '添加新联系人';
+                resetForm();
+                showForm();
+            });
+            
+            // 保存联系人按钮点击事件
+            saveContactBtn.addEventListener('click', function() {
+                if (validateForm()) {
+                    if (contactId.value) {
+                        updateContact();
+                    } else {
+                        addContact();
+                    }
+                    hideForm();
+                    resetForm();
+                }
+            });
+            
+            // 取消表单按钮点击事件
+            cancelFormBtn.addEventListener('click', function() {
+                hideForm();
+                resetForm();
+            });
+            
+            // 编辑联系人按钮点击事件
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.edit-contact-btn')) {
+                    const btn = e.target.closest('.edit-contact-btn');
+                    const id = btn.getAttribute('data-id');
+                    editContact(id);
+                }
+            });
+            
+            // 删除联系人按钮点击事件
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.delete-contact-btn')) {
+                    const btn = e.target.closest('.delete-contact-btn');
+                    const id = btn.getAttribute('data-id');
+                    deleteContact(id);
+                }
+            });
+            
+            // 显示表单
+            function showForm() {
+                contactForm.classList.remove('hidden');
+                contactForm.scrollIntoView({ behavior: 'smooth' });
+                contactName.focus();
+            }
+            
+            // 隐藏表单
+            function hideForm() {
+                contactForm.classList.add('hidden');
+            }
+            
+            // 重置表单
+            function resetForm() {
+                contactId.value = '';
+                contactName.value = '';
+                contactRelation.value = '';
+                contactPhone.value = '';
+                contactAddress.value = '';
+                contactNotes.value = '';
+                contactNotify.checked = true;
+            }
+            
+            // 验证表单
+            function validateForm() {
+                if (!contactName.value.trim()) {
+                    alert('请输入联系人姓名');
+                    contactName.focus();
+                    return false;
+                }
+                if (!contactRelation.value.trim()) {
+                    alert('请输入与联系人的关系');
+                    contactRelation.focus();
+                    return false;
+                }
+                if (!contactPhone.value.trim()) {
+                    alert('请输入联系电话');
+                    contactPhone.focus();
+                    return false;
+                }
+                return true;
+            }
+            
+            // 添加联系人
+            function addContact() {
+                const id = Date.now().toString();
+                const name = contactName.value.trim();
+                const relation = contactRelation.value.trim();
+                const phone = contactPhone.value.trim();
+                const address = contactAddress.value.trim();
+                const notes = contactNotes.value.trim();
+                const notify = contactNotify.checked;
+                
+                // 创建联系人卡片
+                const contactCard = document.createElement('div');
+                contactCard.className = 'contact-card bg-white rounded-xl shadow-md p-5 border-l-4 border-primary transition-all hover:shadow-lg';
+                contactCard.innerHTML = `
+                    <div class="flex justify-between items-start mb-3">
+                        <div class="flex items-center">
+                            <div class="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center text-xl font-bold mr-4">
+                                ${name.charAt(0)}
+                            </div>
+                            <div>
+                                <h3 class="font-bold text-gray-800 text-lg">${name}</h3>
+                                <p class="text-gray-500 text-sm">${relation}</p>
+                            </div>
+                        </div>
+                        <div class="flex space-x-2">
+                            <button class="edit-contact-btn p-2 rounded-full hover:bg-blue-100 text-primary transition-colors" data-id="${id}">
+                                <i class="fa fa-pencil"></i>
+                            </button>
+                            <button class="delete-contact-btn p-2 rounded-full hover:bg-red-100 text-danger transition-colors" data-id="${id}">
+                                <i class="fa fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center mb-2">
+                        <i class="fa fa-phone text-gray-500 mr-3 w-5 text-center"></i>
+                        <span class="text-gray-700">${phone}</span>
+                    </div>
+                    ${address ? `
+                    <div class="flex items-center mb-2">
+                        <i class="fa fa-map-marker text-gray-500 mr-3 w-5 text-center"></i>
+                        <span class="text-gray-700">${address}</span>
+                    </div>
+                    ` : ''}
+                    ${notes ? `
+                    <div class="flex items-center mb-2">
+                        <i class="fa fa-info-circle text-gray-500 mr-3 w-5 text-center"></i>
+                        <span class="text-gray-700">${notes}</span>
+                    </div>
+                    ` : ''}
+                    <div class="mt-3 flex items-center">
+                        <div class="relative inline-block w-10 align-middle select-none">
+                            <input type="checkbox" id="notifyContact${id}" class="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer checked:right-0 checked:border-primary transition-all duration-200 ease-in-out" ${notify ? 'checked' : ''}>
+                            <label for="notifyContact${id}" class="toggle-label block overflow-hidden h-6 rounded-full bg-gray-300 cursor-pointer"></label>
+                        </div>
+                        <label for="notifyContact${id}" class="text-gray-600 text-sm ml-2">紧急情况下通知此人</label>
+                    </div>
+                `;
+                
+                // 添加到联系人列表
+                contactsList.appendChild(contactCard);
+                
+                // 显示成功提示
+                alert('联系人添加成功！');
+            }
+            
+            // 编辑联系人
+            function editContact(id) {
+                const contactCard = document.querySelector(`.edit-contact-btn[data-id="${id}"]`).closest('.contact-card');
+                const name = contactCard.querySelector('h3').textContent;
+                const relation = contactCard.querySelector('p.text-gray-500').textContent;
+                const phone = contactCard.querySelector('.fa-phone').nextElementSibling.textContent;
+                
+                let address = '';
+                const addressElement = contactCard.querySelector('.fa-map-marker');
+                if (addressElement) {
+                    address = addressElement.nextElementSibling.textContent;
+                }
+                
+                let notes = '';
+                const notesElement = contactCard.querySelector('.fa-info-circle');
+                if (notesElement) {
+                    notes = notesElement.nextElementSibling.textContent;
+                }
+                
+                const notify = contactCard.querySelector('input[type="checkbox"]').checked;
+                
+                // 填充表单
+                contactId.value = id;
+                contactName.value = name;
+                contactRelation.value = relation;
+                contactPhone.value = phone;
+                contactAddress.value = address;
+                contactNotes.value = notes;
+                contactNotify.checked = notify;
+                
+                // 显示表单
+                formTitle.textContent = '编辑联系人';
+                showForm();
+            }
+            
+            // 更新联系人
+            function updateContact() {
+                const id = contactId.value;
+                const name = contactName.value.trim();
+                const relation = contactRelation.value.trim();
+                const phone = contactPhone.value.trim();
+                const address = contactAddress.value.trim();
+                const notes = contactNotes.value.trim();
+                const notify = contactNotify.checked;
+                
+                // 查找联系人卡片
+                const contactCard = document.querySelector(`.edit-contact-btn[data-id="${id}"]`).closest('.contact-card');
+                
+                // 更新联系人卡片
+                contactCard.querySelector('h3').textContent = name;
+                contactCard.querySelector('p.text-gray-500').textContent = relation;
+                contactCard.querySelector('.fa-phone').nextElementSibling.textContent = phone;
+                
+                // 更新地址
+                const addressElement = contactCard.querySelector('.fa-map-marker');
+                if (address) {
+                    if (addressElement) {
+                        addressElement.nextElementSibling.textContent = address;
+                    } else {
+                        const addressHtml = `
+                        <div class="flex items-center mb-2">
+                            <i class="fa fa-map-marker text-gray-500 mr-3 w-5 text-center"></i>
+                            <span class="text-gray-700">${address}</span>
+                        </div>
+                        `;
+                        contactCard.querySelector('.fa-phone').closest('div').insertAdjacentHTML('afterend', addressHtml);
+                    }
+                } else if (addressElement) {
+                    addressElement.closest('div').remove();
+                }
+                
+                // 更新备注
+                const notesElement = contactCard.querySelector('.fa-info-circle');
+                if (notes) {
+                    if (notesElement) {
+                        notesElement.nextElementSibling.textContent = notes;
+                    } else {
+                        const notesHtml = `
+                        <div class="flex items-center mb-2">
+                            <i class="fa fa-info-circle text-gray-500 mr-3 w-5 text-center"></i>
+                            <span class="text-gray-700">${notes}</span>
+                        </div>
+                        `;
+                        const lastInfoDiv = contactCard.querySelector('.mt-3').previousElementSibling;
+                        lastInfoDiv.insertAdjacentHTML('afterend', notesHtml);
+                    }
+                } else if (notesElement) {
+                    notesElement.closest('div').remove();
+                }
+                
+                // 更新通知设置
+                contactCard.querySelector('input[type="checkbox"]').checked = notify;
+                
+                // 显示成功提示
+                alert('联系人更新成功！');
+            }
+            
+            // 删除联系人
+            function deleteContact(id) {
+                if (confirm('确定要删除此联系人吗？')) {
+                    const contactCard = document.querySelector(`.delete-contact-btn[data-id="${id}"]`).closest('.contact-card');
+                    contactCard.classList.add('opacity-0', 'scale-95');
+                    contactCard.style.transition = 'all 0.3s ease';
+                    
+                    setTimeout(() => {
+                        contactCard.remove();
+                    }, 300);
+                }
+            }
+            
+            // 急救中心直连按钮点击事件
+            emergencyConnectBtn.addEventListener('click', function() {
+                emergencyActiveModal.classList.remove('hidden');
+                startEmergencyProcess();
+            });
+            
+            // 离线急救指导项目点击事件
+            firstAidItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    const firstAidType = this.textContent.trim();
+                    updateFirstAidDetail(firstAidType);
+                    firstAidDetailModal.classList.remove('hidden');
+                });
+            });
+            
+            // 从离线急救指导中呼叫急救按钮点击事件
+            callEmergencyFromFirstAidBtn.addEventListener('click', function() {
+                firstAidDetailModal.classList.add('hidden');
+                emergencyActiveModal.classList.remove('hidden');
+                startEmergencyProcess();
+            });
+            
+            // 关闭模态框按钮点击事件
+            closeModalBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const modal = this.closest('.fixed');
+                    modal.classList.add('hidden');
+                });
+            });
+            
+            // 开始倒计时
+            function startCountdown() {
+                countdownValue = 3;
+                countdown.textContent = countdownValue;
+                
+                countdownInterval = setInterval(() => {
+                    countdownValue--;
+                    countdown.textContent = countdownValue;
+                    
+                    if (countdownValue <= 0) {
+                        emergencyConfirmModal.classList.add('hidden');
+                        emergencyActiveModal.classList.remove('hidden');
+                        stopCountdown();
+                        startEmergencyProcess();
+                    }
+                }, 1000);
+            }
+            
+            // 停止倒计时
+            function stopCountdown() {
+                clearInterval(countdownInterval);
+            }
+            
+            // 开始紧急呼叫流程
+            function startEmergencyProcess() {
+                progressValue = 0;
+                progressBar.style.width = `${progressValue}%`;
+                
+                // 更新状态文本
+                const statusMessages = [
+                    '正在定位您的位置...',
+                    '正在连接最近的急救中心...',
+                    '正在向您的紧急联系人发送通知...',
+                    '正在同步您的健康档案...',
+                    '急救中心已收到您的请求...',
+                    '救护车正在前往您的位置...',
+                    '预计救护车将在5分钟内到达...'
+                ];
+                
+                let statusIndex = 0;
+                emergencyStatus.innerHTML = `<p class="text-xl">${statusMessages[statusIndex]}</p>`;
+                
+                progressInterval = setInterval(() => {
+                    progressValue += 1;
+                    progressBar.style.width = `${progressValue}%`;
+                    
+                    // 更新状态文本
+                    if (progressValue % 15 === 0 && statusIndex < statusMessages.length - 1) {
+                        statusIndex++;
+                        emergencyStatus.innerHTML = `<p class="text-xl">${statusMessages[statusIndex]}</p>`;
+                    }
+                    
+                    // 当进度达到100%时，显示救护车追踪信息
+                    if (progressValue >= 100) {
+                        stopEmergencyProcess();
+                        showAmbulanceTracking();
+                    }
+                }, 100);
+            }
+            
+            // 停止紧急呼叫流程
+            function stopEmergencyProcess() {
+                clearInterval(progressInterval);
+            }
+            
+            // 显示救护车追踪信息
+            function showAmbulanceTracking() {
+                const trackingContainer = document.getElementById('trackingContainer');
+                trackingContainer.innerHTML = `
+                    <div class="w-full h-full flex flex-col">
+                        <div class="flex-grow bg-gray-200 rounded-lg mb-4 relative overflow-hidden">
+                            <!-- 模拟地图 -->
+                            <div class="absolute inset-0 bg-blue-50">
+                                <!-- 道路 -->
+                                <div class="absolute top-0 left-1/2 w-1 h-full bg-gray-300 transform -translate-x-1/2"></div>
+                                <div class="absolute top-1/2 left-0 w-full h-1 bg-gray-300"></div>
+                                
+                                <!-- 救护车位置 -->
+                                <div class="absolute top-1/4 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+                                    <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1016319288127520929~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790411363&x-signature=7mVzelRYs%2BSlaNfY%2FxTeG9pIkzg%3D" alt="救护车" class="h-12 w-12 animate-bounce-fast">
+                                </div>
+                                
+                                <!-- 用户位置 -->
+                                <div class="absolute bottom-1/4 right-1/4 transform -translate-x-1/2 -translate-y-1/2">
+                                    <div class="w-6 h-6 bg-danger rounded-full border-4 border-white shadow-lg animate-pulse-fast"></div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white p-4 rounded-lg shadow">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="font-bold text-gray-800">救护车追踪</h3>
+                                <span class="text-success font-medium">正在前往</span>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div>
+                                    <p class="text-gray-600">预计到达时间</p>
+                                    <p class="text-xl font-bold text-gray-800">3分钟</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600">当前距离</p>
+                                    <p class="text-xl font-bold text-gray-800">1.2公里</p>
+                                </div>
+                                <div>
+                                    <p class="text-gray-600">救护车编号</p>
+                                    <p class="text-xl font-bold text-gray-800">A-1234</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // 更新急救指导内容
+            function updateGuidanceContent(symptom) {
+                const guidanceTitle = document.getElementById('guidanceTitle');
+                const emergencyLevel = document.getElementById('emergencyLevel');
+                const possibleCauses = document.getElementById('possibleCauses');
+                const step1 = document.getElementById('step1');
+                const step2 = document.getElementById('step2');
+                const step3 = document.getElementById('step3');
+                const step4 = document.getElementById('step4');
+                const step5 = document.getElementById('step5');
+                const note1 = document.getElementById('note1');
+                const note2 = document.getElementById('note2');
+                const note3 = document.getElementById('note3');
+                
+                if (symptom.includes('胸痛')) {
+                    guidanceTitle.textContent = '胸痛急救指导';
+                    emergencyLevel.textContent = '高';
+                    emergencyLevel.className = 'text-danger';
+                    possibleCauses.textContent = '心脏病发作、心绞痛、肺部问题、消化不良';
+                    step1.textContent = '保持冷静，坐下或躺下休息';
+                    step2.textContent = '松开紧身衣物';
+                    step3.textContent = '如有阿司匹林，可咀嚼一片（除非对阿司匹林过敏）';
+                    step4.textContent = '深呼吸，尝试放松';
+                    step5.textContent = '等待救援，不要自行驾车前往医院';
+                    note1.textContent = '不要忽视胸痛，尤其是持续超过几分钟的疼痛';
+                    note2.textContent = '不要自行服用其他药物，除非医生建议';
+                    note3.textContent = '不要进行剧烈活动';
+                } else if (symptom.includes('头晕')) {
+                    guidanceTitle.textContent = '头晕/眩晕急救指导';
+                    emergencyLevel.textContent = '中';
+                    emergencyLevel.className = 'text-warning';
+                    possibleCauses.textContent = '脱水、低血压、贫血、内耳问题、药物副作用';
+                    step1.textContent = '立即坐下或躺下，避免摔倒';
+                    step2.textContent = '将头部放低，抬高双腿（如果可能）';
+                    step3.textContent = '如果是站立时发生，慢慢蹲下或坐下';
+                    step4.textContent = '保持房间通风，松开紧身衣物';
+                    step5.textContent = '如果症状持续超过几分钟或伴随其他严重症状，寻求医疗帮助';
+                    note1.textContent = '避免突然站起，尤其是从卧位或坐位';
+                    note2.textContent = '保持充分水分摄入';
+                    note3.textContent = '如果您有高血压或正在服用降压药，请注意监测血压';
+                } else if (symptom.includes('高烧')) {
+                    guidanceTitle.textContent = '高烧急救指导';
+                    emergencyLevel.textContent = '中';
+                    emergencyLevel.className = 'text-warning';
+                    possibleCauses.textContent = '感染、炎症、药物反应、中暑';
+                    step1.textContent = '多喝水，保持充分水分';
+                    step2.textContent = '使用温水擦拭身体降温（避免冷水或酒精）';
+                    step3.textContent = '穿着轻便衣物，保持室内通风';
+                    step4.textContent = '如有必要，可服用退烧药（如对乙酰氨基酚或布洛芬）';
+                    step5.textContent = '休息，避免剧烈活动';
+                    note1.textContent = '体温超过39.4°C（103°F）应寻求医疗帮助';
+                    note2.textContent = '不要给儿童或青少年服用阿司匹林，可能导致雷氏综合征';
+                    note3.textContent = '如果高烧伴随严重头痛、呼吸困难、皮疹、意识模糊等症状，立即就医';
+                } else if (symptom.includes('出血')) {
+                    guidanceTitle.textContent = '外伤出血急救指导';
+                    emergencyLevel.textContent = '高';
+                    emergencyLevel.className = 'text-danger';
+                    possibleCauses.textContent = '外伤、割伤、撕裂伤、骨折';
+                    step1.textContent = '直接按压伤口（使用干净的布、纱布或毛巾）';
+                    step2.textContent = '抬高受伤部位（高于心脏水平，如果可能）';
+                    step3.textContent = '如果出血严重，使用止血带（仅作为最后手段）';
+                    step4.textContent = '保持按压至少10分钟，不要频繁检查是否止血';
+                    step5.textContent = '如果出血无法控制，立即寻求医疗帮助';
+                    note1.textContent = '避免移除嵌入伤口的物体，这可能会导致更严重的出血';
+                    note2.textContent = '如果怀疑有内出血（腹部疼痛、吐血、黑便等），立即就医';
+                    note3.textContent = '处理伤口前洗手，避免感染';
+                } else if (symptom.includes('呼吸')) {
+                    guidanceTitle.textContent = '呼吸困难急救指导';
+                    emergencyLevel.textContent = '高';
+                    emergencyLevel.className = 'text-danger';
+                    possibleCauses.textContent = '哮喘、过敏反应、肺炎、心脏病、焦虑';
+                    step1.textContent = '保持坐姿，身体前倾，放松肩膀';
+                    step2.textContent = '缓慢深呼吸，用鼻子吸气，用嘴呼气';
+                    step3.textContent = '如果有哮喘，使用救急吸入器';
+                    step4.textContent = '松开紧身衣物，保持空气流通';
+                    step5.textContent = '如果症状严重或持续，立即寻求医疗帮助';
+                    note1.textContent = '避免躺下，这可能会加重呼吸困难';
+                    note2.textContent = '如果是过敏反应，使用肾上腺素自动注射器（如EpiPen）';
+                    note3.textContent = '保持冷静，焦虑可能会加重呼吸困难';
+                } else {
+                    guidanceTitle.textContent = '一般急救指导';
+                    emergencyLevel.textContent = '低';
+                    emergencyLevel.className = 'text-info';
+                    possibleCauses.textContent = '多种可能，需要进一步评估';
+                    step1.textContent = '保持冷静，评估情况';
+                    step2.textContent = '确保现场安全，避免进一步伤害';
+                    step3.textContent = '如有必要，拨打急救电话';
+                    step4.textContent = '根据具体症状采取相应措施';
+                    step5.textContent = '等待专业医疗帮助';
+                    note1.textContent = '不要尝试超出您能力范围的急救措施';
+                    note2.textContent = '学习基本急救技能，如CPR和止血';
+                    note3.textContent = '保持急救包随时可用';
+                }
+            }
+            
+            // 更新离线急救指导详情
+            function updateFirstAidDetail(type) {
+                if (type.includes('心脏骤停')) {
+                    firstAidTitle.textContent = '心脏骤停急救';
+                    firstAidImage.src = 'https://p6-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/12539beda4944bda844ad45e371e5626~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026033016284195BF1D83A594422402A4&rrcfp=f06b921b&x-expires=1777451385&x-signature=uLvFAA8%2FwxdbSrF2X1gvmZHxBao%3D';
+                } else if (type.includes('高烧')) {
+                    firstAidTitle.textContent = '高烧急救';
+                    firstAidImage.src = 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/7febbe1f61014584a4654dc9141bcdd8~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026033016284195BF1D83A594422402A4&rrcfp=f06b921b&x-expires=1777451385&x-signature=5r1xOnpnQcLGc2Bzs1gABgimFpM%3D';
+                } else if (type.includes('外伤止血')) {
+                    firstAidTitle.textContent = '外伤止血急救';
+                    firstAidImage.src = 'https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/c83032c892354d509e3227d9582d0435~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026033016284195BF1D83A594422402A4&rrcfp=f06b921b&x-expires=1777451384&x-signature=6GSzcVIn1PUHFSET6vXUFPbbPAc%3D';
+                } else {
+                    firstAidTitle.textContent = '急救知识库';
+                    firstAidImage.src = 'https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/7febbe1f61014584a4654dc9141bcdd8~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026033016284195BF1D83A594422402A4&rrcfp=f06b921b&x-expires=1777451385&x-signature=5r1xOnpnQcLGc2Bzs1gABgimFpM%3D';
+                }
+            }
+            
+            // 长按紧急按钮功能
+            let longPressTimer;
+            
+            emergencyBtn.addEventListener('mousedown', startLongPress);
+            emergencyBtn.addEventListener('touchstart', startLongPress);
+            
+            emergencyBtn.addEventListener('mouseup', stopLongPress);
+            emergencyBtn.addEventListener('mouseleave', stopLongPress);
+            emergencyBtn.addEventListener('touchend', stopLongPress);
+            
+            function startLongPress(e) {
+                e.preventDefault();
+                longPressTimer = setTimeout(() => {
+                    emergencyConfirmModal.classList.remove('hidden');
+                    startCountdown();
+                }, 500);
+            }
+            
+            function stopLongPress() {
+                clearTimeout(longPressTimer);
+            }
+            
+            // 点击模态框外部关闭模态框
+            window.addEventListener('click', function(e) {
+                if (e.target.classList.contains('fixed')) {
+                    e.target.classList.add('hidden');
+                }
+            });
+        });
+    </script>
+</body>
+</html></div>
+<footer><p>&copy; 2026 心速达 | 社区医疗健康平台 版权所有</p></footer>
+</body>
+</html>

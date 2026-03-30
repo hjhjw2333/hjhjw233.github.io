@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心速达 - 社区医疗健康平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+            scroll-behavior: smooth;
+        }
+        nav {
+            background: #2c3e50;
+            padding: 1rem;
+            position: fixed;
+            width: 100%;
+            top: 0;
+            z-index: 999;
+        }
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            color: white;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .nav-menu a {
+            color: white;
+            text-decoration: none;
+            margin-left: 2rem;
+            transition: 0.3s;
+        }
+        .nav-menu a:hover {
+            color: #3498db;
+        }
+        .hero {
+            height: 100vh;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6));
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 0 1rem;
+        }
+        .hero-content h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            max-width: 700px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 12px 30px;
+            background: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        .btn:hover {
+            background: #2980b9;
+        }
+        section {
+            padding: 5rem 1rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 3rem;
+            color: #2c3e50;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        .card {
+            padding: 2rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: 0.3s;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        .card h3 {
+            margin: 1rem 0;
+            color: #2c3e50;
+        }
+        .detail-btn {
+            display: inline-block;
+            margin-top: 1rem;
+            padding: 8px 20px;
+            background: #2c3e50;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: 0.3s;
+        }
+        .detail-btn:hover {
+            background: #3498db;
+        }
+        .about {
+            background: #f1f5f9;
+            width: 100%;
+        }
+        .contact {
+            text-align: center;
+        }
+        footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+        @media (max-width: 768px) {
+            .nav-menu {display: none;}
+            .hero-content h1 {font-size: 2rem;}
+        }
+    </style>
+</head>
+<body>
+<nav>
+    <div class="nav-container">
+        <div class="logo">心速达</div>
+        <div class="nav-menu">
+            <a href="#home">首页</a>
+            <a href="#service">服务</a>
+            <a href="#about">关于</a>
+            <a href="#contact">联系</a>
+        </div>
+    </div>
+</nav>
+
+<section class="hero" id="home">
+    <div class="hero-content">
+        <h1>心速达</h1>
+        <p>一款革命性的社区医疗APP，致力于打造普惠、便捷、全面的医疗健康服务体系</p>
+        <a href="#service" class="btn">查看全部功能</a>
+    </div>
+</section>
+
+<section id="service">
+    <h2 class="section-title">健康监护服务</h2>
+    <div class="cards">
+        <div class="card">
+            <h3>智能穿戴</h3>
+            <p>找到最合适的设备，实时监测健康</p>
+            <a href="location.html" class="detail-btn">查看详情</a>
+        </div>
+        <div class="card">
+            <h3>紧急医疗响应</h3>
+            <p>一键呼救+AI急救指导，快速联动急救中心</p>
+            <a href="emergency.html" class="detail-btn">查看详情</a>
+        </div>
+        <div class="card">
+            <h3>关怀模式</h3>
+            <p>健康报告生成，家属远程关怀，智能预警</p>
+            <a href="care.html" class="detail-btn">查看详情</a>
+        </div>
+        <div class="card">
+            <h3>心率监测</h3>
+            <p>24小时实时监测，异常自动预警</p>
+            <a href="heart.html" class="detail-btn">查看详情</a>
+        </div>
+        <div class="card">
+            <h3>血氧监测</h3>
+            <p>实时血氧检测，低氧自动提醒</p>
+            <a href="oxygen.html" class="detail-btn">查看详情</a>
+        </div>
+        <div class="card">
+            <h3>血压监测</h3>
+            <p>智能血压记录，高血压风险预警</p>
+            <a href="blood.html" class="detail-btn">查看详情</a>
+        </div>
+        <div class="card">
+            <h3>睡眠监测</h3>
+            <p>睡眠质量分析，改善作息健康</p>
+            <a href="sleep.html" class="detail-btn">查看详情</a>
+        </div>
+        <div class="card">
+            <h3>饮食管理</h3>
+            <p>按照科学配比，推荐您的一日三餐</p>
+            <a href="medicine.html" class="detail-btn">查看详情</a>
+        </div>
+             <div class="card">
+            <h3>在线问诊</h3>
+            <p>足不出户，医生在线咨询解答</p>
+            <a href="doctor.html" class="detail-btn">查看详情</a>
+        </div>
+    </div>
+</section>
+
+<section class="about" id="about">
+    <h2 class="section-title">关于心速达</h2>
+    <div style="text-align:center; max-width:800px; margin:0 auto; line-height:1.8;">
+        <p>我们的目标是成为智能健康监护平台、社区医疗服务桥梁、健康生活方式倡导者以及紧急医疗响应系统。致力于构建一个普惠、便捷、全面的社区医疗健康服务体系，为全年龄段用户提供专业、贴心的健康管理服务。</p>
+    </div>
+</section>
+
+<section id="contact">
+    <h2 class="section-title">联系我们</h2>
+    <div class="contact">
+        <p>官方邮箱：xinsuda_health@mail.com</p>
+        <p>客服热线：400-123-4567</p>
+        <p>工作时间：9:00-18:00（全年无休）</p>
+    </div>
+</section>
+
+<footer>
+    <p>&copy; 2026 心速达 | 社区医疗健康平台 版权所有</p>
+</footer>
+</body>
+</html>

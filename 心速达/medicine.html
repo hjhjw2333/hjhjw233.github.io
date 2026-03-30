@@ -1,0 +1,3361 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心速达 - 饮食管理</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family: "Microsoft YaHei", sans-serif;}
+        nav{background:#2c3e50;padding:1rem;position:fixed;width:100%;top:0;z-index:999}
+        .nav-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+        .logo{color:white;font-size:1.5rem;font-weight:bold}
+        .back-btn{color:white;text-decoration:none;padding:8px 20px;background:#f39c12;border-radius:5px;transition:0.3s}
+        .back-btn:hover{background:#e67e22}
+        .content{max-width:1200px;margin:0 auto;padding:8rem 1rem 5rem}
+        .page-title{font-size:2.5rem;color:#2c3e50;margin-bottom:2rem;text-align:center}
+        .feature-detail{background:#f8f9fa;padding:3rem;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1);line-height:1.8}
+        .feature-detail h3{color:#f39c12;margin:1.5rem 0 1rem;font-size:1.5rem}
+        .feature-detail p{color:#333;margin-bottom:1rem}
+        .feature-list{margin:2rem 0;padding-left:2rem}
+        .feature-list li{margin-bottom:0.8rem;color:#555}
+        footer{background:#2c3e50;color:white;text-align:center;padding:2rem 1rem}
+        @media(max-width:768px){.page-title{font-size:2rem}.feature-detail{padding:2rem 1rem}}
+    </style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>健康饮食推荐平台</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#22c55e',
+                        'primary-dark': '#15803d',
+                        'primary-light': '#86efac',
+                        secondary: '#3b82f6',
+                        'secondary-light': '#93c5fd',
+                        neutral: '#f3f4f6',
+                        'neutral-dark': '#9ca3af'
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.5s ease-in-out',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { transform: 'translateY(20px)', opacity: '0' },
+                            '100%': { transform: 'translateY(0)', opacity: '1' },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .text-shadow {
+                text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.3);
+            }
+            .card-hover {
+                @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+            }
+            .btn-primary {
+                @apply bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary-dark transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+            }
+            .btn-secondary {
+                @apply bg-white text-primary border border-primary px-4 py-2 rounded-lg hover:bg-primary-light transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-opacity-50;
+            }
+            .input-field {
+                @apply w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent;
+            }
+            .nav-link {
+                @apply flex items-center gap-2 px-4 py-2 rounded-lg transition-colors duration-300;
+            }
+            .nav-link.active {
+                @apply bg-primary-light text-primary-dark font-medium;
+            }
+            .nav-link:not(.active) {
+                @apply hover:bg-gray-100;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+    <!-- 顶部导航栏 -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/812db18ec34e491e8bb5129023b6bb26~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=%2F%2BerMCCRjqTFTy1xYaWSm%2FsKUTU%3D" alt="健康饮食推荐平台" class="h-10 w-10">
+                <h1 class="text-xl font-bold text-primary">健康饮食</h1>
+            </div>
+            
+            <!-- 桌面端导航 -->
+            <nav class="hidden md:flex items-center gap-6">
+                <a href="#" class="nav-link active" data-page="home">
+                    <i class="fa fa-home"></i>
+                    <span>首页</span>
+                </a>
+                <a href="#" class="nav-link" data-page="profile">
+                    <i class="fa fa-user"></i>
+                    <span>个人中心</span>
+                </a>
+                <a href="#" class="nav-link" data-page="recommendations">
+                    <i class="fa fa-cutlery"></i>
+                    <span>饮食推荐</span>
+                </a>
+                <a href="#" class="nav-link" data-page="tracking">
+                    <i class="fa fa-line-chart"></i>
+                    <span>膳食记录</span>
+                </a>
+                <a href="#" class="nav-link" data-page="ai-generator">
+                    <i class="fa fa-magic"></i>
+                    <span>AI食谱生成</span>
+                </a>
+            </nav>
+            
+            <!-- 用户信息/登录按钮 -->
+            <div class="flex items-center gap-4">
+                <div id="user-info" class="hidden items-center gap-2">
+                    <span class="text-sm font-medium" id="user-name">张三</span>
+                    <div class="h-8 w-8 rounded-full bg-primary text-white flex items-center justify-center">
+                        <span id="user-initial">张</span>
+                    </div>
+                </div>
+                <button id="login-btn" class="btn-primary hidden md:block">登录/注册</button>
+                
+                <!-- 移动端菜单按钮 -->
+                <button id="mobile-menu-btn" class="md:hidden text-gray-500 hover:text-primary focus:outline-none">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-gray-100 animate-fade-in">
+            <div class="container mx-auto px-4 py-2 flex flex-col">
+                <a href="#" class="nav-link active" data-page="home">
+                    <i class="fa fa-home"></i>
+                    <span>首页</span>
+                </a>
+                <a href="#" class="nav-link" data-page="profile">
+                    <i class="fa fa-user"></i>
+                    <span>个人中心</span>
+                </a>
+                <a href="#" class="nav-link" data-page="recommendations">
+                    <i class="fa fa-cutlery"></i>
+                    <span>饮食推荐</span>
+                </a>
+                <a href="#" class="nav-link" data-page="tracking">
+                    <i class="fa fa-line-chart"></i>
+                    <span>膳食记录</span>
+                </a>
+                <a href="#" class="nav-link" data-page="ai-generator">
+                    <i class="fa fa-magic"></i>
+                    <span>AI食谱生成</span>
+                </a>
+                <button id="mobile-login-btn" class="btn-primary mt-2 w-full">登录/注册</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main class="flex-grow container mx-auto px-4 py-6">
+        <!-- 页面内容将通过JavaScript动态加载 -->
+        <div id="page-content" class="animate-fade-in">
+            <!-- 首页内容 -->
+            <div id="home-page" class="page active">
+                <!-- 欢迎横幅 -->
+                <div class="bg-gradient-to-r from-primary to-secondary rounded-2xl p-8 mb-8 text-white">
+                    <div class="max-w-2xl">
+                        <h2 class="text-3xl font-bold mb-4 text-shadow">健康饮食，从这里开始</h2>
+                        <p class="text-lg mb-6">根据您的个人信息、健康状况和饮食偏好，我们为您提供个性化的饮食推荐方案，帮助您养成健康饮食习惯。</p>
+                        <div class="flex flex-wrap gap-4">
+                            <button id="get-started-btn" class="bg-white text-primary px-6 py-3 rounded-lg font-medium hover:bg-opacity-90 transition-colors">
+                                开始使用
+                            </button>
+                            <button id="learn-more-btn" class="bg-transparent border border-white text-white px-6 py-3 rounded-lg font-medium hover:bg-white hover:bg-opacity-10 transition-colors">
+                                了解更多
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 特色功能 -->
+                <section class="mb-12">
+                    <h2 class="text-2xl font-bold mb-6 text-center">我们的特色功能</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- 功能卡片1 -->
+                        <div class="bg-white rounded-xl shadow p-6 card-hover">
+                            <div class="h-12 w-12 rounded-full bg-primary-light text-primary flex items-center justify-center mb-4">
+                                <i class="fa fa-user-md text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">个性化饮食推荐</h3>
+                            <p class="text-gray-600">根据您的身体数据、健康状况和饮食偏好，为您量身定制每日食谱和营养计划。</p>
+                        </div>
+                        
+                        <!-- 功能卡片2 -->
+                        <div class="bg-white rounded-xl shadow p-6 card-hover">
+                            <div class="h-12 w-12 rounded-full bg-primary-light text-primary flex items-center justify-center mb-4">
+                                <i class="fa fa-calendar-check-o text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">膳食记录与追踪</h3>
+                            <p class="text-gray-600">轻松记录每日饮食，追踪营养摄入，可视化展示您的健康饮食进度。</p>
+                        </div>
+                        
+                        <!-- 功能卡片3 -->
+                        <div class="bg-white rounded-xl shadow p-6 card-hover">
+                            <div class="h-12 w-12 rounded-full bg-primary-light text-primary flex items-center justify-center mb-4">
+                                <i class="fa fa-magic text-xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">AI食谱生成器</h3>
+                            <p class="text-gray-600">输入您冰箱里的食材，AI智能推荐可制作的健康菜品，减少食材浪费。</p>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- 推荐食谱预览 -->
+                <section class="mb-12">
+                    <div class="flex items-center justify-between mb-6">
+                        <h2 class="text-2xl font-bold">今日推荐食谱</h2>
+                        <a href="#" class="text-primary hover:text-primary-dark flex items-center gap-1" data-page-link="recommendations">
+                            查看全部
+                            <i class="fa fa-arrow-right"></i>
+                        </a>
+                    </div>
+                    
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- 食谱卡片1 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p3-doubao-search-sign.byteimg.com/pgc-image/35e8dedc0ddc4328ada4d85496f97d85~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=U9EITjS%2BDgXO%2BG9do82ERIC%2FK8k%3D" alt="鲜虾蔬菜沙拉" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">鲜虾蔬菜沙拉</h3>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">低脂</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        20分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        320卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">高蛋白</span>
+                                        <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">低碳水</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片2 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/5fda51c2469347e4a18f3bd4c3ead564~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=ZjkJ%2Bi6Gvqo2zzJ7sDPCbK77fMw%3D" alt="芦笋牛肉粒" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">芦笋牛肉粒</h3>
+                                    <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">均衡</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        25分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        450卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">高蛋白</span>
+                                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">低脂肪</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片3 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p3-doubao-search-sign.byteimg.com/labis/8c37838b39a802c431d424db92513909~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=%2FCScPlrH2lHjZhrygBMaA0STmZU%3D" alt="彩虹蔬菜沙拉" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">彩虹蔬菜沙拉</h3>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">素食</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        15分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        280卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">高纤维</span>
+                                        <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">低热量</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+
+            </div>
+            
+            <!-- 个人中心页面 -->
+            <div id="profile-page" class="page hidden">
+                <h2 class="text-2xl font-bold mb-6">个人中心</h2>
+                
+                <div class="bg-white rounded-xl shadow p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">基本信息</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">姓名</label>
+                            <input type="text" class="input-field" placeholder="请输入您的姓名" id="name-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">性别</label>
+                            <select class="input-field" id="gender-select">
+                                <option value="">请选择</option>
+                                <option value="male">男</option>
+                                <option value="female">女</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">年龄</label>
+                            <input type="number" class="input-field" placeholder="请输入您的年龄" id="age-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">邮箱</label>
+                            <input type="email" class="input-field" placeholder="请输入您的邮箱" id="email-input">
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">身体数据</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">身高 (cm)</label>
+                            <input type="number" class="input-field" placeholder="请输入您的身高" id="height-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">体重 (kg)</label>
+                            <input type="number" class="input-field" placeholder="请输入您的体重" id="weight-input">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">活动水平</label>
+                            <select class="input-field" id="activity-select">
+                                <option value="">请选择</option>
+                                <option value="1">久坐不动（很少运动）</option>
+                                <option value="2">轻度活跃（每周运动1-3次）</option>
+                                <option value="3">中度活跃（每周运动3-5次）</option>
+                                <option value="4">高度活跃（每周运动6-7次）</option>
+                                <option value="5">非常活跃（体力劳动或每天高强度训练）</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">BMI</label>
+                            <div class="input-field bg-gray-50 flex items-center justify-between" readonly>
+                                <span id="bmi-value">--</span>
+                                <span id="bmi-category" class="text-sm px-2 py-1 rounded-full">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white rounded-xl shadow p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">饮食偏好与限制</h3>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">健康状况（可多选）</label>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="diabetes">
+                                <span class="ml-2 text-sm text-gray-700">糖尿病</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="hypertension">
+                                <span class="ml-2 text-sm text-gray-700">高血压</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="hyperlipidemia">
+                                <span class="ml-2 text-sm text-gray-700">高血脂</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="heart_disease">
+                                <span class="ml-2 text-sm text-gray-700">心脏病</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="kidney_disease">
+                                <span class="ml-2 text-sm text-gray-700">肾病</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="none">
+                                <span class="ml-2 text-sm text-gray-700">无</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">饮食偏好（可多选）</label>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="vegetarian">
+                                <span class="ml-2 text-sm text-gray-700">素食</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="vegan">
+                                <span class="ml-2 text-sm text-gray-700">纯素食</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="low_carb">
+                                <span class="ml-2 text-sm text-gray-700">低碳水</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="high_protein">
+                                <span class="ml-2 text-sm text-gray-700">高蛋白</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="mediterranean">
+                                <span class="ml-2 text-sm text-gray-700">地中海饮食</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="keto">
+                                <span class="ml-2 text-sm text-gray-700">生酮饮食</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">饮食限制（可多选）</label>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="gluten_free">
+                                <span class="ml-2 text-sm text-gray-700">无麸质</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="dairy_free">
+                                <span class="ml-2 text-sm text-gray-700">无乳制品</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="nut_free">
+                                <span class="ml-2 text-sm text-gray-700">无坚果</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="soy_free">
+                                <span class="ml-2 text-sm text-gray-700">无大豆</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="shellfish_free">
+                                <span class="ml-2 text-sm text-gray-700">无贝类</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" value="egg_free">
+                                <span class="ml-2 text-sm text-gray-700">无鸡蛋</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end">
+                    <button id="save-profile-btn" class="btn-primary">保存信息</button>
+                </div>
+            </div>
+            
+            <!-- 饮食推荐页面 -->
+            <div id="recommendations-page" class="page hidden">
+                <h2 class="text-2xl font-bold mb-6">饮食推荐</h2>
+                
+                <!-- 筛选器 -->
+                <div class="bg-white rounded-xl shadow p-4 mb-8">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">餐类</label>
+                            <select class="input-field" id="meal-type-filter">
+                                <option value="all">全部</option>
+                                <option value="breakfast">早餐</option>
+                                <option value="lunch">午餐</option>
+                                <option value="dinner">晚餐</option>
+                                <option value="snack">加餐</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">菜系</label>
+                            <select class="input-field" id="cuisine-filter">
+                                <option value="all">全部</option>
+                                <option value="chinese">中餐</option>
+                                <option value="western">西餐</option>
+                                <option value="japanese">日料</option>
+                                <option value="korean">韩餐</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">标签</label>
+                            <select class="input-field" id="tag-filter">
+                                <option value="all">全部</option>
+                                <option value="low_calorie">低热量</option>
+                                <option value="high_protein">高蛋白</option>
+                                <option value="low_carb">低碳水</option>
+                                <option value="vegetarian">素食</option>
+                                <option value="quick">快手菜</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">烹饪时间</label>
+                            <select class="input-field" id="time-filter">
+                                <option value="all">全部</option>
+                                <option value="15">15分钟以下</option>
+                                <option value="30">30分钟以下</option>
+                                <option value="60">1小时以下</option>
+                                <option value="more">1小时以上</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 每日推荐 -->
+                <div class="mb-8">
+                    <h3 class="text-xl font-semibold mb-4">今日推荐</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- 早餐 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden">
+                            <div class="bg-primary text-white p-3">
+                                <h4 class="font-medium">早餐</h4>
+                            </div>
+                            <div class="p-4">
+                                <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1000811776137756694~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=Z%2Fi52v49KSERYV%2BRRx4zwHeV%2BTc%3D" alt="全麦三明治" class="w-full h-40 object-cover rounded-lg mb-3">
+                                <h4 class="font-semibold mb-1">全麦三明治</h4>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        10分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        320卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">均衡</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-plus-circle"></i>
+                                        查看详情
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 午餐 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden">
+                            <div class="bg-secondary text-white p-3">
+                                <h4 class="font-medium">午餐</h4>
+                            </div>
+                            <div class="p-4">
+                                <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/5fda51c2469347e4a18f3bd4c3ead564~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=ZjkJ%2Bi6Gvqo2zzJ7sDPCbK77fMw%3D" alt="芦笋牛肉粒" class="w-full h-40 object-cover rounded-lg mb-3">
+                                <h4 class="font-semibold mb-1">芦笋牛肉粒</h4>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        25分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        450卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">高蛋白</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-plus-circle"></i>
+                                        查看详情
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 晚餐 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden">
+                            <div class="bg-purple-500 text-white p-3">
+                                <h4 class="font-medium">晚餐</h4>
+                            </div>
+                            <div class="p-4">
+                                <img src="https://p3-doubao-search-sign.byteimg.com/pgc-image/35e8dedc0ddc4328ada4d85496f97d85~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=U9EITjS%2BDgXO%2BG9do82ERIC%2FK8k%3D" alt="鲜虾蔬菜沙拉" class="w-full h-40 object-cover rounded-lg mb-3">
+                                <h4 class="font-semibold mb-1">鲜虾蔬菜沙拉</h4>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        20分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        320卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">低脂</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-plus-circle"></i>
+                                        查看详情
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 食谱列表 -->
+                <div>
+                    <h3 class="text-xl font-semibold mb-4">更多食谱</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- 食谱卡片1 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p3-doubao-search-sign.byteimg.com/labis/8c37838b39a802c431d424db92513909~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=%2FCScPlrH2lHjZhrygBMaA0STmZU%3D" alt="彩虹蔬菜沙拉" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">彩虹蔬菜沙拉</h3>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">素食</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        15分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        280卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">高纤维</span>
+                                        <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">低热量</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片2 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p26-doubao-search-sign.byteimg.com/labis/31b4f8165a8de7f7049c90a6d127cbf3~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=TRve5rU7rBxlqBaEdXPIFA919k4%3D" alt="水果沙拉" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">缤纷水果沙拉</h3>
+                                    <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">素食</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        10分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        180卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">维生素</span>
+                                        <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">低热量</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片3 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1000811776137756694~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=Z%2Fi52v49KSERYV%2BRRx4zwHeV%2BTc%3D" alt="全麦面包" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">全麦核桃面包</h3>
+                                    <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">早餐</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        120分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        240卡路里/片
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">高纤维</span>
+                                        <span class="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded-full">健康脂肪</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片4 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p3-doubao-search-sign.byteimg.com/labis/348e18846b39f7b3b82091125dcb9ed1~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=ihJT6RpZkD3QCUNZeOps1odHl08%3D" alt="健康食谱" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">清蒸鱼</h3>
+                                    <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">晚餐</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        30分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        280卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">高蛋白</span>
+                                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">低脂肪</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片5 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p26-doubao-search-sign.byteimg.com/labis/7a6f57e36b13a63df548781b3043b82a~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=8nYCGnB19TQLOEqndMeYTCh8SSw%3D" alt="水果沙拉" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">酸奶水果碗</h3>
+                                    <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">加餐</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        5分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        220卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">益生菌</span>
+                                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">维生素</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片6 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1948095409194008577~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=XJzvlXl3T70rp86m1xiRGdNws3c%3D" alt="燕麦粥" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">燕麦粥</h3>
+                                    <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">早餐</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        15分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        200卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">高纤维</span>
+                                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">低GI</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片7 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/5fda51c2469347e4a18f3bd4c3ead564~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=ZjkJ%2Bi6Gvqo2zzJ7sDPCbK77fMw%3D" alt="宫保鸡丁" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">宫保鸡丁</h3>
+                                    <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">午餐</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        30分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        400卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">高蛋白</span>
+                                        <span class="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded-full">辣味</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片8 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p3-doubao-search-sign.byteimg.com/pgc-image/35e8dedc0ddc4328ada4d85496f97d85~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=U9EITjS%2BDgXO%2BG9do82ERIC%2FK8k%3D" alt="三文鱼刺身" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">三文鱼刺身</h3>
+                                    <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">晚餐</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        10分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        350卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">高蛋白</span>
+                                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">健康脂肪</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片9 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p3-doubao-search-sign.byteimg.com/labis/8c37838b39a802c431d424db92513909~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=%2FCScPlrH2lHjZhrygBMaA0STmZU%3D" alt="韩式拌饭" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">韩式拌饭</h3>
+                                    <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">午餐</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        35分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        450卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">均衡</span>
+                                        <span class="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded-full">辣味</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片10 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1000811776137756694~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=Z%2Fi52v49KSERYV%2BRRx4zwHeV%2BTc%3D" alt="意式肉酱面" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">意式肉酱面</h3>
+                                    <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">晚餐</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        45分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        500卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">高蛋白</span>
+                                        <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full"> comfort food</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 食谱卡片11 -->
+                        <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                            <img src="https://p26-doubao-search-sign.byteimg.com/labis/31b4f8165a8de7f7049c90a6d127cbf3~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=TRve5rU7rBxlqBaEdXPIFA919k4%3D" alt="蔬菜蛋饼" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <div class="flex justify-between items-start mb-2">
+                                    <h3 class="text-lg font-semibold">蔬菜蛋饼</h3>
+                                    <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">早餐</span>
+                                </div>
+                                <div class="flex items-center text-sm text-gray-500 mb-3">
+                                    <span class="flex items-center mr-3">
+                                        <i class="fa fa-clock-o mr-1"></i>
+                                        20分钟
+                                    </span>
+                                    <span class="flex items-center">
+                                        <i class="fa fa-fire mr-1"></i>
+                                        250卡路里
+                                    </span>
+                                </div>
+                                <div class="flex justify-between items-center">
+                                    <div class="flex gap-1">
+                                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full">高蛋白</span>
+                                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">素食</span>
+                                    </div>
+                                    <button class="text-primary hover:text-primary-dark">
+                                        <i class="fa fa-heart-o"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 分页 -->
+                    <div class="flex justify-center mt-8">
+                        <nav class="flex items-center gap-1">
+                            <button class="px-3 py-1 rounded-md border border-gray-300 text-gray-500 hover:bg-gray-50">
+                                <i class="fa fa-angle-left"></i>
+                            </button>
+                            <button class="px-3 py-1 rounded-md bg-primary text-white">1</button>
+                            <button class="px-3 py-1 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">2</button>
+                            <button class="px-3 py-1 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">3</button>
+                            <button class="px-3 py-1 rounded-md border border-gray-300 text-gray-700 hover:bg-gray-50">
+                                <i class="fa fa-angle-right"></i>
+                            </button>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 膳食记录页面 -->
+            <div id="tracking-page" class="page hidden">
+                <h2 class="text-2xl font-bold mb-6">膳食记录</h2>
+                
+                <!-- 日期选择器 -->
+                <div class="bg-white rounded-xl shadow p-4 mb-8">
+                    <div class="flex items-center justify-between">
+                        <button class="text-gray-500 hover:text-primary">
+                            <i class="fa fa-angle-left text-xl"></i>
+                        </button>
+                        <h3 class="text-lg font-medium" id="current-date">2023年6月15日</h3>
+                        <button class="text-gray-500 hover:text-primary">
+                            <i class="fa fa-angle-right text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 营养摄入概览 -->
+                <div class="bg-white rounded-xl shadow p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">今日营养摄入</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <canvas id="nutrition-chart" height="250"></canvas>
+                        </div>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <div class="text-sm text-gray-500 mb-1">卡路里</div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-2xl font-bold">1,250</span>
+                                    <span class="text-sm text-gray-500 mb-1">/ 2,000 千卡</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                    <div class="bg-primary h-2 rounded-full" style="width: 62.5%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <div class="text-sm text-gray-500 mb-1">蛋白质</div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-2xl font-bold">65</span>
+                                    <span class="text-sm text-gray-500 mb-1">/ 80 克</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                    <div class="bg-secondary h-2 rounded-full" style="width: 81.25%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <div class="text-sm text-gray-500 mb-1">碳水化合物</div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-2xl font-bold">150</span>
+                                    <span class="text-sm text-gray-500 mb-1">/ 250 克</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                    <div class="bg-yellow-500 h-2 rounded-full" style="width: 60%"></div>
+                                </div>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-4">
+                                <div class="text-sm text-gray-500 mb-1">脂肪</div>
+                                <div class="flex items-end gap-2">
+                                    <span class="text-2xl font-bold">45</span>
+                                    <span class="text-sm text-gray-500 mb-1">/ 65 克</span>
+                                </div>
+                                <div class="w-full bg-gray-200 rounded-full h-2 mt-2">
+                                    <div class="bg-red-500 h-2 rounded-full" style="width: 69.23%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 膳食记录表单 -->
+                <div class="bg-white rounded-xl shadow p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">添加膳食记录</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">餐类</label>
+                            <select class="input-field" id="meal-type-select">
+                                <option value="breakfast">早餐</option>
+                                <option value="lunch">午餐</option>
+                                <option value="dinner">晚餐</option>
+                                <option value="snack">加餐</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">时间</label>
+                            <input type="time" class="input-field" id="meal-time-input" value="12:00">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">食物/食谱</label>
+                            <div class="relative">
+                                <input type="text" class="input-field pl-10" placeholder="输入食物名称" id="food-name-input">
+                                <i class="fa fa-cutlery absolute left-3 top-3 text-gray-400"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">数量</label>
+                            <div class="flex">
+                                <input type="number" class="input-field" placeholder="数量" id="food-quantity-input" value="1">
+                                <select class="input-field ml-2" id="food-unit-select">
+                                    <option value="g">克</option>
+                                    <option value="ml">毫升</option>
+                                    <option value="piece">个</option>
+                                    <option value="slice">片</option>
+                                    <option value="bowl">碗</option>
+                                    <option value="plate">盘</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">卡路里</label>
+                            <input type="number" class="input-field" placeholder="卡路里" id="calories-input" value="0">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">蛋白质 (g)</label>
+                            <input type="number" class="input-field" placeholder="蛋白质" id="protein-input" value="0">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">碳水化合物 (g)</label>
+                            <input type="number" class="input-field" placeholder="碳水化合物" id="carbs-input" value="0">
+                        </div>
+                        <div class="md:col-span-2">
+                            <label class="block text-sm font-medium text-gray-700 mb-1">备注</label>
+                            <textarea class="input-field" rows="3" placeholder="添加备注（可选）" id="meal-note-input"></textarea>
+                        </div>
+                    </div>
+                    <div class="flex justify-end mt-4">
+                        <button id="add-meal-btn" class="btn-primary">添加记录</button>
+                    </div>
+                </div>
+                
+                <!-- 今日膳食记录列表 -->
+                <div class="bg-white rounded-xl shadow overflow-hidden">
+                    <div class="p-6 border-b border-gray-100">
+                        <h3 class="text-xl font-semibold">今日膳食记录</h3>
+                    </div>
+                    
+                    <!-- 早餐 -->
+                    <div class="p-6 border-b border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium flex items-center">
+                                <i class="fa fa-sun-o text-yellow-500 mr-2"></i>
+                                早餐
+                            </h4>
+                            <button class="text-primary hover:text-primary-dark text-sm">
+                                <i class="fa fa-plus-circle mr-1"></i>
+                                添加
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- 食物项1 -->
+                            <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                                <div class="flex items-center">
+                                    <div class="h-10 w-10 rounded-full bg-yellow-100 flex items-center justify-center mr-3">
+                                        <i class="fa fa-cutlery text-yellow-500"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">全麦面包</div>
+                                        <div class="text-sm text-gray-500">2片 (100克)</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="font-medium">240 千卡</div>
+                                    <div class="text-sm text-gray-500">蛋白质 8g | 碳水 44g | 脂肪 4g</div>
+                                </div>
+                            </div>
+                            
+                            <!-- 食物项2 -->
+                            <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                                <div class="flex items-center">
+                                    <div class="h-10 w-10 rounded-full bg-blue-100 flex items-center justify-center mr-3">
+                                        <i class="fa fa-glass text-blue-500"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">牛奶</div>
+                                        <div class="text-sm text-gray-500">200毫升</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="font-medium">120 千卡</div>
+                                    <div class="text-sm text-gray-500">蛋白质 8g | 碳水 12g | 脂肪 5g</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 午餐 -->
+                    <div class="p-6 border-b border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium flex items-center">
+                                <i class="fa fa-cutlery text-primary mr-2"></i>
+                                午餐
+                            </h4>
+                            <button class="text-primary hover:text-primary-dark text-sm">
+                                <i class="fa fa-plus-circle mr-1"></i>
+                                添加
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- 食物项 -->
+                            <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                                <div class="flex items-center">
+                                    <div class="h-10 w-10 rounded-full bg-green-100 flex items-center justify-center mr-3">
+                                        <i class="fa fa-leaf text-green-500"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">芦笋牛肉粒</div>
+                                        <div class="text-sm text-gray-500">1份 (250克)</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="font-medium">450 千卡</div>
+                                    <div class="text-sm text-gray-500">蛋白质 35g | 碳水 15g | 脂肪 28g</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 晚餐 -->
+                    <div class="p-6 border-b border-gray-100">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium flex items-center">
+                                <i class="fa fa-moon-o text-purple-500 mr-2"></i>
+                                晚餐
+                            </h4>
+                            <button class="text-primary hover:text-primary-dark text-sm">
+                                <i class="fa fa-plus-circle mr-1"></i>
+                                添加
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center justify-center p-8 text-gray-500">
+                            <div class="text-center">
+                                <i class="fa fa-clipboard text-4xl mb-2"></i>
+                                <p>还没有添加晚餐记录</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 加餐 -->
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <h4 class="font-medium flex items-center">
+                                <i class="fa fa-coffee text-brown-500 mr-2"></i>
+                                加餐
+                            </h4>
+                            <button class="text-primary hover:text-primary-dark text-sm">
+                                <i class="fa fa-plus-circle mr-1"></i>
+                                添加
+                            </button>
+                        </div>
+                        
+                        <div class="space-y-4">
+                            <!-- 食物项 -->
+                            <div class="flex items-center justify-between bg-gray-50 rounded-lg p-3">
+                                <div class="flex items-center">
+                                    <div class="h-10 w-10 rounded-full bg-red-100 flex items-center justify-center mr-3">
+                                        <i class="fa fa-apple text-red-500"></i>
+                                    </div>
+                                    <div>
+                                        <div class="font-medium">苹果</div>
+                                        <div class="text-sm text-gray-500">1个 (150克)</div>
+                                    </div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="font-medium">95 千卡</div>
+                                    <div class="text-sm text-gray-500">蛋白质 0.5g | 碳水 25g | 脂肪 0.3g</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- AI食谱生成页面 -->
+            <div id="ai-generator-page" class="page hidden">
+                <h2 class="text-2xl font-bold mb-6">AI食谱生成器</h2>
+                
+                <div class="bg-white rounded-xl shadow p-6 mb-8">
+                    <h3 class="text-xl font-semibold mb-4">输入您的食材</h3>
+                    <p class="text-gray-600 mb-6">告诉我们您冰箱里有什么食材，AI将为您推荐可制作的健康菜品</p>
+                    
+                    <!-- 食材输入 -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">请输入您的食材（用逗号分隔）</label>
+                        <div class="relative">
+                            <input type="text" class="input-field pl-10" placeholder="例如：鸡蛋, 西红柿, 黄瓜" id="ingredient-input">
+                            <i class="fa fa-cutlery absolute left-3 top-3 text-gray-400"></i>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">您也可以点击下方的常用食材快速添加</p>
+                    </div>
+                    
+                    <!-- 常用食材快速选择 -->
+                    <div class="mb-6">
+                        <h4 class="font-medium mb-3">常用食材</h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2" id="common-ingredients">
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="鸡蛋">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="鸡蛋" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">鸡蛋</span>
+                            </button>
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="西红柿">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="西红柿" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">西红柿</span>
+                            </button>
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="黄瓜">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="黄瓜" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">黄瓜</span>
+                            </button>
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="鸡胸肉">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="鸡胸肉" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">鸡胸肉</span>
+                            </button>
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="大米">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="大米" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">大米</span>
+                            </button>
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="面条">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="面条" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">面条</span>
+                            </button>
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="胡萝卜">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="胡萝卜" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">胡萝卜</span>
+                            </button>
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="洋葱">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="洋葱" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">洋葱</span>
+                            </button>
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="土豆">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="土豆" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">土豆</span>
+                            </button>
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="青菜">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="青菜" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">青菜</span>
+                            </button>
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="豆腐">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="豆腐" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">豆腐</span>
+                            </button>
+                            <button class="border border-gray-200 rounded-lg p-2 hover:bg-gray-50 text-center transition-colors duration-300" data-ingredient="鸡蛋">
+                                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/85ef10d86fc04d64baed3cd6e9a553a9~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=GJi7wbRjYJcttnMX4gvrYb0AEQ8%3D" alt="鸡蛋" class="h-8 w-8 mx-auto mb-1">
+                                <span class="text-sm">鸡蛋</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 膳食类型选择 -->
+                    <div class="mb-6">
+                        <h4 class="font-medium mb-3">膳食类型</h4>
+                        <div class="flex flex-wrap gap-3">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" checked>
+                                <span class="ml-2 text-sm text-gray-700">早餐</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" checked>
+                                <span class="ml-2 text-sm text-gray-700">午餐</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded" checked>
+                                <span class="ml-2 text-sm text-gray-700">晚餐</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="checkbox" class="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded">
+                                <span class="ml-2 text-sm text-gray-700">加餐</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- 其他偏好 -->
+                    <div class="mb-6">
+                        <h4 class="font-medium mb-3">其他偏好</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">烹饪时间</label>
+                                <select class="input-field" id="cook-time-select">
+                                    <option value="all">不限</option>
+                                    <option value="quick">快速（30分钟内）</option>
+                                    <option value="medium">中等（30-60分钟）</option>
+                                    <option value="slow">慢炖（1小时以上）</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">难度</label>
+                                <select class="input-field" id="difficulty-select">
+                                    <option value="all">不限</option>
+                                    <option value="easy">简单</option>
+                                    <option value="medium">中等</option>
+                                    <option value="hard">复杂</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-center">
+                        <button id="generate-recipes-btn" class="btn-primary px-8 py-3">
+                            <i class="fa fa-magic mr-2"></i>
+                            生成食谱
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 生成结果 -->
+                <div class="bg-white rounded-xl shadow overflow-hidden">
+                    <div class="p-6 border-b border-gray-100">
+                        <h3 class="text-xl font-semibold">AI推荐食谱</h3>
+                        <p class="text-gray-500 text-sm mt-1">基于您提供的食材：鸡蛋、西红柿、黄瓜</p>
+                    </div>
+                    
+                    <div class="p-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- 食谱卡片1 -->
+                            <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                                <img src="https://p3-doubao-search-sign.byteimg.com/labis/8c37838b39a802c431d424db92513909~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=%2FCScPlrH2lHjZhrygBMaA0STmZU%3D" alt="西红柿鸡蛋沙拉" class="w-full h-48 object-cover">
+                                <div class="p-4">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h3 class="text-lg font-semibold">西红柿鸡蛋沙拉</h3>
+                                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">快手菜</span>
+                                    </div>
+                                    <div class="flex items-center text-sm text-gray-500 mb-3">
+                                        <span class="flex items-center mr-3">
+                                            <i class="fa fa-clock-o mr-1"></i>
+                                            15分钟
+                                        </span>
+                                        <span class="flex items-center">
+                                            <i class="fa fa-fire mr-1"></i>
+                                            220卡路里
+                                        </span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <h4 class="font-medium text-sm mb-1">所需食材</h4>
+                                        <div class="flex flex-wrap gap-1">
+                                            <span class="bg-primary-light text-primary text-xs px-2 py-1 rounded-full">鸡蛋</span>
+                                            <span class="bg-primary-light text-primary text-xs px-2 py-1 rounded-full">西红柿</span>
+                                            <span class="bg-primary-light text-primary text-xs px-2 py-1 rounded-full">黄瓜</span>
+                                            <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">橄榄油</span>
+                                            <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">盐</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex gap-1">
+                                            <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">低热量</span>
+                                            <span class="bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded-full">高蛋白</span>
+                                        </div>
+                                        <button class="text-primary hover:text-primary-dark">
+                                            <i class="fa fa-plus-circle"></i>
+                                            查看详情
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 食谱卡片2 -->
+                            <div class="bg-white rounded-xl shadow overflow-hidden card-hover">
+                                <img src="https://p26-doubao-search-sign.byteimg.com/labis/7a6f57e36b13a63df548781b3043b82a~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=8nYCGnB19TQLOEqndMeYTCh8SSw%3D" alt="黄瓜鸡蛋汤" class="w-full h-48 object-cover">
+                                <div class="p-4">
+                                    <div class="flex justify-between items-start mb-2">
+                                        <h3 class="text-lg font-semibold">黄瓜鸡蛋汤</h3>
+                                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">快手菜</span>
+                                    </div>
+                                    <div class="flex items-center text-sm text-gray-500 mb-3">
+                                        <span class="flex items-center mr-3">
+                                            <i class="fa fa-clock-o mr-1"></i>
+                                            20分钟
+                                        </span>
+                                        <span class="flex items-center">
+                                            <i class="fa fa-fire mr-1"></i>
+                                            180卡路里
+                                        </span>
+                                    </div>
+                                    <div class="mb-3">
+                                        <h4 class="font-medium text-sm mb-1">所需食材</h4>
+                                        <div class="flex flex-wrap gap-1">
+                                            <span class="bg-primary-light text-primary text-xs px-2 py-1 rounded-full">鸡蛋</span>
+                                            <span class="bg-primary-light text-primary text-xs px-2 py-1 rounded-full">黄瓜</span>
+                                            <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">葱</span>
+                                            <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">盐</span>
+                                            <span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">香油</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <div class="flex gap-1">
+                                            <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">低热量</span>
+                                            <span class="bg-purple-100 text-purple-800 text-xs px-2 py-1 rounded-full">清淡</span>
+                                        </div>
+                                        <button class="text-primary hover:text-primary-dark">
+                                            <i class="fa fa-plus-circle"></i>
+                                            查看详情
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 py-8">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/812db18ec34e491e8bb5129023b6bb26~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330152945918A7D4AB8244D0E9AF1&rrcfp=f06b921b&x-expires=1777447840&x-signature=%2F%2BerMCCRjqTFTy1xYaWSm%2FsKUTU%3D" alt="健康饮食推荐平台" class="h-8 w-8">
+                        <h2 class="text-lg font-bold text-primary">健康饮食</h2>
+                    </div>
+                    <p class="text-gray-600 text-sm">
+                        为您提供个性化的饮食推荐方案，帮助您养成健康饮食习惯，享受美好生活。
+                    </p>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-4">功能</h3>
+                    <ul class="space-y-2 text-gray-600 text-sm">
+                        <li><a href="#" class="hover:text-primary">个性化饮食推荐</a></li>
+                        <li><a href="#" class="hover:text-primary">膳食记录与追踪</a></li>
+                        <li><a href="#" class="hover:text-primary">AI食谱生成器</a></li>
+                        <li><a href="#" class="hover:text-primary">营养知识库</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-4">关于我们</h3>
+                    <ul class="space-y-2 text-gray-600 text-sm">
+                        <li><a href="#" class="hover:text-primary">平台介绍</a></li>
+                        <li><a href="#" class="hover:text-primary">团队成员</a></li>
+                        <li><a href="#" class="hover:text-primary">联系我们</a></li>
+                        <li><a href="#" class="hover:text-primary">加入我们</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h3 class="font-semibold mb-4">联系方式</h3>
+                    <ul class="space-y-2 text-gray-600 text-sm">
+                        <li class="flex items-center">
+                            <i class="fa fa-envelope-o mr-2"></i>
+                            <span>contact@healthydiet.com</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-phone mr-2"></i>
+                            <span>400-123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-map-marker mr-2"></i>
+                            <span>北京市海淀区中关村大街1号</span>
+                        </li>
+                    </ul>
+                    <div class="flex gap-4 mt-4">
+                        <a href="#" class="text-gray-400 hover:text-primary">
+                            <i class="fa fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary">
+                            <i class="fa fa-qq text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-gray-100 mt-8 pt-6 text-center text-gray-500 text-sm">
+                <p>© 2023 健康饮食推荐平台 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 食谱详情模态框 -->
+    <div id="recipe-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden overflow-y-auto max-h-screen">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-4xl mx-4 animate-slide-up max-h-[90vh] flex flex-col">
+            <div class="p-6 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white z-10">
+                <h3 class="text-xl font-semibold" id="recipe-modal-title">食谱详情</h3>
+                <button id="close-recipe-modal-btn" class="text-gray-400 hover:text-gray-500">
+                    <i class="fa fa-times"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto flex-grow" id="recipe-modal-content">
+                <!-- 食谱详情内容将通过JavaScript动态加载 -->
+            </div>
+        </div>
+    </div>
+
+    <!-- 登录/注册模态框 -->
+    <div id="login-modal" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 hidden">
+        <div class="bg-white rounded-xl shadow-xl w-full max-w-md mx-4 animate-slide-up">
+            <div class="p-6 border-b border-gray-100">
+                <div class="flex justify-between items-center">
+                    <h3 class="text-xl font-semibold" id="modal-title">登录</h3>
+                    <button id="close-modal-btn" class="text-gray-400 hover:text-gray-500">
+                        <i class="fa fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <div class="p-6">
+                <div class="mb-6">
+                    <div class="flex border-b border-gray-200">
+                        <button id="login-tab-btn" class="py-2 px-4 border-b-2 border-primary text-primary font-medium">登录</button>
+                        <button id="register-tab-btn" class="py-2 px-4 text-gray-500 hover:text-gray-700">注册</button>
+                    </div>
+                </div>
+                
+                <!-- 登录表单 -->
+                <div id="login-form">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">邮箱/手机号</label>
+                        <input type="text" class="input-field" placeholder="请输入邮箱或手机号" id="login-username-input">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">密码</label>
+                        <input type="password" class="input-field" placeholder="请输入密码" id="login-password-input">
+                        <div class="flex justify-end mt-2">
+                            <a href="#" class="text-sm text-primary hover:text-primary-dark">忘记密码？</a>
+                        </div>
+                    </div>
+                    <button id="login-submit-btn" class="btn-primary w-full mb-4">登录</button>
+                    <div class="text-center text-sm text-gray-500">
+                        还没有账号？
+                        <a href="#" id="switch-to-register" class="text-primary hover:text-primary-dark">立即注册</a>
+                    </div>
+                </div>
+                
+                <!-- 注册表单 -->
+                <div id="register-form" class="hidden">
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">手机号</label>
+                        <input type="tel" class="input-field" placeholder="请输入手机号" id="register-phone-input">
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">验证码</label>
+                        <div class="flex">
+                            <input type="text" class="input-field" placeholder="请输入验证码" id="register-code-input">
+                            <button class="ml-2 px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors">获取验证码</button>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">设置密码</label>
+                        <input type="password" class="input-field" placeholder="请设置密码" id="register-password-input">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">确认密码</label>
+                        <input type="password" class="input-field" placeholder="请再次输入密码" id="register-confirm-password-input">
+                    </div>
+                    <button id="register-submit-btn" class="btn-primary w-full mb-4">注册</button>
+                    <div class="text-center text-sm text-gray-500">
+                        已有账号？
+                        <a href="#" id="switch-to-login" class="text-primary hover:text-primary-dark">立即登录</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+        // 食谱数据
+        const recipeDatabase = [
+            {
+                id: '1',
+                title: '鲜虾蔬菜沙拉',
+                description: '清爽可口的鲜虾蔬菜沙拉，富含蛋白质和多种维生素，是健康饮食的理想选择。',
+                imageUrl: 'https://p3-doubao-search-sign.byteimg.com/pgc-image/35e8dedc0ddc4328ada4d85496f97d85~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=U9EITjS%2BDgXO%2BG9do82ERIC%2FK8k%3D',
+                prepTime: 10,
+                cookTime: 10,
+                servings: 2,
+                mealType: 'dinner',
+                cuisine: 'western',
+                tags: ['low_calorie', 'high_protein', 'low_carb'],
+                calories: 320,
+                protein: 25,
+                carbs: 15,
+                fat: 18,
+                ingredients: [
+                    { name: '虾仁', amount: 200, unit: '克' },
+                    { name: '混合生菜', amount: 100, unit: '克' },
+                    { name: '小番茄', amount: 100, unit: '克' },
+                    { name: '黄瓜', amount: 100, unit: '克' },
+                    { name: '橄榄油', amount: 2, unit: '汤匙' },
+                    { name: '柠檬汁', amount: 1, unit: '汤匙' },
+                    { name: '盐', amount: 1, unit: '小撮' },
+                    { name: '黑胡椒', amount: 1, unit: '小撮' }
+                ],
+                instructions: [
+                    '将虾仁洗净，用盐和黑胡椒腌制10分钟。',
+                    '混合生菜洗净撕成小块，小番茄对半切，黄瓜切片。',
+                    '热锅倒入橄榄油，放入虾仁煎至变色熟透。',
+                    '将所有蔬菜放入大碗中，加入煎好的虾仁。',
+                    '调制酱汁：将柠檬汁、橄榄油、盐和黑胡椒混合。',
+                    '将酱汁淋在沙拉上，轻轻拌匀即可食用。'
+                ],
+                nutritionInfo: {
+                    calories: 320,
+                    protein: 25,
+                    carbs: 15,
+                    fat: 18,
+                    fiber: 5,
+                    sugar: 3
+                }
+            },
+            {
+                id: '2',
+                title: '芦笋牛肉粒',
+                description: '鲜嫩多汁的芦笋牛肉粒，营养均衡，口感丰富，适合作为午餐或晚餐。',
+                imageUrl: 'https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/5fda51c2469347e4a18f3bd4c3ead564~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=ZjkJ%2Bi6Gvqo2zzJ7sDPCbK77fMw%3D',
+                prepTime: 15,
+                cookTime: 10,
+                servings: 2,
+                mealType: 'lunch',
+                cuisine: 'chinese',
+                tags: ['high_protein', 'low_fat'],
+                calories: 450,
+                protein: 35,
+                carbs: 15,
+                fat: 28,
+                ingredients: [
+                    { name: '牛肉', amount: 200, unit: '克' },
+                    { name: '芦笋', amount: 200, unit: '克' },
+                    { name: '大蒜', amount: 3, unit: '瓣' },
+                    { name: '生抽', amount: 1, unit: '汤匙' },
+                    { name: '料酒', amount: 1, unit: '汤匙' },
+                    { name: '淀粉', amount: 1, unit: '茶匙' },
+                    { name: '盐', amount: 1, unit: '小撮' },
+                    { name: '橄榄油', amount: 2, unit: '汤匙' }
+                ],
+                instructions: [
+                    '牛肉切成1.5厘米见方的粒，用生抽、料酒和淀粉腌制15分钟。',
+                    '芦笋洗净切去老根，切成小段。',
+                    '大蒜切碎。',
+                    '热锅倒入橄榄油，放入蒜末爆香。',
+                    '加入牛肉粒快速翻炒至变色。',
+                    '加入芦笋段继续翻炒2-3分钟。',
+                    '最后加盐调味即可出锅。'
+                ],
+                nutritionInfo: {
+                    calories: 450,
+                    protein: 35,
+                    carbs: 15,
+                    fat: 28,
+                    fiber: 4,
+                    sugar: 2
+                }
+            },
+            {
+                id: '3',
+                title: '彩虹蔬菜沙拉',
+                description: '色彩丰富的彩虹蔬菜沙拉，富含多种维生素和膳食纤维，健康又美味。',
+                imageUrl: 'https://p3-doubao-search-sign.byteimg.com/labis/8c37838b39a802c431d424db92513909~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=%2FCScPlrH2lHjZhrygBMaA0STmZU%3D',
+                prepTime: 15,
+                cookTime: 0,
+                servings: 2,
+                mealType: 'lunch',
+                cuisine: 'western',
+                tags: ['vegetarian', 'high_fiber', 'low_calorie'],
+                calories: 280,
+                protein: 8,
+                carbs: 15,
+                fat: 22,
+                ingredients: [
+                    { name: '紫甘蓝', amount: 50, unit: '克' },
+                    { name: '胡萝卜', amount: 50, unit: '克' },
+                    { name: '小黄瓜', amount: 50, unit: '克' },
+                    { name: '樱桃番茄', amount: 50, unit: '克' },
+                    { name: '玉米粒', amount: 50, unit: '克' },
+                    { name: '鸡蛋', amount: 1, unit: '个' },
+                    { name: '橄榄油', amount: 2, unit: '汤匙' },
+                    { name: '柠檬汁', amount: 1, unit: '汤匙' },
+                    { name: '盐', amount: 1, unit: '小撮' },
+                    { name: '黑胡椒', amount: 1, unit: '小撮' }
+                ],
+                instructions: [
+                    '将紫甘蓝、胡萝卜、小黄瓜洗净切丝。',
+                    '樱桃番茄洗净对半切。',
+                    '鸡蛋煮熟后剥壳切块。',
+                    '将所有蔬菜和玉米粒放入大碗中。',
+                    '调制酱汁：将橄榄油、柠檬汁、盐和黑胡椒混合。',
+                    '将酱汁淋在沙拉上，轻轻拌匀。',
+                    '最后放上鸡蛋块即可食用。'
+                ],
+                nutritionInfo: {
+                    calories: 280,
+                    protein: 8,
+                    carbs: 15,
+                    fat: 22,
+                    fiber: 7,
+                    sugar: 5
+                }
+            },
+            {
+                id: '4',
+                title: '全麦三明治',
+                description: '简单快捷的全麦三明治，营养均衡，适合作为早餐或午餐。',
+                imageUrl: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1000811776137756694~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=Z%2Fi52v49KSERYV%2BRRx4zwHeV%2BTc%3D',
+                prepTime: 10,
+                cookTime: 0,
+                servings: 1,
+                mealType: 'breakfast',
+                cuisine: 'western',
+                tags: ['balanced'],
+                calories: 320,
+                protein: 15,
+                carbs: 40,
+                fat: 12,
+                ingredients: [
+                    { name: '全麦面包', amount: 2, unit: '片' },
+                    { name: '鸡蛋', amount: 1, unit: '个' },
+                    { name: '生菜', amount: 2, unit: '片' },
+                    { name: '番茄', amount: 2, unit: '片' },
+                    { name: '黄瓜', amount: 2, unit: '片' },
+                    { name: '橄榄油', amount: 1, unit: '茶匙' },
+                    { name: '盐', amount: 1, unit: '小撮' }
+                ],
+                instructions: [
+                    '将鸡蛋打散，加入少许盐，用橄榄油煎成蛋饼。',
+                    '全麦面包放入烤面包机烤至微黄。',
+                    '在一片面包上依次铺上生菜、番茄片、黄瓜片和蛋饼。',
+                    '盖上另一片面包，轻轻按压。',
+                    '对角切开即可食用。'
+                ],
+                nutritionInfo: {
+                    calories: 320,
+                    protein: 15,
+                    carbs: 40,
+                    fat: 12,
+                    fiber: 6,
+                    sugar: 4
+                }
+            },
+            {
+                id: '5',
+                title: '缤纷水果沙拉',
+                description: '清新可口的水果沙拉，富含维生素和天然糖分，适合作为加餐或甜点。',
+                imageUrl: 'https://p26-doubao-search-sign.byteimg.com/labis/31b4f8165a8de7f7049c90a6d127cbf3~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=TRve5rU7rBxlqBaEdXPIFA919k4%3D',
+                prepTime: 10,
+                cookTime: 0,
+                servings: 2,
+                mealType: 'snack',
+                cuisine: 'other',
+                tags: ['vegetarian', 'vitamin', 'low_calorie'],
+                calories: 180,
+                protein: 1,
+                carbs: 45,
+                fat: 0.5,
+                ingredients: [
+                    { name: '草莓', amount: 100, unit: '克' },
+                    { name: '香蕉', amount: 1, unit: '根' },
+                    { name: '橙子', amount: 1, unit: '个' },
+                    { name: '苹果', amount: 1, unit: '个' },
+                    { name: '酸奶', amount: 100, unit: '克' },
+                    { name: '蜂蜜', amount: 1, unit: '茶匙' }
+                ],
+                instructions: [
+                    '将所有水果洗净，草莓去蒂，香蕉、橙子、苹果切块。',
+                    '将切好的水果放入大碗中轻轻拌匀。',
+                    '淋上酸奶和蜂蜜，再次轻轻拌匀即可食用。'
+                ],
+                nutritionInfo: {
+                    calories: 180,
+                    protein: 1,
+                    carbs: 45,
+                    fat: 0.5,
+                    fiber: 5,
+                    sugar: 35
+                }
+            },
+            {
+                id: '6',
+                title: '全麦核桃面包',
+                description: '营养丰富的全麦核桃面包，富含膳食纤维和健康脂肪，适合作为早餐。',
+                imageUrl: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1000811776137756694~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=Z%2Fi52v49KSERYV%2BRRx4zwHeV%2BTc%3D',
+                prepTime: 30,
+                cookTime: 90,
+                servings: 8,
+                mealType: 'breakfast',
+                cuisine: 'western',
+                tags: ['high_fiber', 'healthy_fat'],
+                calories: 240,
+                protein: 6,
+                carbs: 38,
+                fat: 8,
+                ingredients: [
+                    { name: '全麦面粉', amount: 300, unit: '克' },
+                    { name: '高筋面粉', amount: 100, unit: '克' },
+                    { name: '酵母', amount: 5, unit: '克' },
+                    { name: '温水', amount: 250, unit: '毫升' },
+                    { name: '蜂蜜', amount: 2, unit: '汤匙' },
+                    { name: '橄榄油', amount: 2, unit: '汤匙' },
+                    { name: '盐', amount: 1, unit: '茶匙' },
+                    { name: '核桃', amount: 100, unit: '克' }
+                ],
+                instructions: [
+                    '将酵母溶于温水中，加入蜂蜜搅拌均匀，静置5分钟至起泡。',
+                    '将全麦面粉、高筋面粉和盐混合，加入酵母水和橄榄油，揉成面团。',
+                    '加入核桃碎，继续揉至面团光滑有弹性。',
+                    '将面团放入容器中，盖上湿布，在温暖处发酵1小时至体积翻倍。',
+                    '发酵完成后，将面团取出，排气后整形。',
+                    '放入预热好的烤箱，180℃烤90分钟。',
+                    '取出冷却后切片即可食用。'
+                ],
+                nutritionInfo: {
+                    calories: 240,
+                    protein: 6,
+                    carbs: 38,
+                    fat: 8,
+                    fiber: 5,
+                    sugar: 4
+                }
+            },
+            {
+                id: '7',
+                title: '清蒸鱼',
+                description: '鲜嫩多汁的清蒸鱼，营养丰富，低脂肪高蛋白，是健康饮食的理想选择。',
+                imageUrl: 'https://p3-doubao-search-sign.byteimg.com/labis/348e18846b39f7b3b82091125dcb9ed1~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=ihJT6RpZkD3QCUNZeOps1odHl08%3D',
+                prepTime: 10,
+                cookTime: 20,
+                servings: 2,
+                mealType: 'dinner',
+                cuisine: 'chinese',
+                tags: ['high_protein', 'low_fat'],
+                calories: 280,
+                protein: 30,
+                carbs: 5,
+                fat: 18,
+                ingredients: [
+                    { name: '鱼', amount: 500, unit: '克' },
+                    { name: '姜', amount: 10, unit: '克' },
+                    { name: '葱', amount: 20, unit: '克' },
+                    { name: '料酒', amount: 1, unit: '汤匙' },
+                    { name: '生抽', amount: 1, unit: '汤匙' },
+                    { name: '蒸鱼豉油', amount: 1, unit: '汤匙' },
+                    { name: '橄榄油', amount: 1, unit: '汤匙' }
+                ],
+                instructions: [
+                    '鱼洗净，在两面划几刀，用料酒腌制10分钟。',
+                    '姜切丝，葱切丝。',
+                    '将鱼放在盘中，撒上一半的姜丝。',
+                    '锅中水烧开，放入鱼盘，大火蒸15分钟。',
+                    '取出鱼盘，倒掉盘中的水，撒上剩余的姜丝和葱丝。',
+                    '锅中烧热橄榄油，浇在鱼上。',
+                    '最后淋上生抽和蒸鱼豉油即可。'
+                ],
+                nutritionInfo: {
+                    calories: 280,
+                    protein: 30,
+                    carbs: 5,
+                    fat: 18,
+                    fiber: 0,
+                    sugar: 1
+                }
+            },
+            {
+                id: '8',
+                title: '酸奶水果碗',
+                description: '清新可口的酸奶水果碗，富含益生菌和维生素，适合作为早餐或加餐。',
+                imageUrl: 'https://p26-doubao-search-sign.byteimg.com/labis/7a6f57e36b13a63df548781b3043b82a~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=8nYCGnB19TQLOEqndMeYTCh8SSw%3D',
+                prepTime: 5,
+                cookTime: 0,
+                servings: 1,
+                mealType: 'snack',
+                cuisine: 'other',
+                tags: ['probiotic', 'vitamin'],
+                calories: 220,
+                protein: 5,
+                carbs: 35,
+                fat: 8,
+                ingredients: [
+                    { name: '希腊酸奶', amount: 150, unit: '克' },
+                    { name: '香蕉', amount: 1, unit: '根' },
+                    { name: '蓝莓', amount: 50, unit: '克' },
+                    { name: '草莓', amount: 50, unit: '克' },
+                    { name: '蜂蜜', amount: 1, unit: '茶匙' },
+                    { name: ' granola', amount: 2, unit: '汤匙' }
+                ],
+                instructions: [
+                    '将希腊酸奶倒入碗中。',
+                    '香蕉切片，草莓切块。',
+                    '将水果均匀地铺在酸奶上。',
+                    '淋上蜂蜜。',
+                    '最后撒上granola即可食用。'
+                ],
+                nutritionInfo: {
+                    calories: 220,
+                    protein: 5,
+                    carbs: 35,
+                    fat: 8,
+                    fiber: 5,
+                    sugar: 25
+                }
+            },
+            {
+                id: '9',
+                title: '燕麦粥',
+                description: '营养丰富的燕麦粥，富含膳食纤维和复合碳水化合物，是健康早餐的理想选择。',
+                imageUrl: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1948095409194008577~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=XJzvlXl3T70rp86m1xiRGdNws3c%3D',
+                prepTime: 5,
+                cookTime: 10,
+                servings: 1,
+                mealType: 'breakfast',
+                cuisine: 'western',
+                tags: ['high_fiber', 'low_gi'],
+                calories: 200,
+                protein: 5,
+                carbs: 35,
+                fat: 5,
+                ingredients: [
+                    { name: '燕麦片', amount: 50, unit: '克' },
+                    { name: '牛奶', amount: 200, unit: '毫升' },
+                    { name: '蜂蜜', amount: 1, unit: '茶匙' },
+                    { name: '蓝莓', amount: 30, unit: '克' },
+                    { name: '核桃', amount: 10, unit: '克' }
+                ],
+                instructions: [
+                    '将燕麦片和牛奶放入锅中，小火加热。',
+                    '不断搅拌，煮至燕麦变软，粥变得浓稠。',
+                    '关火，加入蜂蜜搅拌均匀。',
+                    '将燕麦粥倒入碗中，撒上蓝莓和核桃即可食用。'
+                ],
+                nutritionInfo: {
+                    calories: 200,
+                    protein: 5,
+                    carbs: 35,
+                    fat: 5,
+                    fiber: 5,
+                    sugar: 10
+                }
+            },
+            {
+                id: '10',
+                title: '宫保鸡丁',
+                description: '香辣可口的宫保鸡丁，经典川菜，营养均衡，适合作为午餐或晚餐。',
+                imageUrl: 'https://p3-doubao-search-sign.byteimg.com/tos-cn-i-qvj2lq49k0/5fda51c2469347e4a18f3bd4c3ead564~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=ZjkJ%2Bi6Gvqo2zzJ7sDPCbK77fMw%3D',
+                prepTime: 15,
+                cookTime: 15,
+                servings: 2,
+                mealType: 'lunch',
+                cuisine: 'chinese',
+                tags: ['high_protein', 'spicy'],
+                calories: 400,
+                protein: 30,
+                carbs: 20,
+                fat: 25,
+                ingredients: [
+                    { name: '鸡胸肉', amount: 200, unit: '克' },
+                    { name: '黄瓜', amount: 100, unit: '克' },
+                    { name: '花生米', amount: 50, unit: '克' },
+                    { name: '干辣椒', amount: 5, unit: '个' },
+                    { name: '花椒', amount: 1, unit: '茶匙' },
+                    { name: '生抽', amount: 1, unit: '汤匙' },
+                    { name: '料酒', amount: 1, unit: '汤匙' },
+                    { name: '淀粉', amount: 1, unit: '茶匙' },
+                    { name: '糖', amount: 1, unit: '茶匙' },
+                    { name: '醋', amount: 1, unit: '茶匙' }
+                ],
+                instructions: [
+                    '鸡胸肉切成1.5厘米见方的丁，用生抽、料酒和淀粉腌制15分钟。',
+                    '黄瓜切丁，干辣椒切段。',
+                    '热锅倒油，放入花生米炒至微黄捞出。',
+                    '锅中留底油，放入花椒和干辣椒爆香。',
+                    '加入鸡丁快速翻炒至变色。',
+                    '加入黄瓜丁继续翻炒。',
+                    '加入糖、醋和适量生抽调味。',
+                    '最后加入花生米翻炒均匀即可出锅。'
+                ],
+                nutritionInfo: {
+                    calories: 400,
+                    protein: 30,
+                    carbs: 20,
+                    fat: 25,
+                    fiber: 3,
+                    sugar: 5
+                }
+            },
+            {
+                id: '11',
+                title: '三文鱼刺身',
+                description: '新鲜美味的三文鱼刺身，富含优质蛋白质和健康脂肪，是日料爱好者的首选。',
+                imageUrl: 'https://p3-doubao-search-sign.byteimg.com/pgc-image/35e8dedc0ddc4328ada4d85496f97d85~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=U9EITjS%2BDgXO%2BG9do82ERIC%2FK8k%3D',
+                prepTime: 10,
+                cookTime: 0,
+                servings: 2,
+                mealType: 'dinner',
+                cuisine: 'japanese',
+                tags: ['high_protein', 'healthy_fat'],
+                calories: 350,
+                protein: 25,
+                carbs: 0,
+                fat: 28,
+                ingredients: [
+                    { name: '三文鱼', amount: 200, unit: '克' },
+                    { name: '芥末', amount: 1, unit: '管' },
+                    { name: '酱油', amount: 2, unit: '汤匙' },
+                    { name: '柠檬', amount: 1, unit: '个' },
+                    { name: '紫苏叶', amount: 2, unit: '片' }
+                ],
+                instructions: [
+                    '三文鱼洗净，用厨房纸擦干水分。',
+                    '将三文鱼切成薄片。',
+                    '紫苏叶洗净铺在盘中。',
+                    '将三文鱼片整齐地摆放在紫苏叶上。',
+                    '挤上柠檬汁。',
+                    '食用时蘸芥末和酱油即可。'
+                ],
+                nutritionInfo: {
+                    calories: 350,
+                    protein: 25,
+                    carbs: 0,
+                    fat: 28,
+                    fiber: 0,
+                    sugar: 0
+                }
+            },
+            {
+                id: '12',
+                title: '韩式拌饭',
+                description: '营养丰富的韩式拌饭，色彩鲜艳，口感丰富，是韩国传统美食。',
+                imageUrl: 'https://p3-doubao-search-sign.byteimg.com/labis/8c37838b39a802c431d424db92513909~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=%2FCScPlrH2lHjZhrygBMaA0STmZU%3D',
+                prepTime: 20,
+                cookTime: 15,
+                servings: 1,
+                mealType: 'lunch',
+                cuisine: 'korean',
+                tags: ['balanced', 'spicy'],
+                calories: 450,
+                protein: 15,
+                carbs: 60,
+                fat: 20,
+                ingredients: [
+                    { name: '米饭', amount: 150, unit: '克' },
+                    { name: '牛肉', amount: 100, unit: '克' },
+                    { name: '胡萝卜', amount: 50, unit: '克' },
+                    { name: '菠菜', amount: 50, unit: '克' },
+                    { name: '豆芽', amount: 50, unit: '克' },
+                    { name: '鸡蛋', amount: 1, unit: '个' },
+                    { name: '韩式辣酱', amount: 1, unit: '汤匙' },
+                    { name: '芝麻油', amount: 1, unit: '茶匙' }
+                ],
+                instructions: [
+                    '牛肉切丝，用韩式辣酱腌制10分钟。',
+                    '胡萝卜切丝，菠菜和豆芽洗净。',
+                    '分别将胡萝卜、菠菜和豆芽用开水焯熟，捞出过冷水，沥干水分。',
+                    '热锅倒油，放入腌好的牛肉丝炒熟。',
+                    '煎一个太阳蛋。',
+                    '将米饭放入碗中，周围依次摆放胡萝卜、菠菜、豆芽和牛肉丝。',
+                    '中间放上太阳蛋。',
+                    '最后淋上芝麻油，食用时拌匀即可。'
+                ],
+                nutritionInfo: {
+                    calories: 450,
+                    protein: 15,
+                    carbs: 60,
+                    fat: 20,
+                    fiber: 5,
+                    sugar: 5
+                }
+            },
+            {
+                id: '13',
+                title: '意式肉酱面',
+                description: '经典的意式肉酱面，口感丰富，味道浓郁，是西餐中的经典菜品。',
+                imageUrl: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1000811776137756694~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=Z%2Fi52v49KSERYV%2BRRx4zwHeV%2BTc%3D',
+                prepTime: 15,
+                cookTime: 30,
+                servings: 2,
+                mealType: 'dinner',
+                cuisine: 'western',
+                tags: ['high_protein', 'comfort_food'],
+                calories: 500,
+                protein: 20,
+                carbs: 60,
+                fat: 25,
+                ingredients: [
+                    { name: '意大利面', amount: 200, unit: '克' },
+                    { name: '牛肉末', amount: 200, unit: '克' },
+                    { name: '洋葱', amount: 1, unit: '个' },
+                    { name: '大蒜', amount: 2, unit: '瓣' },
+                    { name: '番茄罐头', amount: 1, unit: '罐' },
+                    { name: '番茄酱', amount: 2, unit: '汤匙' },
+                    { name: '橄榄油', amount: 2, unit: '汤匙' },
+                    { name: '盐', amount: 1, unit: '茶匙' },
+                    { name: '黑胡椒', amount: 1, unit: '茶匙' },
+                    { name: '意大利香草', amount: 1, unit: '茶匙' }
+                ],
+                instructions: [
+                    '洋葱和大蒜切碎。',
+                    '热锅倒入橄榄油，放入洋葱和大蒜炒香。',
+                    '加入牛肉末炒至变色。',
+                    '加入番茄罐头、番茄酱、盐、黑胡椒和意大利香草，搅拌均匀。',
+                    '小火煮20分钟，期间不断搅拌。',
+                    '同时，将意大利面放入沸水中煮熟，捞出沥干水分。',
+                    '将煮好的意大利面放入肉酱中拌匀即可食用。'
+                ],
+                nutritionInfo: {
+                    calories: 500,
+                    protein: 20,
+                    carbs: 60,
+                    fat: 25,
+                    fiber: 5,
+                    sugar: 10
+                }
+            },
+            {
+                id: '14',
+                title: '蔬菜蛋饼',
+                description: '营养丰富的蔬菜蛋饼，简单易做，适合作为早餐或午餐。',
+                imageUrl: 'https://p26-doubao-search-sign.byteimg.com/labis/31b4f8165a8de7f7049c90a6d127cbf3~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=TRve5rU7rBxlqBaEdXPIFA919k4%3D',
+                prepTime: 10,
+                cookTime: 10,
+                servings: 2,
+                mealType: 'breakfast',
+                cuisine: 'chinese',
+                tags: ['high_protein', 'vegetarian'],
+                calories: 250,
+                protein: 15,
+                carbs: 10,
+                fat: 18,
+                ingredients: [
+                    { name: '鸡蛋', amount: 3, unit: '个' },
+                    { name: '胡萝卜', amount: 50, unit: '克' },
+                    { name: '西葫芦', amount: 50, unit: '克' },
+                    { name: '葱', amount: 10, unit: '克' },
+                    { name: '盐', amount: 1, unit: '茶匙' },
+                    { name: '橄榄油', amount: 2, unit: '汤匙' }
+                ],
+                instructions: [
+                    '胡萝卜和西葫芦擦丝，葱切末。',
+                    '鸡蛋打散，加入胡萝卜丝、西葫芦丝、葱末和盐，搅拌均匀。',
+                    '热锅倒入橄榄油，倒入蛋液。',
+                    '小火煎至底部凝固，翻面继续煎至金黄色。',
+                    '取出切块即可食用。'
+                ],
+                nutritionInfo: {
+                    calories: 250,
+                    protein: 15,
+                    carbs: 10,
+                    fat: 18,
+                    fiber: 2,
+                    sugar: 2
+                }
+            },
+            {
+                id: '15',
+                title: '芒果糯米饭',
+                description: '香甜可口的芒果糯米饭，是泰国传统甜点，适合作为加餐或甜点。',
+                imageUrl: 'https://p3-doubao-search-sign.byteimg.com/labis/7a6f57e36b13a63df548781b3043b82a~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=8nYCGnB19TQLOEqndMeYTCh8SSw%3D',
+                prepTime: 10,
+                cookTime: 20,
+                servings: 2,
+                mealType: 'snack',
+                cuisine: 'other',
+                tags: ['dessert', 'sweet'],
+                calories: 350,
+                protein: 3,
+                carbs: 65,
+                fat: 10,
+                ingredients: [
+                    { name: '糯米', amount: 200, unit: '克' },
+                    { name: '芒果', amount: 2, unit: '个' },
+                    { name: '椰浆', amount: 200, unit: '毫升' },
+                    { name: '糖', amount: 2, unit: '汤匙' },
+                    { name: '盐', amount: 1, unit: '小撮' }
+                ],
+                instructions: [
+                    '糯米洗净，浸泡2小时。',
+                    '将糯米放入蒸锅中蒸熟。',
+                    '椰浆中加入糖和盐，搅拌均匀。',
+                    '芒果去皮去核，切成小块。',
+                    '将蒸熟的糯米放入碗中，浇上椰浆。',
+                    '最后放上芒果块即可食用。'
+                ],
+                nutritionInfo: {
+                    calories: 350,
+                    protein: 3,
+                    carbs: 65,
+                    fat: 10,
+                    fiber: 2,
+                    sugar: 30
+                }
+            },
+            {
+                id: '16',
+                title: '蔬菜汤',
+                description: '清淡可口的蔬菜汤，营养丰富，低热量，适合作为午餐或晚餐。',
+                imageUrl: 'https://p3-doubao-search-sign.byteimg.com/labis/348e18846b39f7b3b82091125dcb9ed1~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790407823&x-signature=ihJT6RpZkD3QCUNZeOps1odHl08%3D',
+                prepTime: 15,
+                cookTime: 25,
+                servings: 2,
+                mealType: 'lunch',
+                cuisine: 'chinese',
+                tags: ['low_calorie', 'high_fiber'],
+                calories: 150,
+                protein: 5,
+                carbs: 25,
+                fat: 3,
+                ingredients: [
+                    { name: '胡萝卜', amount: 1, unit: '根' },
+                    { name: '土豆', amount: 1, unit: '个' },
+                    { name: '洋葱', amount: 1, unit: '个' },
+                    { name: ' celery', amount: 2, unit: '根' },
+                    { name: ' cabbage', amount: 100, unit: '克' },
+                    { name: '鸡汤', amount: 500, unit: '毫升' },
+                    { name: '盐', amount: 1, unit: '茶匙' },
+                    { name: '黑胡椒', amount: 1, unit: '小撮' }
+                ],
+                instructions: [
+                    '胡萝卜、土豆、洋葱、celery和cabbage洗净切块。',
+                    '锅中倒入鸡汤，大火烧开。',
+                    '加入所有蔬菜，大火烧开后转小火煮20分钟。',
+                    '加入盐和黑胡椒调味。',
+                    '关火，稍微冷却后即可食用。'
+                ],
+                nutritionInfo: {
+                    calories: 150,
+                    protein: 5,
+                    carbs: 25,
+                    fat: 3,
+                    fiber: 5,
+                    sugar: 5
+                }
+            }
+        ];
+
+        // 页面切换功能
+        document.addEventListener('DOMContentLoaded', function() {
+            // 获取所有页面元素
+            const pages = document.querySelectorAll('.page');
+            const navLinks = document.querySelectorAll('.nav-link');
+            const pageLinks = document.querySelectorAll('[data-page-link]');
+            
+            // 页面切换函数
+            function switchPage(pageId) {
+                // 隐藏所有页面
+                pages.forEach(page => {
+                    page.classList.add('hidden');
+                    page.classList.remove('active');
+                });
+                
+                // 显示目标页面
+                const targetPage = document.getElementById(`${pageId}-page`);
+                if (targetPage) {
+                    targetPage.classList.remove('hidden');
+                    targetPage.classList.add('active');
+                    targetPage.classList.add('animate-fade-in');
+                }
+                
+                // 更新导航链接状态
+                navLinks.forEach(link => {
+                    if (link.getAttribute('data-page') === pageId) {
+                        link.classList.add('active');
+                    } else {
+                        link.classList.remove('active');
+                    }
+                });
+                
+                // 如果是移动端，切换后关闭菜单
+                const mobileMenu = document.getElementById('mobile-menu');
+                if (mobileMenu && !mobileMenu.classList.contains('hidden')) {
+                    mobileMenu.classList.add('hidden');
+                }
+            }
+            
+            // 导航链接点击事件
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page');
+                    switchPage(pageId);
+                });
+            });
+            
+            // 页面内部链接点击事件
+            pageLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const pageId = this.getAttribute('data-page-link');
+                    switchPage(pageId);
+                });
+            });
+            
+            // 移动端菜单切换
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            if (mobileMenuBtn && mobileMenu) {
+                mobileMenuBtn.addEventListener('click', function() {
+                    mobileMenu.classList.toggle('hidden');
+                });
+            }
+            
+            // 登录/注册模态框
+            const loginBtn = document.getElementById('login-btn');
+            const mobileLoginBtn = document.getElementById('mobile-login-btn');
+            const loginModal = document.getElementById('login-modal');
+            const closeModalBtn = document.getElementById('close-modal-btn');
+            const modalTitle = document.getElementById('modal-title');
+            
+            // 登录表单相关元素
+            const loginTabBtn = document.getElementById('login-tab-btn');
+            const registerTabBtn = document.getElementById('register-tab-btn');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const switchToRegister = document.getElementById('switch-to-register');
+            const switchToLogin = document.getElementById('switch-to-login');
+            
+            // 打开登录模态框
+            function openLoginModal() {
+                loginModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // 防止背景滚动
+            }
+            
+            // 关闭登录模态框
+            function closeLoginModal() {
+                loginModal.classList.add('hidden');
+                document.body.style.overflow = ''; // 恢复背景滚动
+            }
+            
+            // 切换到登录表单
+            function switchToLoginForm() {
+                modalTitle.textContent = '登录';
+                loginTabBtn.classList.add('border-primary', 'text-primary');
+                loginTabBtn.classList.remove('text-gray-500');
+                registerTabBtn.classList.remove('border-primary', 'text-primary');
+                registerTabBtn.classList.add('text-gray-500');
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+            }
+            
+            // 切换到注册表单
+            function switchToRegisterForm() {
+                modalTitle.textContent = '注册';
+                registerTabBtn.classList.add('border-primary', 'text-primary');
+                registerTabBtn.classList.remove('text-gray-500');
+                loginTabBtn.classList.remove('border-primary', 'text-primary');
+                loginTabBtn.classList.add('text-gray-500');
+                registerForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+            }
+            
+            // 绑定登录按钮点击事件
+            if (loginBtn) {
+                loginBtn.addEventListener('click', openLoginModal);
+            }
+            
+            if (mobileLoginBtn) {
+                mobileLoginBtn.addEventListener('click', openLoginModal);
+            }
+            
+            // 绑定关闭模态框按钮点击事件
+            if (closeModalBtn) {
+                closeModalBtn.addEventListener('click', closeLoginModal);
+            }
+            
+            // 点击模态框外部关闭
+            if (loginModal) {
+                loginModal.addEventListener('click', function(e) {
+                    if (e.target === loginModal) {
+                        closeLoginModal();
+                    }
+                });
+            }
+            
+            // 绑定表单切换按钮点击事件
+            if (loginTabBtn) {
+                loginTabBtn.addEventListener('click', switchToLoginForm);
+            }
+            
+            if (registerTabBtn) {
+                registerTabBtn.addEventListener('click', switchToRegisterForm);
+            }
+            
+            if (switchToRegister) {
+                switchToRegister.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    switchToRegisterForm();
+                });
+            }
+            
+            if (switchToLogin) {
+                switchToLogin.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    switchToLoginForm();
+                });
+            }
+            
+            // 登录提交事件
+            const loginSubmitBtn = document.getElementById('login-submit-btn');
+            if (loginSubmitBtn) {
+                loginSubmitBtn.addEventListener('click', function() {
+                    // 模拟登录成功
+                    const usernameInput = document.getElementById('login-username-input');
+                    const username = usernameInput ? usernameInput.value : '';
+                    
+                    if (username) {
+                        // 更新用户信息显示
+                        document.getElementById('user-name').textContent = username;
+                        document.getElementById('user-initial').textContent = username.charAt(0);
+                        document.getElementById('user-info').classList.remove('hidden');
+                        document.getElementById('login-btn').classList.add('hidden');
+                        
+                        // 关闭模态框
+                        closeLoginModal();
+                        
+                        // 显示欢迎提示
+                        alert('登录成功！欢迎回来，' + username + '！');
+                    } else {
+                        alert('请输入用户名和密码');
+                    }
+                });
+            }
+            
+            // 注册提交事件
+            const registerSubmitBtn = document.getElementById('register-submit-btn');
+            if (registerSubmitBtn) {
+                registerSubmitBtn.addEventListener('click', function() {
+                    // 模拟注册成功
+                    const phoneInput = document.getElementById('register-phone-input');
+                    const phone = phoneInput ? phoneInput.value : '';
+                    
+                    if (phone) {
+                        // 更新用户信息显示
+                        document.getElementById('user-name').textContent = phone;
+                        document.getElementById('user-initial').textContent = phone.charAt(0);
+                        document.getElementById('user-info').classList.remove('hidden');
+                        document.getElementById('login-btn').classList.add('hidden');
+                        
+                        // 关闭模态框
+                        closeLoginModal();
+                        
+                        // 显示欢迎提示
+                        alert('注册成功！欢迎加入健康饮食平台！');
+                    } else {
+                        alert('请填写完整的注册信息');
+                    }
+                });
+            }
+            
+            // 个人中心 - 计算BMI
+            const heightInput = document.getElementById('height-input');
+            const weightInput = document.getElementById('weight-input');
+            const bmiValue = document.getElementById('bmi-value');
+            const bmiCategory = document.getElementById('bmi-category');
+            
+            function calculateBMI() {
+                if (heightInput && weightInput && bmiValue && bmiCategory) {
+                    const height = parseFloat(heightInput.value) / 100; // 转换为米
+                    const weight = parseFloat(weightInput.value);
+                    
+                    if (height && weight) {
+                        const bmi = weight / (height * height);
+                        bmiValue.textContent = bmi.toFixed(1);
+                        
+                        // 根据BMI值设置分类
+                        if (bmi < 18.5) {
+                            bmiCategory.textContent = '偏瘦';
+                            bmiCategory.className = 'text-sm px-2 py-1 rounded-full text-blue-800 bg-blue-100';
+                        } else if (bmi < 24) {
+                            bmiCategory.textContent = '正常';
+                            bmiCategory.className = 'text-sm px-2 py-1 rounded-full text-green-800 bg-green-100';
+                        } else if (bmi < 28) {
+                            bmiCategory.textContent = '偏胖';
+                            bmiCategory.className = 'text-sm px-2 py-1 rounded-full text-yellow-800 bg-yellow-100';
+                        } else {
+                            bmiCategory.textContent = '肥胖';
+                            bmiCategory.className = 'text-sm px-2 py-1 rounded-full text-red-800 bg-red-100';
+                        }
+                    } else {
+                        bmiValue.textContent = '--';
+                        bmiCategory.textContent = '--';
+                        bmiCategory.className = 'text-sm px-2 py-1 rounded-full';
+                    }
+                }
+            }
+            
+            if (heightInput) {
+                heightInput.addEventListener('input', calculateBMI);
+            }
+            
+            if (weightInput) {
+                weightInput.addEventListener('input', calculateBMI);
+            }
+            
+            // 保存个人信息
+            const saveProfileBtn = document.getElementById('save-profile-btn');
+            if (saveProfileBtn) {
+                saveProfileBtn.addEventListener('click', function() {
+                    // 模拟保存成功
+                    alert('个人信息保存成功！');
+                });
+            }
+            
+            // 添加膳食记录
+            const addMealBtn = document.getElementById('add-meal-btn');
+            if (addMealBtn) {
+                addMealBtn.addEventListener('click', function() {
+                    // 获取表单数据
+                    const mealType = document.getElementById('meal-type-select').value;
+                    const mealTime = document.getElementById('meal-time-input').value;
+                    const foodName = document.getElementById('food-name-input').value;
+                    const quantity = document.getElementById('food-quantity-input').value;
+                    const unit = document.getElementById('food-unit-select').value;
+                    const calories = document.getElementById('calories-input').value;
+                    const protein = document.getElementById('protein-input').value;
+                    const carbs = document.getElementById('carbs-input').value;
+                    const note = document.getElementById('meal-note-input').value;
+
+                    // 验证必填字段
+                    if (!foodName) {
+                        alert('请输入食物名称');
+                        return;
+                    }
+
+                    // 添加到膳食记录列表
+                    addMealToRecord(mealType, mealTime, foodName, quantity, unit, calories, protein, carbs, note);
+
+                    // 重置表单
+                    document.getElementById('food-name-input').value = '';
+                    document.getElementById('food-quantity-input').value = '1';
+                    document.getElementById('calories-input').value = '0';
+                    document.getElementById('protein-input').value = '0';
+                    document.getElementById('carbs-input').value = '0';
+                    document.getElementById('meal-note-input').value = '';
+
+                    // 更新营养摄入图表和进度条
+                    updateNutritionSummary();
+                });
+            }
+
+            // 添加膳食记录到列表
+            function addMealToRecord(mealType, mealTime, foodName, quantity, unit, calories, protein, carbs, note) {
+                // 获取对应的餐类容器
+                const mealContainers = {
+                    'breakfast': document.querySelector('#tracking-page .p-6.border-b.border-gray-100:nth-child(3) .space-y-4'),
+                    'lunch': document.querySelector('#tracking-page .p-6.border-b.border-gray-100:nth-child(4) .space-y-4'),
+                    'dinner': document.querySelector('#tracking-page .p-6.border-b.border-gray-100:nth-child(5) .space-y-4'),
+                    'snack': document.querySelector('#tracking-page .p-6:nth-child(6) .space-y-4')
+                };
+
+                const container = mealContainers[mealType];
+                if (!container) return;
+
+                // 移除空状态提示
+                const emptyState = container.querySelector('.flex.items-center.justify-center');
+                if (emptyState) {
+                    emptyState.remove();
+                }
+
+                // 创建食物项元素
+                const foodItem = document.createElement('div');
+                foodItem.className = 'flex items-center justify-between bg-gray-50 rounded-lg p-3 animate-fade-in';
+                
+                // 设置食物图标
+                let iconClass = 'fa-cutlery';
+                let iconBgClass = 'bg-yellow-100';
+                let iconColorClass = 'text-yellow-500';
+
+                if (foodName.includes('水果') || foodName.includes('苹果') || foodName.includes('香蕉') || foodName.includes('橙子') || foodName.includes('草莓') || foodName.includes('蓝莓')) {
+                    iconClass = 'fa-apple';
+                    iconBgClass = 'bg-red-100';
+                    iconColorClass = 'text-red-500';
+                } else if (foodName.includes('蔬菜') || foodName.includes('沙拉') || foodName.includes('芦笋') || foodName.includes('黄瓜') || foodName.includes('番茄')) {
+                    iconClass = 'fa-leaf';
+                    iconBgClass = 'bg-green-100';
+                    iconColorClass = 'text-green-500';
+                } else if (foodName.includes('肉') || foodName.includes('鱼') || foodName.includes('蛋') || foodName.includes('奶')) {
+                    iconClass = 'fa-cutlery';
+                    iconBgClass = 'bg-red-100';
+                    iconColorClass = 'text-red-500';
+                } else if (foodName.includes('汤') || foodName.includes('水') || foodName.includes('饮料') || foodName.includes('牛奶')) {
+                    iconClass = 'fa-glass';
+                    iconBgClass = 'bg-blue-100';
+                    iconColorClass = 'text-blue-500';
+                }
+
+                // 设置时间显示
+                const timeDisplay = mealTime ? mealTime : '';
+
+                // 设置单位显示
+                const unitDisplay = {
+                    'g': '克',
+                    'ml': '毫升',
+                    'piece': '个',
+                    'slice': '片',
+                    'bowl': '碗',
+                    'plate': '盘'
+                }[unit] || unit;
+
+                // 设置食物项内容
+                foodItem.innerHTML = `
+                    <div class="flex items-center flex-grow">
+                        <div class="h-10 w-10 rounded-full ${iconBgClass} flex items-center justify-center mr-3">
+                            <i class="fa ${iconClass} ${iconColorClass}"></i>
+                        </div>
+                        <div class="flex-grow">
+                            <div class="font-medium">${foodName}</div>
+                            <div class="text-sm text-gray-500">${quantity}${unitDisplay} ${timeDisplay ? `| ${timeDisplay}` : ''}</div>
+                            ${note ? `<div class="text-sm text-gray-500 mt-1">${note}</div>` : ''}
+                        </div>
+                    </div>
+                    <div class="text-right ml-4">
+                        <div class="font-medium">${calories} 千卡</div>
+                        <div class="text-sm text-gray-500">蛋白质 ${protein}g | 碳水 ${carbs}g</div>
+                    </div>
+                    <button class="ml-4 text-gray-400 hover:text-red-500" onclick="removeMealItem(this)">
+                        <i class="fa fa-trash"></i>
+                    </button>
+                `;
+
+                // 添加到容器
+                container.appendChild(foodItem);
+            }
+
+            // 从膳食记录中移除食物项
+            window.removeMealItem = function(button) {
+                const foodItem = button.closest('.flex.items-center.justify-between');
+                if (foodItem) {
+                    foodItem.remove();
+                    
+                    // 检查是否需要显示空状态
+                    const container = foodItem.closest('.space-y-4');
+                    if (container.children.length === 0) {
+                        container.innerHTML = `
+                            <div class="flex items-center justify-center p-8 text-gray-500">
+                                <div class="text-center">
+                                    <i class="fa fa-clipboard text-4xl mb-2"></i>
+                                    <p>还没有添加记录</p>
+                                </div>
+                            </div>
+                        `;
+                    }
+                    
+                    // 更新营养摄入图表和进度条
+                    updateNutritionSummary();
+                }
+            }
+
+            // 更新营养摄入摘要
+            function updateNutritionSummary() {
+                // 获取所有食物项
+                const foodItems = document.querySelectorAll('#tracking-page .bg-gray-50.rounded-lg.p-3');
+                
+                // 计算总营养摄入
+                let totalCalories = 0;
+                let totalProtein = 0;
+                let totalCarbs = 0;
+                let totalFat = 0;
+                
+                foodItems.forEach(item => {
+                    // 提取营养信息
+                    const caloriesText = item.querySelector('.text-right .font-medium').textContent;
+                    const nutritionText = item.querySelector('.text-right .text-sm.text-gray-500').textContent;
+                    
+                    // 解析卡路里
+                    const calories = parseInt(caloriesText.match(/\d+/)?.[0] || 0);
+                    totalCalories += calories;
+                    
+                    // 解析蛋白质和碳水
+                    const proteinMatch = nutritionText.match(/蛋白质 (\d+)g/);
+                    const carbsMatch = nutritionText.match(/碳水 (\d+)g/);
+                    
+                    const protein = parseInt(proteinMatch?.[1] || 0);
+                    const carbs = parseInt(carbsMatch?.[1] || 0);
+                    
+                    totalProtein += protein;
+                    totalCarbs += carbs;
+                    
+                    // 估算脂肪（假设蛋白质4卡/克，碳水4卡/克，脂肪9卡/克）
+                    const fatCalories = calories - (protein * 4 + carbs * 4);
+                    const fat = fatCalories > 0 ? Math.round(fatCalories / 9) : 0;
+                    totalFat += fat;
+                });
+                
+                // 更新营养摄入图表
+                const nutritionChart = document.getElementById('nutrition-chart');
+                if (nutritionChart && window.Chart && nutritionChart.chart) {
+                    nutritionChart.chart.data.datasets[0].data = [totalProtein, totalCarbs, totalFat];
+                    nutritionChart.chart.update();
+                }
+                
+                // 更新进度条
+                updateNutritionProgressBars(totalCalories, totalProtein, totalCarbs, totalFat);
+            }
+
+            // 更新营养摄入进度条
+            function updateNutritionProgressBars(calories, protein, carbs, fat) {
+                // 目标值（可根据用户信息动态计算）
+                const targetCalories = 2000;
+                const targetProtein = 80;
+                const targetCarbs = 250;
+                const targetFat = 65;
+                
+                // 计算百分比
+                const caloriesPercent = Math.min(Math.round((calories / targetCalories) * 100), 100);
+                const proteinPercent = Math.min(Math.round((protein / targetProtein) * 100), 100);
+                const carbsPercent = Math.min(Math.round((carbs / targetCarbs) * 100), 100);
+                const fatPercent = Math.min(Math.round((fat / targetFat) * 100), 100);
+                
+                // 更新卡路里进度条
+                const caloriesBar = document.querySelector('#tracking-page .bg-primary.h-2');
+                const caloriesValue = document.querySelector('#tracking-page .text-2xl.font-bold:first-of-type');
+                const caloriesTarget = caloriesValue?.nextElementSibling;
+                
+                if (caloriesBar) caloriesBar.style.width = `${caloriesPercent}%`;
+                if (caloriesValue) caloriesValue.textContent = calories.toLocaleString();
+                if (caloriesTarget) caloriesTarget.textContent = `/ ${targetCalories.toLocaleString()} 千卡`;
+                
+                // 更新蛋白质进度条
+                const proteinBar = document.querySelector('#tracking-page .bg-secondary.h-2');
+                const proteinValue = document.querySelectorAll('#tracking-page .text-2xl.font-bold')[1];
+                const proteinTarget = proteinValue?.nextElementSibling;
+                
+                if (proteinBar) proteinBar.style.width = `${proteinPercent}%`;
+                if (proteinValue) proteinValue.textContent = protein.toLocaleString();
+                if (proteinTarget) proteinTarget.textContent = `/ ${targetProtein} 克`;
+                
+                // 更新碳水化合物进度条
+                const carbsBar = document.querySelector('#tracking-page .bg-yellow-500.h-2');
+                const carbsValue = document.querySelectorAll('#tracking-page .text-2xl.font-bold')[2];
+                const carbsTarget = carbsValue?.nextElementSibling;
+                
+                if (carbsBar) carbsBar.style.width = `${carbsPercent}%`;
+                if (carbsValue) carbsValue.textContent = carbs.toLocaleString();
+                if (carbsTarget) carbsTarget.textContent = `/ ${targetCarbs} 克`;
+                
+                // 更新脂肪进度条
+                const fatBar = document.querySelector('#tracking-page .bg-red-500.h-2');
+                const fatValue = document.querySelectorAll('#tracking-page .text-2xl.font-bold')[3];
+                const fatTarget = fatValue?.nextElementSibling;
+                
+                if (fatBar) fatBar.style.width = `${fatPercent}%`;
+                if (fatValue) fatValue.textContent = fat.toLocaleString();
+                if (fatTarget) fatTarget.textContent = `/ ${targetFat} 克`;
+            }
+            
+            // 生成AI食谱
+            const generateRecipesBtn = document.getElementById('generate-recipes-btn');
+            if (generateRecipesBtn) {
+                generateRecipesBtn.addEventListener('click', function() {
+                    // 获取输入的食材
+                    const ingredientInput = document.getElementById('ingredient-input');
+                    const ingredients = ingredientInput ? ingredientInput.value.trim() : '';
+                    
+                    if (!ingredients) {
+                        alert('请输入至少一种食材');
+                        return;
+                    }
+                    
+                    // 模拟生成中
+                    alert('AI正在生成食谱，请稍候...');
+                    
+                    // 生成食谱
+                    generateRecipes(ingredients);
+                });
+            }
+
+            // 为常用食材按钮添加点击事件
+            function initCommonIngredients() {
+                const commonIngredients = document.getElementById('common-ingredients');
+                if (commonIngredients) {
+                    const buttons = commonIngredients.querySelectorAll('button');
+                    buttons.forEach(button => {
+                        button.addEventListener('click', function() {
+                            const ingredient = this.getAttribute('data-ingredient');
+                            if (ingredient) {
+                                addIngredientToInput(ingredient);
+                            }
+                        });
+                    });
+                }
+            }
+
+            // 将食材添加到输入框
+            function addIngredientToInput(ingredient) {
+                const ingredientInput = document.getElementById('ingredient-input');
+                if (!ingredientInput) return;
+                
+                let currentValue = ingredientInput.value.trim();
+                
+                // 如果输入框为空，直接添加
+                if (!currentValue) {
+                    ingredientInput.value = ingredient;
+                } else {
+                    // 检查是否已经包含该食材
+                    const ingredients = currentValue.split(',').map(item => item.trim());
+                    if (!ingredients.includes(ingredient)) {
+                        ingredientInput.value = currentValue + ', ' + ingredient;
+                    }
+                }
+                
+                // 聚焦输入框
+                ingredientInput.focus();
+            }
+
+            // 生成食谱
+            function generateRecipes(ingredients) {
+                // 解析食材列表
+                const ingredientList = ingredients.split(',').map(item => item.trim()).filter(item => item);
+                
+                // 更新食材显示
+                const ingredientsText = document.querySelector('#ai-generator-page .p-6.border-b.border-gray-100 p');
+                if (ingredientsText) {
+                    ingredientsText.textContent = `基于您提供的食材：${ingredientList.join('、')}`;
+                }
+                
+                // 根据食材筛选食谱
+                let filteredRecipes = recipeDatabase.filter(recipe => {
+                    // 检查食谱的食材是否与输入的食材有交集
+                    const recipeIngredients = recipe.ingredients.map(item => item.name.toLowerCase());
+                    const inputIngredients = ingredientList.map(item => item.toLowerCase());
+                    
+                    // 检查是否有至少一个匹配的食材
+                    return inputIngredients.some(ing => 
+                        recipeIngredients.some(recipeIng => recipeIng.includes(ing))
+                    );
+                });
+                
+                // 如果没有匹配的食谱，使用所有食谱
+                if (filteredRecipes.length === 0) {
+                    filteredRecipes = recipeDatabase;
+                }
+                
+                // 限制显示的食谱数量
+                filteredRecipes = filteredRecipes.slice(0, 2);
+                
+                // 更新食谱显示
+                updateRecipeResults(filteredRecipes, ingredientList);
+            }
+
+            // 更新食谱结果
+            function updateRecipeResults(recipes, ingredients) {
+                // 获取结果容器
+                const resultsContainer = document.querySelector('#ai-generator-page .grid.grid-cols-1.md\\:grid-cols-2.gap-6');
+                if (!resultsContainer) return;
+                
+                // 清空容器
+                resultsContainer.innerHTML = '';
+                
+                // 添加食谱卡片
+                recipes.forEach((recipe, index) => {
+                    const card = document.createElement('div');
+                    card.className = 'bg-white rounded-xl shadow overflow-hidden card-hover animate-fade-in';
+                    
+                    // 设置卡片内容
+                    card.innerHTML = `
+                        <img src="${recipe.imageUrl}" alt="${recipe.title}" class="w-full h-48 object-cover">
+                        <div class="p-4">
+                            <div class="flex justify-between items-start mb-2">
+                                <h3 class="text-lg font-semibold">${recipe.title}</h3>
+                                <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full">快手菜</span>
+                            </div>
+                            <div class="flex items-center text-sm text-gray-500 mb-3">
+                                <span class="flex items-center mr-3">
+                                    <i class="fa fa-clock-o mr-1"></i>
+                                    ${recipe.prepTime + recipe.cookTime}分钟
+                                </span>
+                                <span class="flex items-center">
+                                    <i class="fa fa-fire mr-1"></i>
+                                    ${recipe.calories}卡路里
+                                </span>
+                            </div>
+                            <div class="mb-3">
+                                <h4 class="font-medium text-sm mb-1">所需食材</h4>
+                                <div class="flex flex-wrap gap-1">
+                                    ${recipe.ingredients.slice(0, 5).map(ing => `
+                                        <span class="${ingredients.some(userIng => ing.name.includes(userIng)) ? 'bg-primary-light text-primary' : 'bg-gray-100 text-gray-600'} text-xs px-2 py-1 rounded-full">${ing.name}</span>
+                                    `).join('')}
+                                    ${recipe.ingredients.length > 5 ? `<span class="bg-gray-100 text-gray-600 text-xs px-2 py-1 rounded-full">+${recipe.ingredients.length - 5}</span>` : ''}
+                                </div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <div class="flex gap-1">
+                                    ${recipe.tags.slice(0, 2).map(tag => `<span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">${getTagName(tag)}</span>`).join('')}
+                                </div>
+                                <button class="text-primary hover:text-primary-dark" onclick="openRecipeModal('${recipe.id}')">
+                                    <i class="fa fa-plus-circle"></i>
+                                    查看详情
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    
+                    // 添加到容器
+                    resultsContainer.appendChild(card);
+                });
+            }
+            
+            // 初始化营养摄入图表
+            const nutritionChart = document.getElementById('nutrition-chart');
+            if (nutritionChart && window.Chart) {
+                // 创建图表实例并保存到元素上
+                nutritionChart.chart = new Chart(nutritionChart, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['蛋白质', '碳水化合物', '脂肪'],
+                        datasets: [{
+                            data: [0, 0, 0],
+                            backgroundColor: [
+                                '#3b82f6', // 蓝色
+                                '#eab308', // 黄色
+                                '#ef4444'  // 红色
+                            ],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        const label = context.label || '';
+                                        const value = context.raw || 0;
+                                        const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                        const percentage = total > 0 ? Math.round((value / total) * 100) : 0;
+                                        return `${label}: ${value}g (${percentage}%)`;
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '70%'
+                    }
+                });
+            }
+
+            // 初始化营养摄入摘要
+            updateNutritionSummary();
+            
+            // 首页按钮事件
+            const getStartedBtn = document.getElementById('get-started-btn');
+            if (getStartedBtn) {
+                getStartedBtn.addEventListener('click', function() {
+                    switchPage('profile');
+                });
+            }
+            
+            const learnMoreBtn = document.getElementById('learn-more-btn');
+            if (learnMoreBtn) {
+                learnMoreBtn.addEventListener('click', function() {
+                    switchPage('recommendations');
+                });
+            }
+            
+            // 初始化当前日期
+            const currentDate = document.getElementById('current-date');
+            if (currentDate) {
+                const now = new Date();
+                const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+                currentDate.textContent = now.toLocaleDateString('zh-CN', options);
+            }
+
+            // 筛选功能
+            const mealTypeFilter = document.getElementById('meal-type-filter');
+            const cuisineFilter = document.getElementById('cuisine-filter');
+            const tagFilter = document.getElementById('tag-filter');
+            const timeFilter = document.getElementById('time-filter');
+
+            function applyFilters() {
+                const mealType = mealTypeFilter.value;
+                const cuisine = cuisineFilter.value;
+                const tag = tagFilter.value;
+                const time = timeFilter.value;
+
+                // 根据筛选条件更新今日推荐
+                updateDailyRecommendations(mealType, cuisine, tag, time);
+            }
+
+            function updateDailyRecommendations(mealType, cuisine, tag, time) {
+                // 获取符合条件的食谱
+                let filteredRecipes = recipeDatabase.filter(recipe => {
+                    let match = true;
+
+                    if (mealType !== 'all' && recipe.mealType !== mealType) {
+                        match = false;
+                    }
+
+                    if (cuisine !== 'all' && recipe.cuisine !== cuisine) {
+                        match = false;
+                    }
+
+                    if (tag !== 'all' && !recipe.tags.includes(tag)) {
+                        match = false;
+                    }
+
+                    if (time !== 'all') {
+                        const totalTime = recipe.prepTime + recipe.cookTime;
+                        switch (time) {
+                            case '15':
+                                if (totalTime > 15) match = false;
+                                break;
+                            case '30':
+                                if (totalTime > 30) match = false;
+                                break;
+                            case '60':
+                                if (totalTime > 60) match = false;
+                                break;
+                            case 'more':
+                                if (totalTime <= 60) match = false;
+                                break;
+                        }
+                    }
+
+                    return match;
+                });
+
+                // 如果没有符合条件的食谱，使用所有食谱
+                if (filteredRecipes.length === 0) {
+                    filteredRecipes = recipeDatabase;
+                }
+
+                // 更新早餐推荐
+                const breakfastCard = document.querySelector('#recommendations-page .grid-cols-1.md\\:grid-cols-3.gap-6 > div:first-child');
+                if (breakfastCard) {
+                    const breakfastRecipe = filteredRecipes.find(r => r.mealType === 'breakfast') || filteredRecipes[0];
+                    updateRecommendationCard(breakfastCard, breakfastRecipe);
+                }
+
+                // 更新午餐推荐
+                const lunchCard = document.querySelector('#recommendations-page .grid-cols-1.md\\:grid-cols-3.gap-6 > div:nth-child(2)');
+                if (lunchCard) {
+                    const lunchRecipe = filteredRecipes.find(r => r.mealType === 'lunch') || filteredRecipes[1] || filteredRecipes[0];
+                    updateRecommendationCard(lunchCard, lunchRecipe);
+                }
+
+                // 更新晚餐推荐
+                const dinnerCard = document.querySelector('#recommendations-page .grid-cols-1.md\\:grid-cols-3.gap-6 > div:nth-child(3)');
+                if (dinnerCard) {
+                    const dinnerRecipe = filteredRecipes.find(r => r.mealType === 'dinner') || filteredRecipes[2] || filteredRecipes[0];
+                    updateRecommendationCard(dinnerCard, dinnerRecipe);
+                }
+            }
+
+            function updateRecommendationCard(card, recipe) {
+                if (!recipe) return;
+
+                const img = card.querySelector('img');
+                const title = card.querySelector('h4.font-semibold');
+                const time = card.querySelector('.fa-clock-o').parentNode;
+                const calories = card.querySelector('.fa-fire').parentNode;
+                const tag = card.querySelector('.flex.gap-1 span');
+
+                if (img) img.src = recipe.imageUrl;
+                if (title) title.textContent = recipe.title;
+                if (time) time.innerHTML = `<i class="fa fa-clock-o mr-1"></i>${recipe.prepTime + recipe.cookTime}分钟`;
+                if (calories) calories.innerHTML = `<i class="fa fa-fire mr-1"></i>${recipe.calories}卡路里`;
+                if (tag) {
+                    // 更新标签样式和内容
+                    tag.className = '';
+                    if (recipe.tags.includes('high_protein')) {
+                        tag.className = 'bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full';
+                        tag.textContent = '高蛋白';
+                    } else if (recipe.tags.includes('low_calorie')) {
+                        tag.className = 'bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full';
+                        tag.textContent = '低脂';
+                    } else if (recipe.tags.includes('balanced')) {
+                        tag.className = 'bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full';
+                        tag.textContent = '均衡';
+                    } else {
+                        tag.className = 'bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full';
+                        tag.textContent = recipe.tags[0] || '健康';
+                    }
+                }
+
+                // 更新卡片的点击事件
+                card.onclick = function() {
+                    openRecipeModal(recipe.id);
+                };
+            }
+
+            // 为筛选器添加事件监听器
+            if (mealTypeFilter) mealTypeFilter.addEventListener('change', applyFilters);
+            if (cuisineFilter) cuisineFilter.addEventListener('change', applyFilters);
+            if (tagFilter) tagFilter.addEventListener('change', applyFilters);
+            if (timeFilter) timeFilter.addEventListener('change', applyFilters);
+
+            // 食谱详情模态框功能
+            const recipeModal = document.getElementById('recipe-modal');
+            const recipeModalTitle = document.getElementById('recipe-modal-title');
+            const recipeModalContent = document.getElementById('recipe-modal-content');
+            const closeRecipeModalBtn = document.getElementById('close-recipe-modal-btn');
+
+            // 打开食谱详情模态框
+            function openRecipeModal(recipeId) {
+                const recipe = recipeDatabase.find(r => r.id === recipeId);
+                if (!recipe) return;
+
+                // 设置模态框标题
+                recipeModalTitle.textContent = recipe.title;
+
+                // 构建模态框内容
+                let content = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                        <div>
+                            <img src="${recipe.imageUrl}" alt="${recipe.title}" class="w-full h-64 object-cover rounded-lg">
+                        </div>
+                        <div>
+                            <p class="text-gray-600 mb-4">${recipe.description}</p>
+                            <div class="grid grid-cols-2 gap-4 mb-4">
+                                <div class="flex items-center">
+                                    <i class="fa fa-clock-o text-primary mr-2"></i>
+                                    <span>准备时间: ${recipe.prepTime}分钟</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-fire text-primary mr-2"></i>
+                                    <span>烹饪时间: ${recipe.cookTime}分钟</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-users text-primary mr-2"></i>
+                                    <span>份量: ${recipe.servings}人份</span>
+                                </div>
+                                <div class="flex items-center">
+                                    <i class="fa fa-cutlery text-primary mr-2"></i>
+                                    <span>卡路里: ${recipe.calories}千卡</span>
+                                </div>
+                            </div>
+                            <div class="flex flex-wrap gap-2 mb-4">
+                                ${recipe.tags.map(tag => `<span class="bg-primary-light text-primary text-xs px-2 py-1 rounded-full">${getTagName(tag)}</span>`).join('')}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <h4 class="text-xl font-semibold mb-3">营养成分</h4>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <div class="bg-gray-50 rounded-lg p-3 text-center">
+                                <div class="text-sm text-gray-500">蛋白质</div>
+                                <div class="text-xl font-bold">${recipe.protein}g</div>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-3 text-center">
+                                <div class="text-sm text-gray-500">碳水化合物</div>
+                                <div class="text-xl font-bold">${recipe.carbs}g</div>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-3 text-center">
+                                <div class="text-sm text-gray-500">脂肪</div>
+                                <div class="text-xl font-bold">${recipe.fat}g</div>
+                            </div>
+                            <div class="bg-gray-50 rounded-lg p-3 text-center">
+                                <div class="text-sm text-gray-500">膳食纤维</div>
+                                <div class="text-xl font-bold">${recipe.nutritionInfo.fiber}g</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-6">
+                        <h4 class="text-xl font-semibold mb-3">食材</h4>
+                        <ul class="space-y-2">
+                            ${recipe.ingredients.map(ing => `<li class="flex items-center">
+                                <i class="fa fa-check-circle text-primary mr-2"></i>
+                                <span>${ing.name} ${ing.amount}${ing.unit}</span>
+                            </li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div>
+                        <h4 class="text-xl font-semibold mb-3">烹饪步骤</h4>
+                        <ol class="space-y-3">
+                            ${recipe.instructions.map((instr, index) => `<li class="flex">
+                                <span class="bg-primary text-white rounded-full w-6 h-6 flex items-center justify-center mr-3 flex-shrink-0">${index + 1}</span>
+                                <span>${instr}</span>
+                            </li>`).join('')}
+                        </ol>
+                    </div>
+                `;
+
+                // 设置模态框内容
+                recipeModalContent.innerHTML = content;
+
+                // 显示模态框
+                recipeModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // 防止背景滚动
+            }
+
+            // 关闭食谱详情模态框
+            function closeRecipeModal() {
+                recipeModal.classList.add('hidden');
+                document.body.style.overflow = ''; // 恢复背景滚动
+            }
+
+            // 获取标签中文名
+            function getTagName(tag) {
+                const tagMap = {
+                    'low_calorie': '低热量',
+                    'high_protein': '高蛋白',
+                    'low_carb': '低碳水',
+                    'vegetarian': '素食',
+                    'high_fiber': '高纤维',
+                    'healthy_fat': '健康脂肪',
+                    'balanced': '均衡',
+                    'spicy': '辣味',
+                    'vitamin': '维生素',
+                    'probiotic': '益生菌',
+                    'low_gi': '低GI',
+                    'quick': '快手菜',
+                    'dessert': '甜点',
+                    'sweet': '甜味',
+                    'comfort_food': '治愈系'
+                };
+                return tagMap[tag] || tag;
+            }
+
+            // 绑定关闭模态框按钮点击事件
+            if (closeRecipeModalBtn) {
+                closeRecipeModalBtn.addEventListener('click', closeRecipeModal);
+            }
+
+            // 点击模态框外部关闭
+            if (recipeModal) {
+                recipeModal.addEventListener('click', function(e) {
+                    if (e.target === recipeModal) {
+                        closeRecipeModal();
+                    }
+                });
+            }
+
+            // 为所有食谱卡片添加点击事件
+            function bindRecipeCardEvents() {
+                // 首页推荐食谱卡片
+                document.querySelectorAll('#home-page .card-hover').forEach((card, index) => {
+                    card.addEventListener('click', function() {
+                        // 获取对应的食谱ID
+                        const recipeId = String(index + 1);
+                        openRecipeModal(recipeId);
+                    });
+                });
+
+                // 今日推荐卡片
+                document.querySelectorAll('#recommendations-page .grid-cols-1.md\\:grid-cols-3.gap-6 > div').forEach((card, index) => {
+                    // 已经在updateRecommendationCard函数中绑定了点击事件
+                });
+
+                // 更多食谱卡片
+                document.querySelectorAll('#recommendations-page .grid-cols-1.sm\\:grid-cols-2.lg\\:grid-cols-3.gap-6 > div').forEach((card, index) => {
+                    card.addEventListener('click', function() {
+                        // 获取对应的食谱ID (跳过前3个，因为前3个是今日推荐)
+                        const recipeId = String(index + 4);
+                        openRecipeModal(recipeId);
+                    });
+                });
+
+                // AI推荐食谱卡片
+                document.querySelectorAll('#ai-generator-page .card-hover').forEach((card, index) => {
+                    card.addEventListener('click', function() {
+                        // 使用示例食谱ID
+                        const recipeId = index === 0 ? '3' : '8';
+                        openRecipeModal(recipeId);
+                    });
+                });
+            }
+
+            // 页面加载完成后绑定事件
+            bindRecipeCardEvents();
+            // 初始化常用食材
+            initCommonIngredients();
+        });
+    </script>
+</body>
+</html></div>
+<footer><p>&copy; 2026 心速达 | 社区医疗健康平台 版权所有</p></footer>
+</body>
+</html>

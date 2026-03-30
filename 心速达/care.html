@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>家庭健康管理系统</title>
+  <!-- Tailwind CSS v3 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  <!-- 统一的 Tailwind 配置 -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1E88E5',
+            secondary: '#4CAF50',
+            warning: '#FFC107',
+            danger: '#F44336',
+            light: '#F5F7FA',
+            dark: '#333333',
+            'primary-light': '#BBDEFB',
+            'primary-dark': '#0D47A1'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          animation: {
+            'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+          }
+        }
+      }
+    }
+  </script>
+  <style type="textailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .glass-effect {
+        background: rgba(255, 255, 255, 0.7);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+      }
+      .card-shadow {
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      }
+      .btn-shadow {
+        box-shadow: 0 4px 10px rgba(30, 136, 229, 0.3);
+      }
+      .btn-shadow:hover {
+        box-shadow: 0 6px 14px rgba(30, 136, 229, 0.4);
+      }
+      .tab-active {
+        border-bottom: 3px solid theme('colors.primary');
+        color: theme('colors.primary');
+      }
+      .health-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+      }
+      .health-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+      }
+      .avatar-circle {
+        clip-path: circle(50% at 50% 50%);
+      }
+      .progress-ring {
+        transform: rotate(-90deg);
+      }
+      .progress-ring-circle {
+        transition: stroke-dashoffset 0.5s ease;
+        transform-origin: center;
+      }
+      .report-item {
+        display: none;
+      }
+      .report-item.active {
+        display: block;
+      }
+      /* 实时更新动画 */
+      @keyframes fadePulse {
+        0% { opacity: 0.7; }
+        50% { opacity: 1; }
+        100% { opacity: 0.7; }
+      }
+      .live-pulse {
+        animation: fadePulse 1.5s infinite;
+      }
+    }
+  </style>
+</head>
+<body class="bg-light min-h-screen font-sans text-dark">
+  <!-- 顶部导航栏 -->
+  <header class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <img src="https://p26-doubao-search-sign.byteimg.com/labis/0da411562cbcd996bf05d8e351e77d90~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790337359&x-signature=kr8cBsHGzAY7tLgxIJuPU0zuCCI%3D" alt="Logo" class="h-10 w-10">
+        <h1 class="text-xl font-bold text-primary">家庭健康管理系统</h1>
+      </div>
+      <div class="flex items-center space-x-4">
+        <div class="flex items-center space-x-2">
+          <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="用户头像" class="h-8 w-8 rounded-full object-cover">
+          <span class="text-sm font-medium">我的账户</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主内容区 -->
+  <main class="container mx-auto px-4 py-6">
+    <!-- 导航标签 -->
+    <div class="flex border-b border-gray-200 mb-6">
+      <button class="tab-btn tab-active px-6 py-3 font-medium text-lg" data-tab="overview">家庭概览</button>
+      <button class="tab-btn px-6 py-3 font-medium text-lg text-gray-500" data-tab="reports">健康报告</button>
+      <button class="tab-btn px-6 py-3 font-medium text-lg text-gray-500" data-tab="remote">远程关怀</button>
+      <button class="tab-btn px-6 py-3 font-medium text-lg text-gray-500" data-tab="alerts">智能预警</button>
+      <button class="tab-btn px-6 py-3 font-medium text-lg text-gray-500" data-tab="ai-analysis">AI健康分析</button>
+    </div>
+
+    <!-- 家庭概览 -->
+    <div id="overview" class="tab-content">
+      <!-- 实时更新状态条 -->
+      <div class="mb-4 p-2 bg-green-50 text-green-700 rounded-lg text-sm flex items-center">
+        <i class="fa fa-circle text-green-600 mr-2 live-pulse"></i>
+        <span>实时更新已开启</span>
+        <span class="mx-2">•</span>
+        <span id="liveUpdateTime" class="font-medium">2026-03-29 08:30:00</span>
+        <span class="mx-2">•</span>
+        <span>数据每10秒自动刷新</span>
+      </div>
+
+      <!-- 家庭成员选择 -->
+      <div class="mb-8">
+        <h2 class="text-xl font-bold mb-4">家庭成员</h2>
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+          <div class="family-member active flex flex-col items-center cursor-pointer" data-member="1">
+            <div class="relative">
+              <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="爷爷" class="h-16 w-16 rounded-full object-cover border-2 border-primary p-0.5">
+              <span class="absolute -bottom-1 -right-1 h-5 w-5 bg-secondary rounded-full flex items-center justify-center text-white text-xs">
+                <i class="fa fa-check"></i>
+              </span>
+            </div>
+            <span class="mt-2 text-sm font-medium">爷爷</span>
+            <span class="text-xs text-gray-500 mt-1">高血压</span>
+          </div>
+          <div class="family-member flex flex-col items-center cursor-pointer" data-member="2">
+            <div class="relative">
+              <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="奶奶" class="h-16 w-16 rounded-full object-cover border-2 border-transparent p-0.5">
+            </div>
+            <span class="mt-2 text-sm font-medium">奶奶</span>
+            <span class="text-xs text-gray-500 mt-1">糖尿病</span>
+          </div>
+          <div class="family-member flex flex-col items-center cursor-pointer" data-member="3">
+            <div class="relative">
+              <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="爸爸" class="h-16 w-16 rounded-full object-cover border-2 border-transparent p-0.5">
+            </div>
+            <span class="mt-2 text-sm font-medium">爸爸</span>
+            <span class="text-xs text-gray-500 mt-1">亚健康</span>
+          </div>
+          <div class="family-member flex flex-col items-center cursor-pointer" data-member="4">
+            <div class="relative">
+              <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="妈妈" class="h-16 w-16 rounded-full object-cover border-2 border-transparent p-0.5">
+            </div>
+            <span class="mt-2 text-sm font-medium">妈妈</span>
+            <span class="text-xs text-gray-500 mt-1">健康</span>
+          </div>
+          <div class="family-member flex flex-col items-center cursor-pointer" data-member="5">
+            <div class="relative">
+              <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="儿子" class="h-16 w-16 rounded-full object-cover border-2 border-transparent p-0.5">
+            </div>
+            <span class="mt-2 text-sm font-medium">儿子</span>
+            <span class="text-xs text-gray-500 mt-1">健康</span>
+          </div>
+          <div class="family-member flex flex-col items-center cursor-pointer" data-member="6">
+            <div class="relative">
+              <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="女儿" class="h-16 w-16 rounded-full object-cover border-2 border-transparent p-0.5">
+            </div>
+            <span class="mt-2 text-sm font-medium">女儿</span>
+            <span class="text-xs text-gray-500 mt-1">健康</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 成员健康概况 -->
+      <div id="memberHealthOverview" class="mb-8">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-bold"><span id="currentMemberName">爷爷</span> 的健康概况</h2>
+          <span class="text-sm text-gray-500">更新于: <span id="healthUpdateTime">2026-03-29 08:30</span></span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <!-- 健康评分卡片 -->
+          <div class="bg-white rounded-xl p-6 card-shadow health-card">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h3 class="text-lg font-semibold">健康评分</h3>
+                <p class="text-sm text-gray-500">最近一次评估</p>
+              </div>
+              <span id="healthScoreStatus" class="text-xs px-2 py-1 bg-primary-light text-primary rounded-full">良好</span>
+            </div>
+            <div class="flex items-center justify-center">
+              <div class="relative w-32 h-32">
+                <svg class="progress-ring w-full h-full" viewBox="0 0 100 100">
+                  <circle class="text-gray-200" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" />
+                  <circle id="healthScoreCircle" class="progress-ring-circle text-primary" stroke-width="8" stroke="currentColor" fill="transparent" r="40" cx="50" cy="50" stroke-dasharray="251.2" stroke-dashoffset="50.24" />
+                </svg>
+                <div class="absolute top-0 left-0 w-full h-full flex flex-col items-center justify-center">
+                  <span id="healthScoreValue" class="text-3xl font-bold">80</span>
+                  <span class="text-xs text-gray-500">/100</span>
+                </div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <p class="text-sm text-gray-600">较上次评估 <span id="healthScoreChange" class="text-secondary font-medium">+5</span> 分</p>
+              <div class="w-full bg-gray-200 rounded-full h-1.5 mt-2">
+                <div id="healthScoreProgress" class="bg-primary h-1.5 rounded-full" style="width: 80%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 血压卡片 -->
+          <div class="bg-white rounded-xl p-6 card-shadow health-card">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h3 class="text-lg font-semibold">血压</h3>
+                <p id="bpMeasureTime" class="text-sm text-gray-500">2026-03-29 07:30 测量</p>
+              </div>
+              <span id="bpStatus" class="text-xs px-2 py-1 bg-warning bg-opacity-20 text-warning rounded-full">偏高</span>
+            </div>
+            <div class="flex items-center justify-center mb-4">
+              <div class="text-center">
+                <div id="bpValue" class="text-4xl font-bold">135/85</div>
+                <div class="text-sm text-gray-500">mmHg</div>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div class="flex justify-between text-xs text-gray-500 mb-1">
+                <span>正常范围: 90-120/60-80</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2 mt-1">
+                <div id="bpProgress" class="bg-warning h-2 rounded-full" style="width: 70%"></div>
+              </div>
+              <div class="flex justify-between text-xs mt-1">
+                <span>90</span>
+                <span>120</span>
+                <span>150</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- 心率卡片 -->
+          <div class="bg-white rounded-xl p-6 card-shadow health-card">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h3 class="text-lg font-semibold">心率</h3>
+                <p id="hrMeasureTime" class="text-sm text-gray-500">2026-03-29 07:30 测量</p>
+              </div>
+              <span id="hrStatus" class="text-xs px-2 py-1 bg-secondary bg-opacity-20 text-secondary rounded-full">正常</span>
+            </div>
+            <div class="flex items-center justify-center mb-2">
+              <div class="relative">
+                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/37b2f53a21a44316ac3e52c13ed02838~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377382&x-signature=s3mdlvxBHuv1zt4jIzTgM8Eqasc%3D" alt="心率图标" class="h-16 w-16 object-contain">
+              </div>
+              <div class="ml-4 text-center">
+                <div id="hrValue" class="text-4xl font-bold">78</div>
+                <div class="text-sm text-gray-500">次/分钟</div>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="flex justify-between text-xs text-gray-500 mb-1">
+                <span>正常范围: 60-100</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2 mt-1">
+                <div id="hrProgress" class="bg-secondary h-2 rounded-full" style="width: 45%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 血糖卡片 -->
+          <div class="bg-white rounded-xl p-6 card-shadow health-card">
+            <div class="flex justify-between items-start mb-4">
+              <div>
+                <h3 class="text-lg font-semibold">血糖</h3>
+                <p id="glucoseMeasureTime" class="text-sm text-gray-500">2026-03-29 07:30 测量</p>
+              </div>
+              <span id="glucoseStatus" class="text-xs px-2 py-1 bg-secondary bg-opacity-20 text-secondary rounded-full">正常</span>
+            </div>
+            <div class="flex items-center justify-center mb-4">
+              <div class="text-center">
+                <div id="glucoseValue" class="text-4xl font-bold">5.6</div>
+                <div class="text-sm text-gray-500">mmol/L</div>
+              </div>
+            </div>
+            <div class="mt-2">
+              <div class="flex justify-between text-xs text-gray-500 mb-1">
+                <span>正常范围: 3.9-6.1</span>
+              </div>
+              <div class="w-full bg-gray-200 rounded-full h-2 mt-1">
+                <div id="glucoseProgress" class="bg-secondary h-2 rounded-full" style="width: 60%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 健康趋势图表 -->
+      <div class="mb-8">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-bold">健康趋势</h2>
+          <div class="flex space-x-2">
+            <button class="trend-btn active px-3 py-1 text-sm rounded-full bg-primary text-white">周</button>
+            <button class="trend-btn px-3 py-1 text-sm rounded-full bg-gray-200 text-gray-600">月</button>
+            <button class="trend-btn px-3 py-1 text-sm rounded-full bg-gray-200 text-gray-600">年</button>
+          </div>
+        </div>
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <div class="flex flex-wrap gap-6">
+            <div class="w-full md:w-1/2">
+              <h3 class="text-lg font-semibold mb-4">血压趋势</h3>
+              <div class="h-64">
+                <canvas id="bloodPressureChart"></canvas>
+              </div>
+            </div>
+            <div class="w-full md:w-1/2">
+              <h3 class="text-lg font-semibold mb-4">心率趋势</h3>
+              <div class="h-64">
+                <canvas id="heartRateChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 今日提醒 -->
+      <div id="todayReminders" class="mb-8">
+        <h2 class="text-xl font-bold mb-4">今日提醒</h2>
+        <div class="bg-white rounded-xl card-shadow">
+          <div id="remindersContent" class="divide-y divide-gray-100">
+            <!-- 默认显示爷爷的提醒 -->
+            <div class="p-4 flex items-center">
+              <div class="h-10 w-10 rounded-full bg-primary-light flex items-center justify-center text-primary mr-4">
+                <i class="fa fa-pills"></i>
+              </div>
+              <div class="flex-1">
+                <h4 class="font-medium">服用降压药</h4>
+                <p class="text-sm text-gray-500">2026-03-29 08:00</p>
+              </div>
+              <div class="flex space-x-2">
+                <button class="px-3 py-1 text-sm rounded-full bg-primary text-white">标记完成</button>
+                <button class="px-3 py-1 text-sm rounded-full bg-gray-200 text-gray-600">稍后提醒</button>
+              </div>
+            </div>
+            <div class="p-4 flex items-center">
+              <div class="h-10 w-10 rounded-full bg-secondary bg-opacity-20 flex items-center justify-center text-secondary mr-4">
+                <i class="fa fa-stethoscope"></i>
+              </div>
+              <div class="flex-1">
+                <h4 class="font-medium">测量血压</h4>
+                <p class="text-sm text-gray-500">2026-03-29 12:00</p>
+              </div>
+              <div class="flex space-x-2">
+                <button class="px-3 py-1 text-sm rounded-full bg-primary text-white">标记完成</button>
+                <button class="px-3 py-1 text-sm rounded-full bg-gray-200 text-gray-600">稍后提醒</button>
+              </div>
+            </div>
+            <div class="p-4 flex items-center">
+              <div class="h-10 rounded-full bg-warning bg-opacity-20 flex items-center justify-center text-warning mr-4">
+                <i class="fa fa-calendar"></i>
+              </div>
+              <div class="flex-1">
+                <h4 class="font-medium">复诊预约</h4>
+                <p class="text-sm text-gray-500">2026-03-29 14:30 - 心内科</p>
+              </div>
+              <div class="flex space-x-2">
+                <button class="px-3 py-1 text-sm rounded-full bg-primary text-white">查看详情</button>
+              </div>
+            </div>
+          </div>
+          <!-- 无提醒状态 -->
+          <div id="noReminders" class="hidden p-8 text-center">
+            <div class="mx-auto w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mb-4">
+              <i class="fa fa-check-circle text-2xl text-gray-400"></i>
+            </div>
+            <h3 class="text-lg font-medium text-gray-600">今日暂无提醒</h3>
+            <p class="text-sm text-gray-500 mt-2">太棒了！今天没有需要处理的提醒</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 健康报告 - 已完善版本 -->
+    <div id="reports" class="tab-content hidden">
+      <div class="mb-8">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-bold">健康报告</h2>
+          <button class="px-4 py-2 bg-primary text-white rounded-lg btn-shadow flex items-center">
+            <i class="fa fa-plus mr-2"></i> 添加报告
+          </button>
+        </div>
+        
+        <!-- 报告类型选择 -->
+        <div class="flex overflow-x-auto pb-2 mb-6 space-x-3">
+          <button class="report-type-btn active whitespace-nowrap px-4 py-2 rounded-lg bg-primary text-white" data-type="all">全部报告</button>
+          <button class="report-type-btn whitespace-nowrap px-4 py-2 rounded-lg bg-gray-200 text-gray-600" data-type="checkup">体检报告</button>
+          <button class="report-type-btn whitespace-nowrap px-4 py-2 rounded-lg bg-gray-200 text-gray-600" data-type="specialist">专科检查</button>
+          <button class="report-type-btn whitespace-nowrap px-4 py-2 rounded-lg bg-gray-200 text-gray-600" data-type="lab">检验报告</button>
+          <button class="report-type-btn whitespace-nowrap px-4 py-2 rounded-lg bg-gray-200 text-gray-600" data-type="medicine">用药记录</button>
+        </div>
+        
+        <!-- 报告列表 -->
+        <div class="space-y-4" id="reportList">
+          <!-- 1. 体检报告 - 爷爷 -->
+          <div class="report-item active bg-white rounded-xl p-6 card-shadow" data-type="checkup">
+            <div class="flex justify-between items-start">
+              <div class="flex items-center">
+                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="爷爷" class="h-10 w-10 rounded-full mr-3">
+                <div>
+                  <div class="flex items-center">
+                    <h3 class="text-lg font-semibold">年度体检报告</h3>
+                    <span class="ml-2 text-xs px-2 py-1 bg-primary-light text-primary rounded-full">最新</span>
+                  </div>
+                  <p class="text-sm text-gray-500 mt-1">2026年03月10日 | 综合医院体检中心 | <span class="text-primary font-medium">爷爷</span></p>
+                </div>
+              </div>
+              <div class="flex space-x-2">
+                <button class="p-2 rounded-lg hover:bg-gray-100"><i class="fa fa-eye text-gray-600"></i></button>
+                <button class="p-2 rounded-lg hover:bg-gray-100"><i class="fa fa-download text-gray-600"></i></button>
+              </div>
+            </div>
+            <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">血压</p><p class="font-medium">135/85 mmHg <span class="text-xs text-warning">(偏高)</span></p></div>
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">血糖</p><p class="font-medium">5.6 mmol/L <span class="text-xs text-secondary">(正常)</span></p></div>
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">总胆固醇</p><p class="font-medium">5.8 mmol/L <span class="text-xs text-warning">(偏高)</span></p></div>
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">体重指数</p><p class="font-medium">24.5 <span class="text-xs text-secondary">(正常)</span></p></div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-gray-100">
+              <h4 class="font-medium mb-2">医生建议</h4>
+              <p class="text-sm text-gray-600">建议控制饮食，减少盐分摄入，增加运动量，定期监测血压。3个月后复查血脂。</p>
+            </div>
+          </div>
+          
+          <!-- 2. 专科检查 - 奶奶 -->
+          <div class="report-item active bg-white rounded-xl p-6 card-shadow" data-type="specialist">
+            <div class="flex justify-between items-start">
+              <div class="flex items-center">
+                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="奶奶" class="h-10 w-10 rounded-full mr-3">
+                <div>
+                  <h3 class="text-lg font-semibold">内分泌科专科检查</h3>
+                  <p class="text-sm text-gray-500 mt-1">2026年02月18日 | 内分泌科 | <span class="text-primary font-medium">奶奶</span></p>
+                </div>
+              </div>
+              <div class="flex space-x-2">
+                <button class="p-2 rounded-lg hover:bg-gray-100"><i class="fa fa-eye text-gray-600"></i></button>
+                <button class="p-2 rounded-lg hover:bg-gray-100"><i class="fa fa-download text-gray-600"></i></button>
+              </div>
+            </div>
+            <div class="mt-4">
+              <div class="bg-gray-50 p-3 rounded-lg">
+                <p class="text-xs text-gray-500">检查结果</p>
+                <p class="font-medium">2型糖尿病，血糖控制稳定</p>
+              </div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-gray-100">
+              <h4 class="font-medium mb-2">医生建议</h4>
+              <p class="text-sm text-gray-600">继续规律用药，控制糖分摄入，每日监测血糖，保持适度运动。</p>
+            </div>
+          </div>
+          
+          <!-- 3. 检验报告 - 爸爸 -->
+          <div class="report-item active bg-white rounded-xl p-6 card-shadow" data-type="lab">
+            <div class="flex justify-between items-start">
+              <div class="flex items-center">
+                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="爸爸" class="h-10 w-10 rounded-full mr-3">
+                <div>
+                  <h3 class="text-lg font-semibold">血液检验报告</h3>
+                  <p class="text-sm text-gray-500 mt-1">2026年01月15日 | 检验科 | <span class="text-primary font-medium">爸爸</span></p>
+                </div>
+              </div>
+              <div class="flex space-x-2">
+                <button class="p-2 rounded-lg hover:bg-gray-100"><i class="fa fa-eye text-gray-600"></i></button>
+                <button class="p-2 rounded-lg hover:bg-gray-100"><i class="fa fa-download text-gray-600"></i></button>
+              </div>
+            </div>
+            <div class="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">尿酸</p><p class="font-medium">430 μmol/L <span class="text-xs text-warning">(偏高)</span></p></div>
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">肝功能</p><p class="font-medium">正常 <span class="text-xs text-secondary">(正常)</span></p></div>
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">肾功能</p><p class="font-medium">正常 <span class="text-xs text-secondary">(正常)</span></p></div>
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">血脂</p><p class="font-medium">5.2 mmol/L <span class="text-xs text-secondary">(正常)</span></p></div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-gray-100">
+              <h4 class="font-medium mb-2">医生建议</h4>
+              <p class="text-sm text-gray-600">减少高嘌呤食物摄入，戒酒，多喝水，多吃蔬菜水果，控制体重。</p>
+            </div>
+          </div>
+          
+          <!-- 4. 用药记录 - 爷爷 -->
+          <div class="report-item active bg-white rounded-xl p-6 card-shadow" data-type="medicine">
+            <div class="flex justify-between items-start">
+              <div class="flex items-center">
+                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="爷爷" class="h-10 w-10 rounded-full mr-3">
+                <div>
+                  <h3 class="text-lg font-semibold">降压药用药记录</h3>
+                  <p class="text-sm text-gray-500 mt-1">2026年03月 | 心内科 | <span class="text-primary font-medium">爷爷</span></p>
+                </div>
+              </div>
+              <div class="flex space-x-2">
+                <button class="p-2 rounded-lg hover:bg-gray-100"><i class="fa fa-eye text-gray-600"></i></button>
+                <button class="p-2 rounded-lg hover:bg-gray-100"><i class="fa fa-download text-gray-600"></i></button>
+              </div>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-4">
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">药物名称</p><p class="font-medium">硝苯地平缓释片</p></div>
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">用法用量</p><p class="font-medium">每日1次，每次1片</p></div>
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">开始时间</p><p class="font-medium">2026-01-10</p></div>
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">医嘱</p><p class="font-medium">长期服用，定期复查</p></div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-gray-100">
+              <h4 class="font-medium mb-2">用药反馈</h4>
+              <p class="text-sm text-gray-600">血压控制良好，无明显不良反应，遵医嘱继续服用。</p>
+            </div>
+          </div>
+
+          <!-- 5. 体检报告 - 妈妈 -->
+          <div class="report-item active bg-white rounded-xl p-6 card-shadow" data-type="checkup">
+            <div class="flex justify-between items-start">
+              <div class="flex items-center">
+                <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="妈妈" class="h-10 w-10 rounded-full mr-3">
+                <div>
+                  <h3 class="text-lg font-semibold">女性专项体检报告</h3>
+                  <p class="text-sm text-gray-500 mt-1">2026年02月05日 | 妇幼保健院 | <span class="text-primary font-medium">妈妈</span></p>
+                </div>
+              </div>
+              <div class="flex space-x-2">
+                <button class="p-2 rounded-lg hover:bg-gray-100"><i class="fa fa-eye text-gray-600"></i></button>
+                <button class="p-2 rounded-lg hover:bg-gray-100"><i class="fa fa-download text-gray-600"></i></button>
+              </div>
+            </div>
+            <div class="mt-4 grid grid-cols-2 gap-4">
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">妇科检查</p><p class="font-medium">正常 <span class="text-xs text-secondary">(正常)</span></p></div>
+              <div class="bg-gray-50 p-3 rounded-lg"><p class="text-xs text-gray-500">乳腺检查</p><p class="font-medium">正常 <span class="text-xs text-secondary">(正常)</span></p></div>
+            </div>
+            <div class="mt-4 pt-4 border-t border-gray-100">
+              <h4 class="font-medium mb-2">医生建议</h4>
+              <p class="text-sm text-gray-600">身体健康，建议保持良好生活习惯，每年定期体检。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 远程关怀 -->
+    <div id="remote" class="tab-content hidden">
+      <div class="mb-8">
+        <h2 class="text-xl font-bold mb-4">远程关怀</h2>
+        
+        <!-- 实时位置 -->
+        <div class="bg-white rounded-xl p-6 card-shadow mb-6">
+          <h3 class="text-lg font-semibold mb-4">家庭成员位置</h3>
+          <div class="h-80 bg-gray-100 rounded-lg flex items-center justify-center">
+            <div class="text-center">
+              <i class="fa fa-map-marker text-4xl text-gray-400 mb-2"></i>
+              <p class="text-gray-500">地图加载中...</p>
+            </div>
+          </div>
+          <div class="mt-4 grid grid-cols-2 md:grid-cols-3 gap-4">
+            <div class="flex items-center">
+              <div class="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-white mr-2">
+                <i class="fa fa-user"></i>
+              </div>
+              <div>
+                <p class="font-medium">爷爷</p>
+                <p class="text-xs text-gray-500">在家</p>
+              </div>
+            </div>
+            <div class="flex items-center">
+              <div class="h-8 w-8 rounded-full bg-secondary flex items-center justify-center text-white mr-2">
+                <i class="fa fa-user"></i>
+              </div>
+              <div>
+                <p class="font-medium">奶奶</p>
+                <p class="text-xs text-gray-500">在家</p>
+              </div>
+            </div>
+            <div class="flex items-center">
+              <div class="h-8 w-8 rounded-full bg-warning flex items-center justify-center text-white mr-2">
+                <i class="fa fa-user"></i>
+              </div>
+              <div>
+                <p class="font-medium">爸爸</p>
+                <p class="text-xs text-gray-500">公司</p>
+              </div>
+            </div>
+            <div class="flex items-center">
+              <div class="h-8 w-8 rounded-full bg-danger flex items-center justify-center text-white mr-2">
+                <i class="fa fa-user"></i>
+              </div>
+              <div>
+                <p class="font-medium">妈妈</p>
+                <p class="text-xs text-gray-500">超市</p>
+              </div>
+            </div>
+            <div class="flex items-center">
+              <div class="h-8 w-8 rounded-full bg-purple-500 flex items-center justify-center text-white mr-2">
+                <i class="fa fa-user"></i>
+              </div>
+              <div>
+                <p class="font-medium">儿子</p>
+                <p class="text-xs text-gray-500">学校</p>
+              </div>
+            </div>
+            <div class="flex items-center">
+              <div class="h-8 w-8 rounded-full bg-pink-500 flex items-center justify-center text-white mr-2">
+                <i class="fa fa-user"></i>
+              </div>
+              <div>
+                <p class="font-medium">女儿</p>
+                <p class="text-xs text-gray-500">学校</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- 实时健康状态 -->
+        <div class="bg-white rounded-xl p-6 card-shadow mb-6">
+          <div class="flex justify-between items-center mb-4">
+            <h3 class="text-lg font-semibold">实时健康状态</h3>
+            <span class="text-sm text-gray-500">更新于: <span id="remoteUpdateTime">2026-03-29 09:15</span></span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="min-w-full">
+              <thead>
+                <tr class="border-b border-gray-200">
+                  <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">家庭成员</th>
+                  <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">心率</th>
+                  <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">血压</th>
+                  <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">血糖</th>
+                  <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">状态</th>
+                  <th class="py-3 px-4 text-left text-sm font-medium text-gray-500">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="border-b border-gray-100">
+                  <td class="py-4 px-4">
+                    <div class="flex items-center">
+                      <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="爷爷" class="h-8 w-8 rounded-full mr-2">
+                      <span class="font-medium">爷爷</span>
+                    </div>
+                  </td>
+                  <td class="py-4 px-4">78 次/分</td>
+                  <td class="py-4 px-4">135/85 mmHg</td>
+                  <td class="py-4 px-4">5.6 mmol/L</td>
+                  <td class="py-4 px-4">
+                    <span class="px-2 py-1 text-xs rounded-full bg-warning bg-opacity-20 text-warning">需关注</span>
+                  </td>
+                  <td class="py-4 px-4">
+                    <button class="text-primary text-sm">详情</button>
+                  </td>
+                </tr>
+                <tr class="border-b border-gray-100">
+                  <td class="py-4 px-4">
+                    <div class="flex items-center">
+                      <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="奶奶" class="h-8 w-8 rounded-full mr-2">
+                      <span class="font-medium">奶奶</span>
+                    </div>
+                  </td>
+                  <td class="py-4 px-4">72 次/分</td>
+                  <td class="py-4 px-4">125/78 mmHg</td>
+                  <td class="py-4 px-4">5.2 mmol/L</td>
+                  <td class="py-4 px-4">
+                    <span class="px-2 py-1 text-xs rounded-full bg-secondary bg-opacity-20 text-secondary">正常</span>
+                  </td>
+                  <td class="py-4 px-4">
+                    <button class="text-primary text-sm">详情</button>
+                  </td>
+                </tr>
+                <tr class="border-b border-gray-100">
+                  <td class="py-4 px-4">
+                    <div class="flex items-center">
+                      <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/b8bcfd3b9b3545d39d3632a2c1bdfcd2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=2026032919552570FD3E07BB539D748E01&rrcfp=f06b921b&x-expires=1777377381&x-signature=46GJRyAnspjBf9oQvU79D6%2F5OSE%3D" alt="爸爸" class="h-8 w-8 rounded-full mr-2">
+                      <span class="font-medium">爸爸</span>
+                    </div>
+                  </td>
+                  <td class="py-4 px-4">85 次/分</td>
+                  <td class="py-4 px-4">130/82 mmHg</td>
+                  <td class="py-4 px-4">5.8 mmol/L</td>
+                  <td class="py-4 px-4">
+                    <span class="px-2 py-1 text-xs rounded-full bg-secondary bg-opacity-20 text-secondary">正常</span>
+                  </td>
+                  <td class="py-4 px-4">
+                    <button class="text-primary text-sm">详情</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        
+        <!-- 一键求助 -->
+        <div class="bg-white rounded-xl p-6 card-shadow">
+          <h3 class="text-lg font-semibold mb-4">一键求助</h3>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <button class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-xl hover:bg-gray-50">
+              <div class="h-12 w-12 rounded-full bg-danger flex items-center justify-center text-white mb-2">
+                <i class="fa fa-ambulance text-xl"></i>
+              </div>
+              <span class="font-medium">紧急救援</span>
+            </button>
+            <button class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-xl hover:bg-gray-50">
+              <div class="h-12 w-12 rounded-full bg-primary flex items-center justify-center text-white mb-2">
+                <i class="fa fa-phone text-xl"></i>
+              </div>
+              <span class="font-medium">联系家人</span>
+            </button>
+            <button class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-xl hover:bg-gray-50">
+              <div class="h-12 w-12 rounded-full bg-warning flex items-center justify-center text-white mb-2">
+                <i class="fa fa-user-md text-xl"></i>
+              </div>
+              <span class="font-medium">联系医生</span>
+            </button>
+            <button class="flex flex-col items-center justify-center p-4 border border-gray-200 rounded-xl hover:bg-gray-50">
+              <div class="h-12 w-12 rounded-full bg-secondary flex items-center justify-center text-white mb-2">
+                <i class="fa fa-plus-square text-xl"></i>
+              </div>
+              <span class="font-medium">更多选项</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 智能预警 -->
+    <div id="alerts" class="tab-content hidden">
+      <div class="mb-8">
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-xl font-bold">智能预警</h2>
+          <button class="px-4 py-2 bg-primary text-white rounded-lg btn-shadow flex items-center">
+            <i class="fa fa-cog mr-2"></i> 预警设置
+          </button>
+        </div>
+        
+        <!-- 预警统计 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          <div class="bg-white rounded-xl p-6 card-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold">今日预警</h3>
+              <span class="text-2xl font-bold text-danger">3</span>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-sm">血压异常</span>
+                <span class="text-xs px-2 py-1 bg-danger bg-opacity-20 text-danger rounded-full">1次</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm">用药提醒</span>
+                <span class="text-xs px-2 py-1 bg-warning bg-opacity-20 text-warning rounded-full">2次</span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl p-6 card-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold">本周预警</h3>
+              <span class="text-2xl font-bold text-warning">8</span>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-sm">血压异常</span>
+                <span class="text-xs px-2 py-1 bg-danger bg-opacity-20 text-danger rounded-full">3次</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm">用药提醒</span>
+                <span class="text-xs px-2 py-1 bg-warning bg-opacity-20 text-warning rounded-full">5次</span>
+              </div>
+            </div>
+          </div>
+          <div class="bg-white rounded-xl p-6 card-shadow">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="text-lg font-semibold">未处理预警</h3>
+              <span class="text-2xl font-bold text-primary">2</span>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-sm">血压异常</span>
+                <span class="text-xs px-2 py-1 bg-danger bg-opacity-20 text-danger rounded-full">1次</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-sm">用药提醒</span>
+                <span class="text-xs px-2 py-1 bg-warning bg-opacity-20 text-warning rounded-full">1次</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI健康分析 占位 -->
+    <div id="ai-analysis" class="tab-content hidden">
+      <div class="bg-white rounded-xl p-8 card-shadow text-center">
+        <i class="fa fa-robot text-4xl text-primary mb-4"></i>
+        <h2 class="text-xl font-bold mb-2">AI健康分析</h2>
+        <p class="text-gray-500">功能开发中...</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- 图表初始化脚本 -->
+  <script>
+    // 家庭成员健康数据
+    const familyMembersData = {
+      1: {
+        name: "爷爷",
+        condition: "高血压",
+        healthScore: 80,
+        scoreChange: "+5",
+        scoreStatus: "良好",
+        bloodPressure: "135/85",
+        bpStatus: "偏高",
+        bpProgress: "70%",
+        heartRate: 78,
+        hrStatus: "正常",
+        hrProgress: "45%",
+        glucose: 5.6,
+        glucoseStatus: "正常",
+        glucoseProgress: "60%",
+        hasReminders: true
+      },
+      2: {
+        name: "奶奶",
+        condition: "糖尿病",
+        healthScore: 75,
+        scoreChange: "-2",
+        scoreStatus: "一般",
+        bloodPressure: "125/78",
+        bpStatus: "正常",
+        bpProgress: "60%",
+        heartRate: 72,
+        hrStatus: "正常",
+        hrProgress: "40%",
+        glucose: 7.8,
+        glucoseStatus: "偏高",
+        glucoseProgress: "85%",
+        hasReminders: true
+      },
+      3: {
+        name: "爸爸",
+        condition: "亚健康",
+        healthScore: 85,
+        scoreChange: "+3",
+        scoreStatus: "良好",
+        bloodPressure: "130/82",
+        bpStatus: "正常",
+        bpProgress: "65%",
+        heartRate: 85,
+        hrStatus: "正常",
+        hrProgress: "50%",
+        glucose: 5.8,
+        glucoseStatus: "正常",
+        glucoseProgress: "65%",
+        hasReminders: false
+      },
+      4: {
+        name: "妈妈",
+        condition: "健康",
+        healthScore: 92,
+        scoreChange: "+1",
+        scoreStatus: "优秀",
+        bloodPressure: "118/75",
+        bpStatus: "正常",
+        bpProgress: "55%",
+        heartRate: 70,
+        hrStatus: "正常",
+        hrProgress: "35%",
+        glucose: 5.2,
+        glucoseStatus: "正常",
+        glucoseProgress: "55%",
+        hasReminders: false
+      },
+      5: {
+        name: "儿子",
+        condition: "健康",
+        healthScore: 95,
+        scoreChange: "0",
+        scoreStatus: "优秀",
+        bloodPressure: "115/72",
+        bpStatus: "正常",
+        bpProgress: "50%",
+        heartRate: 75,
+        hrStatus: "正常",
+        hrProgress: "40%",
+        glucose: 4.8,
+        glucoseStatus: "正常",
+        glucoseProgress: "50%",
+        hasReminders: false
+      },
+      6: {
+        name: "女儿",
+        condition: "健康",
+        healthScore: 96,
+        scoreChange: "+2",
+        scoreStatus: "优秀",
+        bloodPressure: "112/70",
+        bpStatus: "正常",
+        bpProgress: "48%",
+        heartRate: 76,
+        hrStatus: "正常",
+        hrProgress: "42%",
+        glucose: 4.6,
+        glucoseStatus: "正常",
+        glucoseProgress: "48%",
+        hasReminders: false
+      }
+    };
+
+    // 当前激活的成员ID
+    let currentActiveMemberId = 1;
+
+    // 初始化标签切换
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('tab-active'));
+        this.classList.add('tab-active');
+        
+        document.querySelectorAll('.tab-content').forEach(content => {
+          content.classList.add('hidden');
+        });
+        
+        const tabId = this.getAttribute('data-tab');
+        document.getElementById(tabId).classList.remove('hidden');
+      });
+    });
+
+    // 更新成员健康数据显示
+    function updateMemberHealthData(memberId) {
+      const data = familyMembersData[memberId];
+      
+      document.getElementById('currentMemberName').textContent = data.name;
+      document.getElementById('healthScoreValue').textContent = data.healthScore;
+      document.getElementById('healthScoreChange').textContent = data.scoreChange;
+      document.getElementById('healthScoreStatus').textContent = data.scoreStatus;
+      document.getElementById('healthScoreProgress').style.width = data.healthScore + '%';
+      
+      document.getElementById('bpValue').textContent = data.bloodPressure;
+      document.getElementById('bpStatus').textContent = data.bpStatus;
+      document.getElementById('bpProgress').style.width = data.bpProgress;
+      
+      document.getElementById('hrValue').textContent = data.heartRate;
+      document.getElementById('hrStatus').textContent = data.hrStatus;
+      document.getElementById('hrProgress').style.width = data.hrProgress;
+      
+      document.getElementById('glucoseValue').textContent = data.glucose;
+      document.getElementById('glucoseStatus').textContent = data.glucoseStatus;
+      document.getElementById('glucoseProgress').style.width = data.glucoseProgress;
+      
+      updateStatusStyles(data);
+      updateRemindersDisplay(data.hasReminders);
+    }
+
+    // 更新状态标签样式
+    function updateStatusStyles(data) {
+      const scoreStatus = document.getElementById('healthScoreStatus');
+      scoreStatus.className = 'text-xs px-2 py-1 rounded-full';
+      
+      if (data.scoreStatus === '优秀') {
+        scoreStatus.classList.add('bg-green-100', 'text-green-600');
+      } else if (data.scoreStatus === '良好') {
+        scoreStatus.classList.add('bg-primary-light', 'text-primary');
+      } else if (data.scoreStatus === '一般') {
+        scoreStatus.classList.add('bg-warning', 'bg-opacity-20', 'text-warning');
+      } else {
+        scoreStatus.classList.add('bg-danger', 'bg-opacity-20', 'text-danger');
+      }
+      
+      const bpStatus = document.getElementById('bpStatus');
+      bpStatus.className = 'text-xs px-2 py-1 rounded-full';
+      
+      if (data.bpStatus === '正常') {
+        bpStatus.classList.add('bg-secondary', 'bg-opacity-20', 'text-secondary');
+      } else {
+        bpStatus.classList.add('bg-warning', 'bg-opacity-20', 'text-warning');
+      }
+      
+      const glucoseStatus = document.getElementById('glucoseStatus');
+      glucoseStatus.className = 'text-xs px-2 py-1 rounded-full';
+      
+      if (data.glucoseStatus === '正常') {
+        glucoseStatus.classList.add('bg-secondary', 'bg-opacity-20', 'text-secondary');
+      } else {
+        glucoseStatus.classList.add('bg-warning', 'bg-opacity-20', 'text-warning');
+      }
+    }
+    
+    // 更新今日提醒显示
+    function updateRemindersDisplay(hasReminders) {
+      const remindersContent = document.getElementById('remindersContent');
+      const noReminders = document.getElementById('noReminders');
+      
+      if (hasReminders) {
+        remindersContent.classList.remove('hidden');
+        noReminders.classList.add('hidden');
+      } else {
+        remindersContent.classList.add('hidden');
+        noReminders.classList.remove('hidden');
+      }
+    }
+
+    // 初始化家庭成员选择
+    document.querySelectorAll('.family-member').forEach(member => {
+      member.addEventListener('click', function() {
+        document.querySelectorAll('.family-member').forEach(m => {
+          m.classList.remove('active');
+          m.querySelector('img').classList.remove('border-primary');
+          m.querySelector('img').classList.add('border-transparent');
+          const checkIcon = m.querySelector('span');
+          if (checkIcon) checkIcon.remove();
+        });
+        
+        this.classList.add('active');
+        this.querySelector('img').classList.remove('border-transparent');
+        this.querySelector('img').classList.add('border-primary');
+        
+        const imgContainer = this.querySelector('.relative');
+        if (!imgContainer.querySelector('span')) {
+          const checkSpan = document.createElement('span');
+          checkSpan.className = 'absolute -bottom-1 -right-1 h-5 w-5 bg-secondary rounded-full flex items-center justify-center text-white text-xs';
+          checkSpan.innerHTML = '<i class="fa fa-check"></i>';
+          imgContainer.appendChild(checkSpan);
+        }
+        
+        currentActiveMemberId = this.getAttribute('data-member');
+        updateMemberHealthData(currentActiveMemberId);
+      });
+    });
+
+    // 初始化趋势按钮
+    document.querySelectorAll('.trend-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.trend-btn').forEach(b => {
+          b.classList.remove('active', 'bg-primary', 'text-white');
+          b.classList.add('bg-gray-200', 'text-gray-600');
+        });
+        this.classList.add('active', 'bg-primary', 'text-white');
+        this.classList.remove('bg-gray-200', 'text-gray-600');
+        
+        updateCharts(this.textContent);
+      });
+    });
+
+    // 初始化报告类型按钮
+    document.querySelectorAll('.report-type-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.report-type-btn').forEach(b => {
+          b.classList.remove('active', 'bg-primary', 'text-white');
+          b.classList.add('bg-gray-200', 'text-gray-600');
+        });
+        this.classList.add('active', 'bg-primary', 'text-white');
+        this.classList.remove('bg-gray-200', 'text-gray-600');
+        
+        const type = this.getAttribute('data-type');
+        filterReports(type);
+      });
+    });
+
+    // 筛选报告函数
+    function filterReports(type) {
+      const reportItems = document.querySelectorAll('.report-item');
+      
+      reportItems.forEach(item => {
+        if (type === 'all' || item.getAttribute('data-type') === type) {
+          item.classList.add('active');
+        } else {
+          item.classList.remove('active');
+        }
+      });
+    }
+
+    // 初始化图表
+    function initCharts() {
+      // 血压趋势图表
+      const bpCtx = document.getElementById('bloodPressureChart').getContext('2d');
+      const bpChart = new Chart(bpCtx, {
+        type: 'line',
+        data: {
+          labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+          datasets: [
+            {
+              label: '收缩压',
+              data: [130, 132, 135, 133, 136, 134, 135],
+              borderColor: '#F44336',
+              backgroundColor: 'rgba(244, 67, 54, 0.1)',
+              tension: 0.3,
+              fill: false
+            },
+            {
+              label: '舒张压',
+              data: [82, 83, 85, 84, 86, 84, 85],
+              borderColor: '#FFC107',
+              backgroundColor: 'rgba(255, 193, 7, 0.1)',
+              tension: 0.3,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              min: 60,
+              max: 150
+            }
+          }
+        }
+      });
+
+      // 心率趋势图表
+      const hrCtx = document.getElementById('heartRateChart').getContext('2d');
+      const hrChart = new Chart(hrCtx, {
+        type: 'line',
+        data: {
+          labels: ['周一', '周二', '周三', '周四', '周五', '周六', '周日'],
+          datasets: [
+            {
+              label: '心率',
+              data: [75, 76, 78, 77, 79, 77, 78],
+              borderColor: '#4CAF50',
+              backgroundColor: 'rgba(76, 175, 80, 0.1)',
+              tension: 0.3,
+              fill: true
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'top',
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: false,
+              min: 60,
+              max: 100
+            }
+          }
+        }
+      });
+    }
+
+    // 更新图表数据
+    function updateCharts(period) {
+      console.log('更新图表数据，周期：', period);
+    }
+
+    // ===================== 统一时间格式化函数 =====================
+    function getCurrentDateTime() {
+      const now = new Date();
+      const year = now.getFullYear();
+      const month = String(now.getMonth() + 1).padStart(2, '0');
+      const day = String(now.getDate()).padStart(2, '0');
+      const hours = String(now.getHours()).padStart(2, '0');
+      const minutes = String(now.getMinutes()).padStart(2, '0');
+      const seconds = String(now.getSeconds()).padStart(2, '0');
+      return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+    }
+
+    // ===================== 全局自动更新所有时间 =====================
+    function updateAllTimeDisplay() {
+      const nowFull = getCurrentDateTime();
+      const nowShort = nowFull.substring(0, 16);
+      
+      // 更新所有时间显示
+      document.getElementById('liveUpdateTime').textContent = nowFull;
+      document.getElementById('healthUpdateTime').textContent = nowShort;
+      document.getElementById('remoteUpdateTime').textContent = nowShort;
+      
+      // 更新测量时间
+      const measureText = `${nowShort} 测量`;
+      document.getElementById('bpMeasureTime').textContent = measureText;
+      document.getElementById('hrMeasureTime').textContent = measureText;
+      document.getElementById('glucoseMeasureTime').textContent = measureText;
+    }
+
+    // 随机波动健康数据（模拟实时变化）
+    function generateRandomHealthData() {
+      Object.keys(familyMembersData).forEach(id => {
+        const member = familyMembersData[id];
+        
+        // 血压轻微波动
+        const bpParts = member.bloodPressure.split('/');
+        let sys = parseInt(bpParts[0]) + Math.floor(Math.random() * 5) - 2;
+        let dia = parseInt(bpParts[1]) + Math.floor(Math.random() * 3) - 1;
+        
+        // 确保在合理范围
+        sys = Math.max(100, Math.min(140, sys));
+        dia = Math.max(60, Math.min(90, dia));
+        
+        member.bloodPressure = `${sys}/${dia}`;
+        
+        // 心率波动
+        member.heartRate = Math.max(65, Math.min(90, parseInt(member.heartRate) + Math.floor(Math.random() * 4) - 2));
+        
+        // 血糖波动
+        member.glucose = (parseFloat(member.glucose) + (Math.random() * 0.3 - 0.15)).toFixed(1);
+        
+        // 健康评分波动
+        member.healthScore = Math.max(70, Math.min(98, parseInt(member.healthScore) + Math.floor(Math.random() * 3) - 1));
+      });
+    }
+
+    // 执行实时更新
+    function performLiveUpdate() {
+      // 更新所有时间
+      updateAllTimeDisplay();
+      
+      // 随机更新健康数据
+      generateRandomHealthData();
+      
+      // 更新当前显示的成员数据
+      updateMemberHealthData(currentActiveMemberId);
+      
+      console.log('✅ 健康数据+时间实时更新完成');
+    }
+
+    // 页面加载完成后初始化
+    window.addEventListener('load', function() {
+      initCharts();
+      updateMemberHealthData(1);
+      
+      // 立即更新一次时间
+      updateAllTimeDisplay();
+      
+      // 启动实时更新定时器（每1秒刷新一次时间，每10秒刷新数据）
+      setInterval(updateAllTimeDisplay, 1000);  // 时间每秒刷新
+      setInterval(performLiveUpdate, 10000);    // 数据10秒刷新
+      
+      console.log('🚀 实时更新系统已启动：时间每秒刷新，数据每10秒刷新');
+    });
+  </script>
+
+</body>
+</html>
+
+
+</body>
+</html>
+</div>
+<footer><p>&copy; 2026 心速达 | 社区医疗健康平台 版权所有</p></footer>
+</body>
+</html>

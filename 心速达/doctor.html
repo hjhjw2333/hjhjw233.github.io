@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>心速达 - 在线问诊</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family: "Microsoft YaHei", sans-serif;}
+        nav{background:#2c3e50;padding:1rem;position:fixed;width:100%;top:0;z-index:999}
+        .nav-container{max-width:1200px;margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+        .logo{color:white;font-size:1.5rem;font-weight:bold}
+        .back-btn{color:white;text-decoration:none;padding:8px 20px;background:#2c3e50;border-radius:5px;transition:0.3s}
+        .back-btn:hover{background:#34495e}
+        .content{max-width:1200px;margin:0 auto;padding:8rem 1rem 5rem}
+        .page-title{font-size:2.5rem;color:#2c3e50;margin-bottom:2rem;text-align:center}
+        .feature-detail{background:#f8f9fa;padding:3rem;border-radius:10px;box-shadow:0 2px 10px rgba(0,0,0,0.1);line-height:1.8}
+        .feature-detail h3{color:#2c3e50;margin:1.5rem 0 1rem;font-size:1.5rem}
+        .feature-detail p{color:#333;margin-bottom:1rem}
+        .feature-list{margin:2rem 0;padding-left:2rem}
+        .feature-list li{margin-bottom:0.8rem;color:#555}
+        footer{background:#2c3e50;color:white;text-align:center;padding:2rem 1rem}
+        @media(max-width:768px){.page-title{font-size:2rem}.feature-detail{padding:2rem 1rem}}
+    </style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线问诊平台 - 让健康咨询更便捷</title>
+    <!-- Tailwind CSS v3 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+    <!-- 统一的 Tailwind 配置 -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1E88E5',
+                        secondary: '#4CAF50',
+                        light: '#E3F2FD',
+                        dark: '#0D47A1',
+                        gray: {
+                            100: '#F5F5F5',
+                            200: '#EEEEEE',
+                            300: '#E0E0E0',
+                            400: '#BDBDBD',
+                            500: '#9E9E9E',
+                            600: '#757575',
+                            700: '#616161',
+                            800: '#424242',
+                            900: '#212121',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    boxShadow: {
+                        'card': '0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06)',
+                        'card-hover': '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05)',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow {
+                text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            .bg-gradient-blue {
+                background: linear-gradient(135deg, #1E88E5 0%, #0D47A1 100%);
+            }
+            .bg-gradient-light {
+                background: linear-gradient(135deg, #E3F2FD 0%, #BBDEFB 100%);
+            }
+            .transition-all-300 {
+                transition: all 300ms ease-in-out;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+                display: none;
+            }
+            .scrollbar-hide {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gray-100 font-sans">
+    <!-- 导航栏 -->
+    <nav id="main-nav" class="bg-white shadow-md fixed w-full z-50 transition-all duration-300">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-between items-center py-4">
+                <div class="flex items-center space-x-2">
+                    <i class="fa fa-heartbeat text-primary text-2xl"></i>
+                    <span class="text-xl font-bold text-primary">在线问诊</span>
+                </div>
+                
+                <!-- 桌面导航 -->
+                <div class="hidden md:flex space-x-8">
+                    <a href="#home" class="nav-link text-gray-700 hover:text-primary transition-all-300 font-medium">首页</a>
+                    <a href="#departments" class="nav-link text-gray-700 hover:text-primary transition-all-300 font-medium">科室导航</a>
+                    <a href="#doctors" class="nav-link text-gray-700 hover:text-primary transition-all-300 font-medium">医生团队</a>
+                    <a href="#appointment" class="nav-link text-gray-700 hover:text-primary transition-all-300 font-medium">预约挂号</a>
+                    <a href="#consultation" class="nav-link text-gray-700 hover:text-primary transition-all-300 font-medium">在线咨询</a>
+                    <a href="#ai-diagnosis" class="nav-link text-gray-700 hover:text-primary transition-all-300 font-medium">AI导诊</a>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <div class="md:hidden">
+                    <button id="menu-toggle" class="text-gray-700 focus:outline-none">
+                        <i class="fa fa-bars text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- 用户操作按钮 -->
+                <div class="hidden md:flex items-center space-x-4">
+                    <button id="login-btn" class="px-4 py-2 rounded-full bg-primary text-white hover:bg-dark transition-all-300 flex items-center">
+                        <i class="fa fa-user-md mr-2"></i>
+                        <span>登录/注册</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-white border-t border-gray-200">
+            <div class="container mx-auto px-4 py-2">
+                <a href="#home" class="mobile-nav-link block py-3 text-gray-700 hover:text-primary border-b border-gray-100">首页</a>
+                <a href="#departments" class="mobile-nav-link block py-3 text-gray-700 hover:text-primary border-b border-gray-100">科室导航</a>
+                <a href="#doctors" class="mobile-nav-link block py-3 text-gray-700 hover:text-primary border-b border-gray-100">医生团队</a>
+                <a href="#appointment" class="mobile-nav-link block py-3 text-gray-700 hover:text-primary border-b border-gray-100">预约挂号</a>
+                <a href="#consultation" class="mobile-nav-link block py-3 text-gray-700 hover:text-primary border-b border-gray-100">在线咨询</a>
+                <a href="#ai-diagnosis" class="mobile-nav-link block py-3 text-gray-700 hover:text-primary">AI导诊</a>
+                <div class="py-3">
+                    <button id="mobile-login-btn" class="w-full px-4 py-2 rounded-full bg-primary text-white hover:bg-dark transition-all-300 flex items-center justify-center">
+                        <i class="fa fa-user-md mr-2"></i>
+                        <span>登录/注册</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 页面内容 -->
+    <main class="pt-16">
+        <!-- 首页 -->
+        <section id="home" class="min-h-screen bg-gradient-blue text-white">
+            <div class="container mx-auto px-4 py-16 md:py-24">
+                <div class="flex flex-col md:flex-row items-center">
+                    <div class="md:w-1/2 mb-8 md:mb-0">
+                        <h1 class="text-4xl md:text-5xl font-bold mb-6 text-shadow">
+                            专业医生在线问诊<br>
+                            <span class="text-light">健康咨询触手可及</span>
+                        </h1>
+                        <p class="text-lg md:text-xl mb-8 opacity-90">
+                            无需排队等候，随时随地连接专业医生，获取专业医疗建议和健康指导。
+                        </p>
+                        <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+                            <button id="start-consultation" class="px-6 py-3 bg-white text-primary rounded-full font-medium hover:bg-light transition-all-300 shadow-lg flex items-center justify-center">
+                                <i class="fa fa-comments mr-2"></i>
+                                立即咨询
+                            </button>
+                            <button id="find-doctor" class="px-6 py-3 bg-transparent border-2 border-white text-white rounded-full font-medium hover:bg-white hover:text-primary transition-all-300 flex items-center justify-center">
+                                <i class="fa fa-search mr-2"></i>
+                                查找医生
+                            </button>
+                        </div>
+                    </div>
+                    <div class="md:w-1/2 flex justify-center">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/super_tool/dc8c9764975043279796dadd5dfcaf52~tplv-a9rns2rl98-image.image?lk3s=8e244e95&rcl=20260330074929B821828A465B49D3D143&rrcfp=f06b921b&x-expires=1777420219&x-signature=49%2FZrsT5kDaeid2Bw%2BnkiO8lcfM%3D" alt="在线问诊" class="w-full max-w-md rounded-lg shadow-2xl animate-pulse-slow">
+                    </div>
+                </div>
+                
+                <!-- 服务特点 -->
+                <div class="mt-16 md:mt-24">
+                    <h2 class="text-2xl md:text-3xl font-bold mb-8 text-center">我们的服务特点</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                        <div class="bg-white bg-opacity-10 backdrop-blur-sm rounded-xl p-6 hover:bg-opacity-20 transition-all-300">
+                            <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center mb-4">
+                                <i class="fa fa-clock-o text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">24小时在线服务</h3>
+                            <p class="opacity-90">随时随地连接医生，不受时间和地域限制，紧急情况及时获得专业建议。</p>
+                        </div>
+                        <div class="bg-white bg-opacity-10 backdrop-blur-sm rounded-xl p-6 hover:bg-opacity-20 transition-all-300">
+                            <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center mb-4">
+                                <i class="fa fa-user-md text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">专业医生团队</h3>
+                            <p class="opacity-90">汇聚各领域权威专家，提供专业、可靠的医疗咨询和健康指导。</p>
+                        </div>
+                        <div class="bg-white bg-opacity-10 backdrop-blur-sm rounded-xl p-6 hover:bg-opacity-20 transition-all-300">
+                            <div class="w-16 h-16 bg-white bg-opacity-20 rounded-full flex items-center justify-center mb-4">
+                                <i class="fa fa-shield text-2xl"></i>
+                            </div>
+                            <h3 class="text-xl font-semibold mb-2">隐私安全保障</h3>
+                            <p class="opacity-90">严格保护用户健康数据和个人信息，确保咨询内容安全保密。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 科室导航 -->
+        <section id="departments" class="py-16 md:py-24 bg-white">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-2 text-center">科室导航</h2>
+                <p class="text-gray-600 text-center mb-12">选择您需要咨询的科室，连接专业医生</p>
+                
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-heartbeat text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">内科</h3>
+                        <p class="text-xs text-gray-500 mt-1">心脏病、糖尿病、高血压</p>
+                    </div>
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-stethoscope text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">外科</h3>
+                        <p class="text-xs text-gray-500 mt-1">普外科、胸外科、肝胆外科</p>
+                    </div>
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-child text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">儿科</h3>
+                        <p class="text-xs text-gray-500 mt-1">小儿发热、腹泻、发育评估</p>
+                    </div>
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-female text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">妇产科</h3>
+                        <p class="text-xs text-gray-500 mt-1">孕产检、妇科炎症、不孕不育</p>
+                    </div>
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-eye text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">眼科</h3>
+                        <p class="text-xs text-gray-500 mt-1">近视、白内障、青光眼</p>
+                    </div>
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-tooth text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">口腔科</h3>
+                        <p class="text-xs text-gray-500 mt-1">牙痛、牙周炎、牙齿矫正</p>
+                    </div>
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-brain text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">神经科</h3>
+                        <p class="text-xs text-gray-500 mt-1">头痛、癫痫、帕金森病</p>
+                    </div>
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-lungs text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">呼吸科</h3>
+                        <p class="text-xs text-gray-500 mt-1">肺炎、哮喘、慢性咳嗽</p>
+                    </div>
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-bone text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">骨科</h3>
+                        <p class="text-xs text-gray-500 mt-1">骨折、关节炎、腰间盘突出</p>
+                    </div>
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-brain text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">精神心理</h3>
+                        <p class="text-xs text-gray-500 mt-1">抑郁症、焦虑症、失眠</p>
+                    </div>
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-pills text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">皮肤科</h3>
+                        <p class="text-xs text-gray-500 mt-1">湿疹、痤疮、皮炎</p>
+                    </div>
+                    <div class="department-card bg-light rounded-xl p-6 text-center hover:shadow-card-hover transition-all-300 cursor-pointer group">
+                        <div class="w-16 h-16 bg-primary bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-primary group-hover:bg-opacity-20 transition-all-300">
+                            <i class="fa fa-plus-square text-primary text-2xl group-hover:scale-110 transition-all-300"></i>
+                        </div>
+                        <h3 class="font-semibold text-gray-800 group-hover:text-primary transition-all-300">更多科室</h3>
+                        <p class="text-xs text-gray-500 mt-1">查看全部科室</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 医生团队 -->
+        <section id="doctors" class="py-16 md:py-24 bg-gray-50">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-2 text-center">专业医生团队</h2>
+                <p class="text-gray-600 text-center mb-8">汇聚各领域权威专家，为您提供专业医疗咨询</p>
+                
+                <!-- 科室筛选 -->
+                <div class="flex flex-wrap justify-center gap-4 mb-12">
+                    <button class="department-filter px-4 py-2 rounded-full bg-primary text-white hover:bg-dark transition-all-300">全部科室</button>
+                    <button class="department-filter px-4 py-2 rounded-full bg-white text-gray-700 hover:bg-primary hover:text-white transition-all-300">内科</button>
+                    <button class="department-filter px-4 py-2 rounded-full bg-white text-gray-700 hover:bg-primary hover:text-white transition-all-300">外科</button>
+                    <button class="department-filter px-4 py-2 rounded-full bg-white text-gray-700 hover:bg-primary hover:text-white transition-all-300">儿科</button>
+                    <button class="department-filter px-4 py-2 rounded-full bg-white text-gray-700 hover:bg-primary hover:text-white transition-all-300">妇产科</button>
+                    <button class="department-filter px-4 py-2 rounded-full bg-white text-gray-700 hover:bg-primary hover:text-white transition-all-300">骨科</button>
+                </div>
+                
+                <!-- 医生列表 -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                    <!-- 医生卡片 1 -->
+                    <div class="doctor-card bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all-300">
+                        <div class="relative">
+                            <img src="https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D" alt="张医生" class="w-full h-48 object-cover doctor-avatar">
+                            <div class="absolute top-4 right-4 bg-primary text-white text-xs font-medium px-2 py-1 rounded-full">
+                                内科
+                            </div>
+                            <div class="absolute bottom-4 right-4">
+                                <label class="bg-white bg-opacity-80 hover:bg-opacity-100 p-2 rounded-full cursor-pointer transition-all-300" title="更换照片">
+                                    <i class="fa fa-camera text-primary"></i>
+                                    <input type="file" class="hidden doctor-photo-upload" accept="image/*" data-doctor-id="0" data-department="神经内科">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="text-xl font-semibold">张伟</h3>
+                                <div class="flex items-center">
+                                    <i class="fa fa-star text-yellow-400"></i>
+                                    <span class="ml-1 text-gray-700">4.9</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 mb-2">主任医师 | 内科</p>
+                            <p class="text-gray-500 text-sm mb-4">擅长：心血管疾病、高血压、冠心病</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-primary font-semibold">¥ 300/次</span>
+                                <button class="appointment-btn px-4 py-2 bg-primary text-white rounded-full text-sm hover:bg-dark transition-all-300">
+                                    预约咨询
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 医生卡片 2 -->
+                    <div class="doctor-card bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all-300">
+                        <div class="relative">
+                            <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D" alt="李医生" class="w-full h-48 object-cover doctor-avatar">
+                            <div class="absolute top-4 right-4 bg-primary text-white text-xs font-medium px-2 py-1 rounded-full">
+                                儿科
+                            </div>
+                            <div class="absolute bottom-4 right-4">
+                                <label class="bg-white bg-opacity-80 hover:bg-opacity-100 p-2 rounded-full cursor-pointer transition-all-300" title="更换照片">
+                                    <i class="fa fa-camera text-primary"></i>
+                                    <input type="file" class="hidden doctor-photo-upload" accept="image/*" data-doctor-id="1" data-department="儿科">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="text-xl font-semibold">李娜</h3>
+                                <div class="flex items-center">
+                                    <i class="fa fa-star text-yellow-400"></i>
+                                    <span class="ml-1 text-gray-700">4.8</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 mb-2">副主任医师 | 儿科</p>
+                            <p class="text-gray-500 text-sm mb-4">擅长：儿童呼吸系统疾病、儿童发育评估</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-primary font-semibold">¥ 280/次</span>
+                                <button class="appointment-btn px-4 py-2 bg-primary text-white rounded-full text-sm hover:bg-dark transition-all-300">
+                                    预约咨询
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 医生卡片 3 -->
+                    <div class="doctor-card bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all-300">
+                        <div class="relative">
+                            <img src="https://p26-doubao-search-sign.byteimg.com/labis/image/d9a0273000d778556a3898b8e5307504~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=c3J31zyR%2F6U3oHF32OUyDq%2BavE8%3D" alt="王医生" class="w-full h-48 object-cover doctor-avatar">
+                            <div class="absolute top-4 right-4 bg-primary text-white text-xs font-medium px-2 py-1 rounded-full">
+                                骨科
+                            </div>
+                            <div class="absolute bottom-4 right-4">
+                                <label class="bg-white bg-opacity-80 hover:bg-opacity-100 p-2 rounded-full cursor-pointer transition-all-300" title="更换照片">
+                                    <i class="fa fa-camera text-primary"></i>
+                                    <input type="file" class="hidden doctor-photo-upload" accept="image/*" data-doctor-id="2" data-department="骨科">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="text-xl font-semibold">王强</h3>
+                                <div class="flex items-center">
+                                    <i class="fa fa-star text-yellow-400"></i>
+                                    <span class="ml-1 text-gray-700">4.7</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 mb-2">主任医师 | 骨科</p>
+                            <p class="text-gray-500 text-sm mb-4">擅长：骨折、关节置换、运动损伤</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-primary font-semibold">¥ 320/次</span>
+                                <button class="appointment-btn px-4 py-2 bg-primary text-white rounded-full text-sm hover:bg-dark transition-all-300">
+                                    预约咨询
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 医生卡片 4 -->
+                    <div class="doctor-card bg-white rounded-xl overflow-hidden shadow-card hover:shadow-card-hover transition-all-300">
+                        <div class="relative">
+                            <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009057726891294788~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=p3Ec2sfHZpPzXOkp4HCrX2sgllo%3D" alt="赵医生" class="w-full h-48 object-cover doctor-avatar">
+                            <div class="absolute top-4 right-4 bg-primary text-white text-xs font-medium px-2 py-1 rounded-full">
+                                妇产科
+                            </div>
+                            <div class="absolute bottom-4 right-4">
+                                <label class="bg-white bg-opacity-80 hover:bg-opacity-100 p-2 rounded-full cursor-pointer transition-all-300" title="更换照片">
+                                    <i class="fa fa-camera text-primary"></i>
+                                    <input type="file" class="hidden doctor-photo-upload" accept="image/*" data-doctor-id="3" data-department="妇科">
+                                </label>
+                            </div>
+                        </div>
+                        <div class="p-6">
+                            <div class="flex justify-between items-center mb-2">
+                                <h3 class="text-xl font-semibold">赵芳</h3>
+                                <div class="flex items-center">
+                                    <i class="fa fa-star text-yellow-400"></i>
+                                    <span class="ml-1 text-gray-700">4.9</span>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 mb-2">主任医师 | 妇产科</p>
+                            <p class="text-gray-500 text-sm mb-4">擅长：妇科肿瘤、不孕不育、产科并发症</p>
+                            <div class="flex justify-between items-center">
+                                <span class="text-primary font-semibold">¥ 350/次</span>
+                                <button class="appointment-btn px-4 py-2 bg-primary text-white rounded-full text-sm hover:bg-dark transition-all-300">
+                                    预约咨询
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 加载更多按钮 -->
+                <div class="text-center mt-12">
+                    <button id="load-more-doctors" class="px-6 py-3 bg-white border border-primary text-primary rounded-full font-medium hover:bg-primary hover:text-white transition-all-300">
+                        加载更多医生
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 预约挂号 -->
+        <section id="appointment" class="py-16 md:py-24 bg-white hidden">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-2 text-center">预约挂号</h2>
+                <p class="text-gray-600 text-center mb-12">选择医生和时间，轻松完成预约</p>
+                
+                <div class="max-w-4xl mx-auto bg-light rounded-2xl p-6 md:p-8 shadow-lg">
+                    <!-- 预约步骤指示器 -->
+                    <div class="flex justify-between mb-8 relative">
+                        <div class="absolute top-1/2 left-0 right-0 h-1 bg-gray-300 -translate-y-1/2 z-0"></div>
+                        <div class="absolute top-1/2 left-0 w-1/3 h-1 bg-primary -translate-y-1/2 z-0"></div>
+                        
+                        <div class="step-item relative z-10 flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center mb-2">
+                                <i class="fa fa-user-md"></i>
+                            </div>
+                            <span class="text-sm font-medium text-primary">选择医生</span>
+                        </div>
+                        
+                        <div class="step-item relative z-10 flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center mb-2">
+                                <i class="fa fa-calendar"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-500">选择时间</span>
+                        </div>
+                        
+                        <div class="step-item relative z-10 flex flex-col items-center">
+                            <div class="w-10 h-10 rounded-full bg-gray-300 text-gray-600 flex items-center justify-center mb-2">
+                                <i class="fa fa-check"></i>
+                            </div>
+                            <span class="text-sm font-medium text-gray-500">确认预约</span>
+                        </div>
+                    </div>
+                    
+                    <!-- 步骤1：选择医生 -->
+                    <div id="step-1" class="appointment-step">
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">搜索医生</label>
+                            <div class="relative">
+                                <input type="text" placeholder="输入医生姓名或科室" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                <button class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-primary">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- 选中的医生 -->
+                            <div class="bg-white rounded-xl p-4 border-2 border-primary">
+                                <div class="flex items-center">
+                                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D" alt="张医生" class="w-20 h-20 rounded-lg object-cover">
+                                    <div class="ml-4">
+                                        <h3 class="text-lg font-semibold">张伟</h3>
+                                        <p class="text-gray-600 text-sm">主任医师 | 内科</p>
+                                        <div class="flex items-center mt-1">
+                                            <i class="fa fa-star text-yellow-400 text-xs"></i>
+                                            <span class="ml-1 text-gray-700 text-xs">4.9 (125人评价)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-gray-500 text-sm mt-3">擅长：心血管疾病、高血压、冠心病</p>
+                            </div>
+                            
+                            <!-- 其他医生 -->
+                            <div class="bg-white rounded-xl p-4 hover:border-2 hover:border-primary cursor-pointer transition-all-300">
+                                <div class="flex items-center">
+                                    <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D" alt="李医生" class="w-20 h-20 rounded-lg object-cover">
+                                    <div class="ml-4">
+                                        <h3 class="text-lg font-semibold">李娜</h3>
+                                        <p class="text-gray-600 text-sm">副主任医师 | 儿科</p>
+                                        <div class="flex items-center mt-1">
+                                            <i class="fa fa-star text-yellow-400 text-xs"></i>
+                                            <span class="ml-1 text-gray-700 text-xs">4.8 (98人评价)</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <p class="text-gray-500 text-sm mt-3">擅长：儿童呼吸系统疾病、儿童发育评估</p>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 flex justify-end">
+                            <button id="next-to-step-2" class="px-6 py-3 bg-primary text-white rounded-full font-medium hover:bg-dark transition-all-300">
+                                下一步
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 步骤2：选择时间 -->
+                    <div id="step-2" class="appointment-step hidden">
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">选择日期</label>
+                            <div class="grid grid-cols-7 gap-2">
+                                <div class="date-item text-center p-3 rounded-lg bg-white cursor-pointer hover:bg-light transition-all-300">
+                                    <div class="text-sm text-gray-500">周一</div>
+                                    <div class="text-lg font-medium my-1">6/10</div>
+                                </div>
+                                <div class="date-item text-center p-3 rounded-lg bg-white cursor-pointer hover:bg-light transition-all-300">
+                                    <div class="text-sm text-gray-500">周二</div>
+                                    <div class="text-lg font-medium my-1">6/11</div>
+                                </div>
+                                <div class="date-item text-center p-3 rounded-lg bg-primary text-white cursor-pointer">
+                                    <div class="text-sm">周三</div>
+                                    <div class="text-lg font-medium my-1">6/12</div>
+                                </div>
+                                <div class="date-item text-center p-3 rounded-lg bg-white cursor-pointer hover:bg-light transition-all-300">
+                                    <div class="text-sm text-gray-500">周四</div>
+                                    <div class="text-lg font-medium my-1">6/13</div>
+                                </div>
+                                <div class="date-item text-center p-3 rounded-lg bg-white cursor-pointer hover:bg-light transition-all-300">
+                                    <div class="text-sm text-gray-500">周五</div>
+                                    <div class="text-lg font-medium my-1">6/14</div>
+                                </div>
+                                <div class="date-item text-center p-3 rounded-lg bg-white cursor-pointer hover:bg-light transition-all-300">
+                                    <div class="text-sm text-gray-500">周六</div>
+                                    <div class="text-lg font-medium my-1">6/15</div>
+                                </div>
+                                <div class="date-item text-center p-3 rounded-lg bg-white cursor-pointer hover:bg-light transition-all-300">
+                                    <div class="text-sm text-gray-500">周日</div>
+                                    <div class="text-lg font-medium my-1">6/16</div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label class="block text-gray-700 font-medium mb-2">选择时间段</label>
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                                <div class="time-slot text-center p-3 rounded-lg bg-gray-200 text-gray-500 cursor-not-allowed">
+                                    08:00-08:30
+                                </div>
+                                <div class="time-slot text-center p-3 rounded-lg bg-white cursor-pointer hover:bg-light transition-all-300">
+                                    08:30-09:00
+                                </div>
+                                <div class="time-slot text-center p-3 rounded-lg bg-white cursor-pointer hover:bg-light transition-all-300">
+                                    09:00-09:30
+                                </div>
+                                <div class="time-slot text-center p-3 rounded-lg bg-primary text-white cursor-pointer">
+                                    09:30-10:00
+                                </div>
+                                <div class="time-slot text-center p-3 rounded-lg bg-white cursor-pointer hover:bg-light transition-all-300">
+                                    10:00-10:30
+                                </div>
+                                <div class="time-slot text-center p-3 rounded-lg bg-white cursor-pointer hover:bg-light transition-all-300">
+                                    10:30-11:00
+                                </div>
+                                <div class="time-slot text-center p-3 rounded-lg bg-gray-200 text-gray-500 cursor-not-allowed">
+                                    11:00-11:30
+                                </div>
+                                <div class="time-slot text-center p-3 rounded-lg bg-white cursor-pointer hover:bg-light transition-all-300">
+                                    14:00-14:30
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 flex justify-between">
+                            <button id="back-to-step-1" class="px-6 py-3 bg-white border border-primary text-primary rounded-full font-medium hover:bg-primary hover:text-white transition-all-300">
+                                上一步
+                            </button>
+                            <button id="next-to-step-3" class="px-6 py-3 bg-primary text-white rounded-full font-medium hover:bg-dark transition-all-300">
+                                下一步
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 步骤3：确认预约 -->
+                    <div id="step-3" class="appointment-step hidden">
+                        <div class="bg-white rounded-xl p-6 mb-6">
+                            <h3 class="text-xl font-semibold mb-4">预约信息</h3>
+                            <div class="space-y-4">
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">医生</span>
+                                    <span class="font-medium">张伟 主任医师</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">科室</span>
+                                    <span class="font-medium">内科</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">日期</span>
+                                    <span class="font-medium">2026年6月12日 (周三)</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">时间</span>
+                                    <span class="font-medium">09:30-10:00</span>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-gray-600">费用</span>
+                                    <span class="font-medium text-primary">¥ 300</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-white rounded-xl p-6 mb-6">
+                            <h3 class="text-xl font-semibold mb-4">患者信息</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">姓名</label>
+                                    <input type="text" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入真实姓名">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">手机号码</label>
+                                    <input type="tel" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入手机号码">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">身份证号</label>
+                                    <input type="text" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入身份证号">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-medium mb-2">症状描述</label>
+                                    <textarea class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" rows="3" placeholder="请简要描述您的症状"></textarea>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 flex justify-between">
+                            <button id="back-to-step-2" class="px-6 py-3 bg-white border border-primary text-primary rounded-full font-medium hover:bg-primary hover:text-white transition-all-300">
+                                上一步
+                            </button>
+                            <button id="confirm-appointment" class="px-6 py-3 bg-primary text-white rounded-full font-medium hover:bg-dark transition-all-300">
+                                确认预约
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 在线咨询 -->
+        <section id="consultation" class="py-16 md:py-24 bg-gray-50 hidden">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-2 text-center">在线咨询</h2>
+                <p class="text-gray-600 text-center mb-12">与医生实时沟通，获取专业医疗建议</p>
+                
+                <div class="max-w-5xl mx-auto bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="flex flex-col md:flex-row">
+                        <!-- 左侧医生列表 -->
+                        <div class="md:w-1/3 bg-light border-r border-gray-200">
+                            <div class="p-4 border-b border-gray-200">
+                                <div class="relative">
+                                    <input type="text" placeholder="搜索医生" class="w-full px-4 py-2 rounded-lg bg-white border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <button class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-primary">
+                                        <i class="fa fa-search"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <div class="h-[calc(100vh-300px)] overflow-y-auto scrollbar-hide">
+                                <!-- 医生列表项 -->
+                                <div class="doctor-list-item p-4 border-b border-gray-200 bg-primary bg-opacity-10 cursor-pointer transition-all-300 flex items-center" data-doctor-id="1" data-doctor-name="张伟" data-doctor-title="主任医师" data-doctor-department="内科" data-doctor-avatar="https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D">
+                                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D" alt="张医生" class="w-12 h-12 rounded-full object-cover">
+                                    <div class="ml-3 flex-1">
+                                        <div class="flex justify-between items-center">
+                                            <h3 class="font-medium">张伟</h3>
+                                            <span class="text-xs text-primary">在线</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 truncate">主任医师 | 内科</p>
+                                        <p class="text-xs text-gray-500 truncate">您好，请问有什么可以帮助您的？</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="doctor-list-item p-4 border-b border-gray-200 hover:bg-primary hover:bg-opacity-10 cursor-pointer transition-all-300 flex items-center" data-doctor-id="2" data-doctor-name="李娜" data-doctor-title="副主任医师" data-doctor-department="儿科" data-doctor-avatar="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D">
+                                    <img src="https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D" alt="李医生" class="w-12 h-12 rounded-full object-cover">
+                                    <div class="ml-3 flex-1">
+                                        <div class="flex justify-between items-center">
+                                            <h3 class="font-medium">李娜</h3>
+                                            <span class="text-xs text-green-500">在线</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 truncate">副主任医师 | 儿科</p>
+                                        <p class="text-xs text-gray-500 truncate">建议您带孩子来医院做进一步检查</p>
+                                    </div>
+                                </div>
+                                
+                                <div class="doctor-list-item p-4 border-b border-gray-200 hover:bg-primary hover:bg-opacity-10 cursor-pointer transition-all-300 flex items-center" data-doctor-id="3" data-doctor-name="王强" data-doctor-title="主任医师" data-doctor-department="骨科" data-doctor-avatar="https://p26-doubao-search-sign.byteimg.com/labis/image/d9a0273000d778556a3898b8e5307504~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=c3J31zyR%2F6U3oHF32OUyDq%2BavE8%3D">
+                                    <img src="https://p26-doubao-search-sign.byteimg.com/labis/image/d9a0273000d778556a3898b8e5307504~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=c3J31zyR%2F6U3oHF32OUyDq%2BavE8%3D" alt="王医生" class="w-12 h-12 rounded-full object-cover">
+                                    <div class="ml-3 flex-1">
+                                        <div class="flex justify-between items-center">
+                                            <h3 class="font-medium">王强</h3>
+                                            <span class="text-xs text-gray-500">离线</span>
+                                        </div>
+                                        <p class="text-sm text-gray-600 truncate">主任医师 | 骨科</p>
+                                        <p class="text-xs text-gray-500 truncate">您的恢复情况很好，继续保持康复训练</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 右侧聊天区域 -->
+                        <div class="md:w-2/3 flex flex-col">
+                            <!-- 聊天头部 -->
+                            <div class="p-4 border-b border-gray-200 flex items-center justify-between" id="chat-header">
+                                <div class="flex items-center">
+                                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D" alt="张医生" class="w-10 h-10 rounded-full object-cover" id="chat-doctor-avatar">
+                                    <div class="ml-3">
+                                        <h3 class="font-medium" id="chat-doctor-name">张伟</h3>
+                                        <p class="text-xs text-gray-500" id="chat-doctor-title">主任医师 | 内科</p>
+                                    </div>
+                                </div>
+                                <div class="flex space-x-3">
+                                    <button class="w-8 h-8 rounded-full bg-light flex items-center justify-center text-gray-700 hover:bg-primary hover:text-white transition-all-300">
+                                        <i class="fa fa-phone"></i>
+                                    </button>
+                                    <button class="w-8 h-8 rounded-full bg-light flex items-center justify-center text-gray-700 hover:bg-primary hover:text-white transition-all-300">
+                                        <i class="fa fa-video-camera"></i>
+                                    </button>
+                                    <button class="w-8 h-8 rounded-full bg-light flex items-center justify-center text-gray-700 hover:bg-primary hover:text-white transition-all-300">
+                                        <i class="fa fa-ellipsis-v"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- 聊天内容 -->
+                            <div class="flex-1 p-4 overflow-y-auto h-[calc(100vh-400px)] scrollbar-hide" id="chat-messages">
+                                <!-- 系统消息 -->
+                                <div class="flex justify-center mb-4">
+                                    <span class="text-xs bg-gray-100 text-gray-500 px-3 py-1 rounded-full">今天 10:30</span>
+                                </div>
+                                
+                                <!-- 医生消息 -->
+                                <div class="flex mb-4">
+                                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D" alt="张医生" class="w-8 h-8 rounded-full object-cover">
+                                    <div class="ml-2 max-w-[70%]">
+                                        <div class="bg-light rounded-lg p-3">
+                                            <p class="text-gray-800">您好，我是张伟医生，请问有什么可以帮助您的？</p>
+                                        </div>
+                                        <span class="text-xs text-gray-500 mt-1 block">10:30</span>
+                                    </div>
+                                </div>
+                                
+                                <!-- 用户消息 -->
+                                <div class="flex justify-end mb-4">
+                                    <div class="mr-2 max-w-[70%]">
+                                        <div class="bg-primary text-white rounded-lg p-3">
+                                            <p>张医生您好，我最近总是感觉头晕，尤其是站起来的时候，持续几秒钟。</p>
+                                        </div>
+                                        <span class="text-xs text-gray-500 mt-1 block text-right">10:31</span>
+                                    </div>
+                                    <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
+                                        <i class="fa fa-user text-gray-600"></i>
+                                    </div>
+                                </div>
+                                
+                                <!-- 医生消息 -->
+                                <div class="flex mb-4">
+                                    <img src="https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D" alt="张医生" class="w-8 h-8 rounded-full object-cover">
+                                    <div class="ml-2 max-w-[70%]">
+                                        <div class="bg-light rounded-lg p-3">
+                                            <p class="text-gray-800">您好，请问您的血压正常吗？有测量过吗？另外，您平时的作息和饮食情况如何？</p>
+                                        </div>
+                                        <span class="text-xs text-gray-500 mt-1 block">10:32</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 聊天输入框 -->
+                            <div class="p-4 border-t border-gray-200">
+                                <!-- 表情选择器 -->
+                                <div id="emoji-picker" class="hidden mb-3 bg-white rounded-lg shadow-lg p-3 border border-gray-200">
+                                    <div class="grid grid-cols-8 gap-2">
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">😊</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">😂</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">😢</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">😷</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">🤒</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">🤕</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">👍</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">👎</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">👋</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">❤️</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">💊</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">💉</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">🏥</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">👨‍⚕️</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">👩‍⚕️</span>
+                                        <span class="emoji-item text-xl cursor-pointer hover:bg-light rounded p-1 transition-all-300">📋</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center mb-2">
+                                    <button id="emoji-btn" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:text-primary mr-2 relative">
+                                        <i class="fa fa-smile-o"></i>
+                                    </button>
+                                    <button id="file-btn" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:text-primary mr-2">
+                                        <i class="fa fa-paperclip"></i>
+                                        <input type="file" id="file-input" class="hidden" accept="image/*,.pdf,.doc,.docx">
+                                    </button>
+                                    <button id="image-btn" class="w-8 h-8 rounded-full flex items-center justify-center text-gray-500 hover:text-primary">
+                                        <i class="fa fa-picture-o"></i>
+                                        <input type="file" id="image-input" class="hidden" accept="image/*">
+                                    </button>
+                                </div>
+                                <div class="flex">
+                                    <input type="text" id="message-input" placeholder="输入消息..." class="flex-1 px-4 py-2 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                                    <button id="send-message" class="px-4 py-2 bg-primary text-white rounded-r-lg hover:bg-dark transition-all-300">
+                                        <i class="fa fa-paper-plane"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- AI智能导诊 -->
+        <section id="ai-diagnosis" class="py-16 md:py-24 bg-gradient-blue text-white hidden">
+            <div class="container mx-auto px-4">
+                <h2 class="text-3xl font-bold mb-2 text-center">AI智能导诊</h2>
+                <p class="text-center mb-12 opacity-90">描述您的症状，AI帮您匹配适合的科室和医生</p>
+                
+                <div class="max-w-5xl mx-auto">
+                    <div class="bg-white bg-opacity-10 backdrop-blur-sm rounded-2xl p-6 md:p-8 shadow-xl">
+                        <div class="flex flex-col lg:flex-row gap-8">
+                            <!-- 左侧AI交互区 -->
+                            <div class="lg:w-2/3">
+                                <div class="bg-white bg-opacity-5 rounded-xl p-4 h-[600px] overflow-y-auto mb-6" id="ai-chat-container">
+                                    <!-- AI消息 - 初始问候 -->
+                                    <div class="flex mb-6 ai-message">
+                                        <div class="w-10 h-10 rounded-full bg-primary bg-opacity-30 flex items-center justify-center flex-shrink-0">
+                                            <i class="fa fa-robot text-xl"></i>
+                                        </div>
+                                        <div class="ml-3 max-w-[80%]">
+                                            <div class="bg-white bg-opacity-10 rounded-lg p-4">
+                                                <p>您好！我是AI智能导诊助手。请详细描述您的症状，包括：</p>
+                                                <ul class="mt-2 list-disc list-inside space-y-1">
+                                                    <li>主要不适症状</li>
+                                                    <li>症状持续时间</li>
+                                                    <li>疼痛部位（如果有）</li>
+                                                    <li>是否有伴随症状</li>
+                                                    <li>是否有相关病史</li>
+                                                </ul>
+                                                <p class="mt-2">越详细的描述有助于我更准确地为您推荐合适的科室和医生。</p>
+                                            </div>
+                                            <span class="text-xs opacity-70 mt-1 block">AI助手</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex items-center">
+                                    <div class="relative flex-1">
+                                        <input type="text" id="ai-input" placeholder="描述您的症状..." class="w-full px-4 py-3 rounded-l-lg bg-white bg-opacity-10 border border-white border-opacity-20 text-white placeholder-white placeholder-opacity-70 focus:outline-none focus:ring-2 focus:ring-white">
+                                        <div class="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-white opacity-50">
+                                            <i class="fa fa-comment-medical"></i>
+                                        </div>
+                                        <div class="pl-10">
+                                            <!-- 输入提示将通过JS动态显示 -->
+                                        </div>
+                                    </div>
+                                    <button id="send-ai-message" class="px-6 py-3 bg-white text-primary rounded-r-lg font-medium hover:bg-opacity-90 transition-all-300 flex items-center">
+                                        <i class="fa fa-paper-plane mr-2"></i>
+                                        发送
+                                    </button>
+                                </div>
+                                
+                                <!-- 语音输入按钮 -->
+                                <div class="mt-4 flex justify-center">
+                                    <button id="voice-input-btn" class="px-4 py-2 bg-white bg-opacity-10 rounded-full text-sm hover:bg-opacity-20 transition-all-300 flex items-center">
+                                        <i class="fa fa-microphone mr-2"></i>
+                                        语音描述症状
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- 右侧分析结果区 -->
+                            <div class="lg:w-1/3">
+                                <!-- 实时分析卡片 -->
+                                <div class="bg-white bg-opacity-10 rounded-xl p-5 mb-6">
+                                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                                        <i class="fa fa-stethoscope mr-2"></i>
+                                        症状分析
+                                    </h3>
+                                    <div id="symptom-analysis" class="space-y-4">
+                                        <div class="text-center py-8 opacity-70">
+                                            <i class="fa fa-comment-dots text-4xl mb-3"></i>
+                                            <p>请在左侧描述您的症状</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 推荐科室 -->
+                                <div class="bg-white bg-opacity-10 rounded-xl p-5 mb-6">
+                                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                                        <i class="fa fa-hospital-user mr-2"></i>
+                                        推荐科室
+                                    </h3>
+                                    <div id="recommended-departments" class="space-y-3">
+                                        <div class="text-center py-4 opacity-70">
+                                            <p>等待症状分析结果</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 推荐医生 -->
+                                <div class="bg-white bg-opacity-10 rounded-xl p-5">
+                                    <h3 class="text-xl font-semibold mb-4 flex items-center">
+                                        <i class="fa fa-user-md mr-2"></i>
+                                        推荐医生
+                                    </h3>
+                                    <div id="recommended-doctors" class="space-y-4">
+                                        <div class="text-center py-4 opacity-70">
+                                            <p>等待科室推荐结果</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- 紧急提示 -->
+                                <div class="mt-6 bg-red-500 bg-opacity-20 rounded-xl p-4 border border-red-500 border-opacity-30">
+                                    <h4 class="font-semibold flex items-center">
+                                        <i class="fa fa-exclamation-triangle mr-2"></i>
+                                        紧急情况提示
+                                    </h4>
+                                    <p class="text-sm mt-1 opacity-90">如出现以下情况，请立即就医：</p>
+                                    <ul class="text-sm mt-1 list-disc list-inside space-y-1 opacity-80">
+                                        <li>剧烈胸痛</li>
+                                        <li>严重头痛伴呕吐</li>
+                                        <li>高烧不退</li>
+                                        <li>呼吸困难</li>
+                                        <li>大量出血</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 登录/注册弹窗 -->
+        <div id="login-modal" class="fixed inset-0 flex items-center justify-center z-50 hidden">
+            <div class="absolute inset-0 bg-black bg-opacity-50" id="login-modal-backdrop"></div>
+            <div class="bg-white rounded-xl p-8 max-w-md w-full relative z-10">
+                <div class="flex justify-between items-center mb-6">
+                    <h3 class="text-2xl font-bold">登录/注册</h3>
+                    <button id="close-login-modal" class="text-gray-500 hover:text-gray-700 focus:outline-none">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- 选项卡 -->
+                <div class="flex border-b border-gray-200 mb-6">
+                    <button id="login-tab" class="flex-1 py-3 text-center font-medium text-primary border-b-2 border-primary">登录</button>
+                    <button id="register-tab" class="flex-1 py-3 text-center font-medium text-gray-500 hover:text-primary">注册</button>
+                </div>
+                
+                <!-- 登录表单标签页 -->
+                <div class="flex border-b border-gray-200 mb-6">
+                    <button id="account-login-tab" class="flex-1 py-3 text-center text-primary border-b-2 border-primary font-medium">账号密码登录</button>
+                    <button id="phone-login-tab" class="flex-1 py-3 text-center text-gray-500 hover:text-primary font-medium">手机验证码登录</button>
+                </div>
+                
+                <!-- 登录表单 -->
+                <div id="login-form">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-medium mb-2">手机号码</label>
+                        <input type="tel" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入手机号码">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-2">密码</label>
+                        <div class="relative">
+                            <input type="password" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入密码">
+                            <button class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-primary">
+                                <i class="fa fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex justify-between items-center mb-6">
+                        <div class="flex items-center">
+                            <input type="checkbox" id="remember-me" class="w-4 h-4 text-primary focus:ring-primary border-gray-300 rounded">
+                            <label for="remember-me" class="ml-2 text-gray-700">记住我</label>
+                        </div>
+                        <a href="#" class="text-primary hover:underline">忘记密码？</a>
+                    </div>
+                    <button id="login-submit" class="w-full px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-dark transition-all-300">
+                        登录
+                    </button>
+                    <div class="mt-6 text-center">
+                        <p class="text-gray-600 mb-4">其他登录方式</p>
+                        <div class="flex justify-center space-x-4">
+                            <button id="wechat-login" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 hover:bg-green-500 hover:text-white transition-all-300" title="微信登录">
+                                <i class="fa fa-weixin"></i>
+                            </button>
+                            <button id="qq-login" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 hover:bg-blue-500 hover:text-white transition-all-300" title="QQ登录">
+                                <i class="fa fa-qq"></i>
+                            </button>
+                            <button id="phone-login-btn" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 hover:bg-primary hover:text-white transition-all-300" title="手机验证码登录">
+                                <i class="fa fa-mobile"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 手机验证码登录表单 -->
+                <div id="phone-login-form" class="hidden">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-medium mb-2">手机号码</label>
+                        <div class="flex">
+                            <input type="tel" id="phone-number" class="flex-1 px-4 py-3 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入手机号码" maxlength="11" inputmode="numeric" pattern="[0-9]{11}">
+                            <button id="send-code-btn" class="px-4 py-3 bg-gray-100 text-gray-700 rounded-r-lg border border-l-0 border-gray-300 hover:bg-gray-200 transition-all-300">
+                                获取验证码
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-2">验证码</label>
+                        <input type="text" id="verification-code" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入验证码" maxlength="6" inputmode="numeric">
+                    </div>
+                    <button id="phone-login-submit" class="w-full px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-dark transition-all-300">
+                        登录
+                    </button>
+                </div>
+                
+                <!-- 注册表单 -->
+                <div id="register-form" class="hidden">
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-medium mb-2">手机号码</label>
+                        <div class="flex">
+                            <input type="tel" id="register-phone-number" class="flex-1 px-4 py-3 rounded-l-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入手机号码" maxlength="11" inputmode="numeric" pattern="[0-9]{11}">
+                            <button id="register-send-code-btn" class="px-4 py-3 bg-gray-100 text-gray-700 rounded-r-lg border border-l-0 border-gray-300 hover:bg-gray-200 transition-all-300">
+                                获取验证码
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="block text-gray-700 font-medium mb-2">验证码</label>
+                        <input type="text" id="register-verification-code" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请输入验证码" maxlength="6" inputmode="numeric">
+                    </div>
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-medium mb-2">设置密码</label>
+                        <div class="relative">
+                            <input type="password" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="请设置密码">
+                            <button class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-primary">
+                                <i class="fa fa-eye"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="flex items-center mb-6">
+                        <input type="checkbox" id="agree-terms" class="w-4 h-4 text-primary focus:ring-primary border-gray-300 rounded">
+                        <label for="agree-terms" class="ml-2 text-gray-700">
+                            我已阅读并同意<a href="#" class="text-primary hover:underline">《用户协议》</a>和<a href="#" class="text-primary hover:underline">《隐私政策》</a>
+                        </label>
+                    </div>
+                    <button id="register-submit" class="w-full px-6 py-3 bg-primary text-white rounded-lg font-medium hover:bg-dark transition-all-300">
+                        注册
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 预约成功弹窗 -->
+        <div id="appointment-success" class="fixed inset-0 flex items-center justify-center z-50 hidden">
+            <div class="absolute inset-0 bg-black bg-opacity-50"></div>
+            <div class="bg-white rounded-xl p-8 max-w-md w-full relative z-10">
+                <div class="text-center">
+                    <div class="w-20 h-20 rounded-full bg-green-100 flex items-center justify-center mx-auto mb-4">
+                        <i class="fa fa-check text-3xl text-green-500"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold mb-2">预约成功</h3>
+                    <p class="text-gray-600 mb-6">您已成功预约张伟医生，时间为2026年6月12日 09:30-10:00</p>
+                    <div class="bg-gray-50 rounded-lg p-4 mb-6 text-left">
+                        <div class="flex justify-between mb-2">
+                            <span class="text-gray-600">预约编号</span>
+                            <span class="font-medium">APT20260612001</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-gray-600">就诊方式</span>
+                            <span class="font-medium">在线问诊</span>
+                        </div>
+                    </div>
+                    <button id="close-success-modal" class="px-6 py-3 bg-primary text-white rounded-full font-medium hover:bg-dark transition-all-300">
+                        确定
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-gray-800 text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8">
+                <div>
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i class="fa fa-heartbeat text-primary text-2xl"></i>
+                        <span class="text-xl font-bold">在线问诊</span>
+                    </div>
+                    <p class="text-gray-400 mb-4">让健康咨询更便捷，随时随地连接专业医生。</p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-primary transition-all-300">
+                            <i class="fa fa-weixin text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-all-300">
+                            <i class="fa fa-weibo text-xl"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-primary transition-all-300">
+                            <i class="fa fa-qq text-xl"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">快速链接</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#home" class="text-gray-400 hover:text-primary transition-all-300">首页</a></li>
+                        <li><a href="#departments" class="text-gray-400 hover:text-primary transition-all-300">科室导航</a></li>
+                        <li><a href="#doctors" class="text-gray-400 hover:text-primary transition-all-300">医生团队</a></li>
+                        <li><a href="#appointment" class="text-gray-400 hover:text-primary transition-all-300">预约挂号</a></li>
+                        <li><a href="#consultation" class="text-gray-400 hover:text-primary transition-all-300">在线咨询</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">帮助中心</h3>
+                    <ul class="space-y-2">
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-all-300">使用指南</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-all-300">常见问题</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-all-300">隐私政策</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-all-300">用户协议</a></li>
+                        <li><a href="#" class="text-gray-400 hover:text-primary transition-all-300">联系我们</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">联系方式</h3>
+                    <ul class="space-y-2">
+                        <li class="flex items-center">
+                            <i class="fa fa-phone mr-2 text-primary"></i>
+                            <span class="text-gray-400">400-123-4567</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-envelope mr-2 text-primary"></i>
+                            <span class="text-gray-400">service@onlineclinic.com</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-map-marker mr-2 text-primary"></i>
+                            <span class="text-gray-400">北京市海淀区医疗科技园区</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-clock-o mr-2 text-primary"></i>
+                            <span class="text-gray-400">24小时在线服务</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-700 mt-8 pt-8 text-center">
+                <p class="text-gray-400">&copy; 2026 在线问诊平台 版权所有</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 导航栏滚动效果
+            const nav = document.getElementById('main-nav');
+            window.addEventListener('scroll', function() {
+                if (window.scrollY > 50) {
+                    nav.classList.add('bg-white', 'shadow-md');
+                    nav.classList.remove('bg-transparent');
+                } else {
+                    nav.classList.remove('shadow-md');
+                }
+            });
+            
+            // 移动端菜单切换
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            menuToggle.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+            });
+            
+            // 页面导航
+            const sections = ['home', 'departments', 'doctors', 'appointment', 'consultation', 'ai-diagnosis'];
+            const navLinks = document.querySelectorAll('.nav-link, .mobile-nav-link');
+            
+            navLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href').substring(1);
+                    
+                    // 隐藏所有页面
+                    sections.forEach(section => {
+                        document.getElementById(section).classList.add('hidden');
+                    });
+                    
+                    // 显示目标页面
+                    document.getElementById(targetId).classList.remove('hidden');
+                    
+                    // 关闭移动端菜单
+                    mobileMenu.classList.add('hidden');
+                    
+                    // 滚动到顶部
+                    window.scrollTo({
+                        top: 0,
+                        behavior: 'smooth'
+                    });
+                });
+            });
+            
+            // 首页按钮
+            document.getElementById('start-consultation').addEventListener('click', function() {
+                sections.forEach(section => {
+                    document.getElementById(section).classList.add('hidden');
+                });
+                document.getElementById('consultation').classList.remove('hidden');
+            });
+            
+            document.getElementById('find-doctor').addEventListener('click', function() {
+                sections.forEach(section => {
+                    document.getElementById(section).classList.add('hidden');
+                });
+                document.getElementById('doctors').classList.remove('hidden');
+            });
+            
+            // 科室卡片点击
+            const departmentCards = document.querySelectorAll('.department-card');
+            departmentCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    sections.forEach(section => {
+                        document.getElementById(section).classList.add('hidden');
+                    });
+                    document.getElementById('doctors').classList.remove('hidden');
+                });
+            });
+            
+            // 预约按钮点击
+            const appointmentBtns = document.querySelectorAll('.appointment-btn');
+            appointmentBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    sections.forEach(section => {
+                        document.getElementById(section).classList.add('hidden');
+                    });
+                    document.getElementById('appointment').classList.remove('hidden');
+                });
+            });
+            
+            // 预约步骤切换
+            document.getElementById('next-to-step-2').addEventListener('click', function() {
+                document.getElementById('step-1').classList.add('hidden');
+                document.getElementById('step-2').classList.remove('hidden');
+                
+                // 更新步骤指示器
+                document.querySelectorAll('.step-item')[1].querySelector('div').classList.remove('bg-gray-300', 'text-gray-600');
+                document.querySelectorAll('.step-item')[1].querySelector('div').classList.add('bg-primary', 'text-white');
+                document.querySelectorAll('.step-item')[1].querySelector('span').classList.remove('text-gray-500');
+                document.querySelectorAll('.step-item')[1].querySelector('span').classList.add('text-primary');
+                
+                document.querySelector('.absolute.top-1\\/2.left-0.w-1\\/3').classList.remove('w-1/3');
+                document.querySelector('.absolute.top-1\\/2.left-0.w-1\\/3').classList.add('w-2/3');
+            });
+            
+            document.getElementById('back-to-step-1').addEventListener('click', function() {
+                document.getElementById('step-2').classList.add('hidden');
+                document.getElementById('step-1').classList.remove('hidden');
+                
+                // 更新步骤指示器
+                document.querySelectorAll('.step-item')[1].querySelector('div').classList.remove('bg-primary', 'text-white');
+                document.querySelectorAll('.step-item')[1].querySelector('div').classList.add('bg-gray-300', 'text-gray-600');
+                document.querySelectorAll('.step-item')[1].querySelector('span').classList.remove('text-primary');
+                document.querySelectorAll('.step-item')[1].querySelector('span').classList.add('text-gray-500');
+                
+                document.querySelector('.absolute.top-1\\/2.left-0.w-2\\/3').classList.remove('w-2/3');
+                document.querySelector('.absolute.top-1\\/2.left-0.w-2\\/3').classList.add('w-1/3');
+            });
+            
+            document.getElementById('next-to-step-3').addEventListener('click', function() {
+                document.getElementById('step-2').classList.add('hidden');
+                document.getElementById('step-3').classList.remove('hidden');
+                
+                // 更新步骤指示器
+                document.querySelectorAll('.step-item')[2].querySelector('div').classList.remove('bg-gray-300', 'text-gray-600');
+                document.querySelectorAll('.step-item')[2].querySelector('div').classList.add('bg-primary', 'text-white');
+                document.querySelectorAll('.step-item')[2].querySelector('span').classList.remove('text-gray-500');
+                document.querySelectorAll('.step-item')[2].querySelector('span').classList.add('text-primary');
+                
+                document.querySelector('.absolute.top-1\\/2.left-0.w-2\\/3').classList.remove('w-2/3');
+                document.querySelector('.absolute.top-1\\/2.left-0.w-2\\/3').classList.add('w-full');
+            });
+            
+            document.getElementById('back-to-step-2').addEventListener('click', function() {
+                document.getElementById('step-3').classList.add('hidden');
+                document.getElementById('step-2').classList.remove('hidden');
+                
+                // 更新步骤指示器
+                document.querySelectorAll('.step-item')[2].querySelector('div').classList.remove('bg-primary', 'text-white');
+                document.querySelectorAll('.step-item')[2].querySelector('div').classList.add('bg-gray-300', 'text-gray-600');
+                document.querySelectorAll('.step-item')[2].querySelector('span').classList.remove('text-primary');
+                document.querySelectorAll('.step-item')[2].querySelector('span').classList.add('text-gray-500');
+                
+                document.querySelector('.absolute.top-1\\/2.left-0.w-full').classList.remove('w-full');
+                document.querySelector('.absolute.top-1\\/2.left-0.w-full').classList.add('w-2/3');
+            });
+            
+            // 确认预约
+            document.getElementById('confirm-appointment').addEventListener('click', function() {
+                document.getElementById('appointment-success').classList.remove('hidden');
+            });
+            
+            document.getElementById('close-success-modal').addEventListener('click', function() {
+                document.getElementById('appointment-success').classList.add('hidden');
+                
+                // 返回首页
+                sections.forEach(section => {
+                    document.getElementById(section).classList.add('hidden');
+                });
+                document.getElementById('home').classList.remove('hidden');
+            });
+            
+            // 聊天功能
+            const messageInput = document.getElementById('message-input');
+            const sendMessageBtn = document.getElementById('send-message');
+            const chatMessages = document.getElementById('chat-messages');
+            const emojiBtn = document.getElementById('emoji-btn');
+            const emojiPicker = document.getElementById('emoji-picker');
+            const emojiItems = document.querySelectorAll('.emoji-item');
+            const fileBtn = document.getElementById('file-btn');
+            const fileInput = document.getElementById('file-input');
+            const imageBtn = document.getElementById('image-btn');
+            const imageInput = document.getElementById('image-input');
+            const doctorListItems = document.querySelectorAll('.doctor-list-item');
+            const chatHeader = document.getElementById('chat-header');
+            const chatDoctorAvatar = document.getElementById('chat-doctor-avatar');
+            const chatDoctorName = document.getElementById('chat-doctor-name');
+            const chatDoctorTitle = document.getElementById('chat-doctor-title');
+            
+            // 当前选中的医生信息
+            let currentDoctor = {
+                id: '1',
+                name: '张伟',
+                title: '主任医师',
+                department: '内科',
+                avatar: 'https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D'
+            };
+            
+            // 医生回复模板
+            const doctorResponses = {
+                '1': [
+                    '感谢您的描述。根据您的症状，我建议您近期来医院做一个详细检查，包括血压、血常规等项目。同时，请注意休息，避免剧烈运动。',
+                    '您的情况需要进一步观察，如果症状加重请及时就医。建议保持规律作息，饮食清淡。',
+                    '根据您提供的信息，我认为您可能需要进行一些基础检查。请问您有测量过血压吗？'
+                ],
+                '2': [
+                    '作为儿科医生，我建议您带孩子来医院做一个详细的检查，包括血常规和肺部听诊。',
+                    '孩子的情况需要密切观察，注意保持室内空气流通，多喝温水。',
+                    '根据您描述的症状，可能是儿童常见的呼吸道感染。建议注意保暖，避免去人多的地方。'
+                ],
+                '3': [
+                    '作为骨科医生，我建议您来医院做一个X光检查，以确定具体的损伤情况。',
+                    '您的恢复情况看起来不错，请继续保持康复训练，但要注意不要过度劳累。',
+                    '建议您佩戴护具保护受伤部位，避免剧烈运动，定期复查。'
+                ]
+            };
+            
+            // 切换医生
+            function switchDoctor(doctorItem) {
+                // 移除所有医生的选中状态
+                doctorListItems.forEach(item => {
+                    item.classList.remove('bg-primary', 'bg-opacity-10');
+                });
+                
+                // 添加当前医生的选中状态
+                doctorItem.classList.add('bg-primary', 'bg-opacity-10');
+                
+                // 更新当前医生信息
+                currentDoctor = {
+                    id: doctorItem.dataset.doctorId,
+                    name: doctorItem.dataset.doctorName,
+                    title: doctorItem.dataset.doctorTitle,
+                    department: doctorItem.dataset.doctorDepartment,
+                    avatar: doctorItem.dataset.doctorAvatar
+                };
+                
+                // 更新聊天头部信息
+                chatDoctorAvatar.src = currentDoctor.avatar;
+                chatDoctorAvatar.alt = currentDoctor.name;
+                chatDoctorName.textContent = currentDoctor.name;
+                chatDoctorTitle.textContent = `${currentDoctor.title} | ${currentDoctor.department}`;
+                
+                // 清空聊天记录
+                chatMessages.innerHTML = `
+                    <div class="flex justify-center mb-4">
+                        <span class="text-xs bg-gray-100 text-gray-500 px-3 py-1 rounded-full">今天 ${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</span>
+                    </div>
+                    <div class="flex mb-4">
+                        <img src="${currentDoctor.avatar}" alt="${currentDoctor.name}" class="w-8 h-8 rounded-full object-cover">
+                        <div class="ml-2 max-w-[70%]">
+                            <div class="bg-light rounded-lg p-3">
+                                <p class="text-gray-800">您好，我是${currentDoctor.name}${currentDoctor.title}，请问有什么可以帮助您的？</p>
+                            </div>
+                            <span class="text-xs text-gray-500 mt-1 block">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</span>
+                        </div>
+                    </div>
+                `;
+                
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+            
+            // 发送消息
+            function sendMessage() {
+                const message = messageInput.value.trim();
+                if (message) {
+                    // 添加用户消息
+                    const userMessageHTML = `
+                        <div class="flex justify-end mb-4">
+                            <div class="mr-2 max-w-[70%]">
+                                <div class="bg-primary text-white rounded-lg p-3">
+                                    <p>${message}</p>
+                                </div>
+                                <span class="text-xs text-gray-500 mt-1 block text-right">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</span>
+                            </div>
+                            <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
+                                <i class="fa fa-user text-gray-600"></i>
+                            </div>
+                        </div>
+                    `;
+                    chatMessages.insertAdjacentHTML('beforeend', userMessageHTML);
+                    
+                    // 清空输入框
+                    messageInput.value = '';
+                    
+                    // 滚动到底部
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    
+                    // 模拟医生回复
+                    setTimeout(() => {
+                        const responses = doctorResponses[currentDoctor.id] || doctorResponses['1'];
+                        const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                        
+                        const doctorMessageHTML = `
+                            <div class="flex mb-4">
+                                <img src="${currentDoctor.avatar}" alt="${currentDoctor.name}" class="w-8 h-8 rounded-full object-cover">
+                                <div class="ml-2 max-w-[70%]">
+                                    <div class="bg-light rounded-lg p-3">
+                                        <p class="text-gray-800">${randomResponse}</p>
+                                    </div>
+                                    <span class="text-xs text-gray-500 mt-1 block">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</span>
+                                </div>
+                            </div>
+                        `;
+                        chatMessages.insertAdjacentHTML('beforeend', doctorMessageHTML);
+                        
+                        // 滚动到底部
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }, 1000);
+                }
+            }
+            
+            // 发送图片
+            function sendImage(file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const imageMessageHTML = `
+                        <div class="flex justify-end mb-4">
+                            <div class="mr-2 max-w-[70%]">
+                                <div class="bg-primary text-white rounded-lg p-3">
+                                    <img src="${e.target.result}" alt="发送的图片" class="max-w-full h-auto rounded-lg">
+                                </div>
+                                <span class="text-xs text-gray-500 mt-1 block text-right">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</span>
+                            </div>
+                            <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
+                                <i class="fa fa-user text-gray-600"></i>
+                            </div>
+                        </div>
+                    `;
+                    chatMessages.insertAdjacentHTML('beforeend', imageMessageHTML);
+                    
+                    // 滚动到底部
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                    
+                    // 模拟医生回复
+                    setTimeout(() => {
+                        const doctorMessageHTML = `
+                            <div class="flex mb-4">
+                                <img src="${currentDoctor.avatar}" alt="${currentDoctor.name}" class="w-8 h-8 rounded-full object-cover">
+                                <div class="ml-2 max-w-[70%]">
+                                    <div class="bg-light rounded-lg p-3">
+                                        <p class="text-gray-800">我看到了您发送的图片，这对诊断很有帮助。根据图片显示的情况，我建议您${currentDoctor.id === '3' ? '注意休息，避免剧烈运动' : '注意观察症状变化'}。</p>
+                                    </div>
+                                    <span class="text-xs text-gray-500 mt-1 block">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</span>
+                                </div>
+                            </div>
+                        `;
+                        chatMessages.insertAdjacentHTML('beforeend', doctorMessageHTML);
+                        
+                        // 滚动到底部
+                        chatMessages.scrollTop = chatMessages.scrollHeight;
+                    }, 1500);
+                };
+                reader.readAsDataURL(file);
+            }
+            
+            // 发送文件
+            function sendFile(file) {
+                const fileMessageHTML = `
+                    <div class="flex justify-end mb-4">
+                        <div class="mr-2 max-w-[70%]">
+                            <div class="bg-primary text-white rounded-lg p-3">
+                                <div class="flex items-center">
+                                    <i class="fa fa-file-text-o text-xl mr-3"></i>
+                                    <div>
+                                        <p class="font-medium">${file.name}</p>
+                                        <p class="text-xs opacity-80">${(file.size / 1024).toFixed(1)} KB</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <span class="text-xs text-gray-500 mt-1 block text-right">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</span>
+                        </div>
+                        <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center">
+                            <i class="fa fa-user text-gray-600"></i>
+                        </div>
+                    </div>
+                `;
+                chatMessages.insertAdjacentHTML('beforeend', fileMessageHTML);
+                
+                // 滚动到底部
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+                
+                // 模拟医生回复
+                setTimeout(() => {
+                    const doctorMessageHTML = `
+                        <div class="flex mb-4">
+                            <img src="${currentDoctor.avatar}" alt="${currentDoctor.name}" class="w-8 h-8 rounded-full object-cover">
+                            <div class="ml-2 max-w-[70%]">
+                                <div class="bg-light rounded-lg p-3">
+                                    <p class="text-gray-800">我已收到您的文件，会尽快查看。根据您提供的信息，我会给您一个专业的建议。</p>
+                                </div>
+                                <span class="text-xs text-gray-500 mt-1 block">${new Date().getHours()}:${String(new Date().getMinutes()).padStart(2, '0')}</span>
+                            </div>
+                        </div>
+                    `;
+                    chatMessages.insertAdjacentHTML('beforeend', doctorMessageHTML);
+                    
+                    // 滚动到底部
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 2000);
+            }
+            
+            // 绑定事件
+            sendMessageBtn.addEventListener('click', sendMessage);
+            
+            messageInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendMessage();
+                }
+            });
+            
+            // 表情按钮
+            emojiBtn.addEventListener('click', function() {
+                emojiPicker.classList.toggle('hidden');
+            });
+            
+            // 点击其他地方关闭表情选择器
+            document.addEventListener('click', function(e) {
+                if (!emojiBtn.contains(e.target) && !emojiPicker.contains(e.target)) {
+                    emojiPicker.classList.add('hidden');
+                }
+            });
+            
+            // 选择表情
+            emojiItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    messageInput.value += this.textContent;
+                    messageInput.focus();
+                });
+            });
+            
+            // 文件上传
+            fileBtn.addEventListener('click', function() {
+                fileInput.click();
+            });
+            
+            fileInput.addEventListener('change', function(e) {
+                if (this.files[0]) {
+                    sendFile(this.files[0]);
+                    this.value = '';
+                }
+            });
+            
+            // 图片上传
+            imageBtn.addEventListener('click', function() {
+                imageInput.click();
+            });
+            
+            imageInput.addEventListener('change', function(e) {
+                if (this.files[0]) {
+                    sendImage(this.files[0]);
+                    this.value = '';
+                }
+            });
+            
+            // 医生列表点击
+            doctorListItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    switchDoctor(this);
+                });
+            });
+            
+            // AI导诊功能
+            const aiInput = document.getElementById('ai-input');
+            const sendAiMessageBtn = document.getElementById('send-ai-message');
+            const aiChatContainer = document.getElementById('ai-chat-container');
+            const symptomAnalysis = document.getElementById('symptom-analysis');
+            const recommendedDepartments = document.getElementById('recommended-departments');
+            const recommendedDoctors = document.getElementById('recommended-doctors');
+            const voiceInputBtn = document.getElementById('voice-input-btn');
+            
+            // 症状关键词库
+            const symptomKeywords = {
+                '头痛': { departments: ['神经内科', '疼痛科'], severity: 2, symptoms: ['头痛', '头晕', '眩晕', '偏头痛', '紧张性头痛', '太阳穴疼', '后脑勺疼', '脑壳疼', '头胀', '头部不适', '头痛欲裂', '持续性头痛', '阵发性头痛'] },
+                '发热': { departments: ['感染科', '内科'], severity: 1, symptoms: ['发热', '发烧', '体温升高', '高烧', '低烧', '体温不正常', '体温过高', '低烧不退', '高烧不退', '忽冷忽热', '寒战', '怕冷'] },
+                '咳嗽': { departments: ['呼吸内科', '感染科'], severity: 1, symptoms: ['咳嗽', '咳痰', '干咳', '湿咳', '咳血', '喉咙痒', '咳嗽不止', '夜咳', '晨起咳嗽', '痰中带血', '喉咙痛', '声音嘶哑'] },
+                '腹痛': { departments: ['消化内科', '普外科'], severity: 2, symptoms: ['腹痛', '胃痛', '肚子疼', '绞痛', '钝痛', '肚脐周围疼', '上腹痛', '下腹痛', '左侧腹痛', '右侧腹痛', '腹部绞痛', '腹部钝痛', '腹部胀气', '腹部不适'] },
+                '胸痛': { departments: ['心内科', '呼吸内科', '胸外科'], severity: 3, symptoms: ['胸痛', '胸闷', '心悸', '气短', '呼吸困难', '心跳加快', '心前区疼痛', '胸骨后疼痛', '压榨性胸痛', '刺痛', '钝痛', '烧灼感'] },
+                '皮疹': { departments: ['皮肤科', '过敏科'], severity: 1, symptoms: ['皮疹', '皮肤瘙痒', '红斑', '丘疹', '荨麻疹', '皮肤红', '皮肤痒', '湿疹', '皮炎', '痤疮', '痘痘', '粉刺', '皮肤干燥', '皮肤脱屑'] },
+                '关节痛': { departments: ['骨科', '风湿免疫科'], severity: 2, symptoms: ['关节痛', '骨痛', '肌肉酸痛', '关节炎', '风湿', '膝盖疼', '腰疼', '关节肿胀', '关节僵硬', '活动受限', '晨僵', '肩关节痛', '肘关节痛', '腕关节痛', '踝关节痛'] },
+                '恶心呕吐': { departments: ['消化内科', '神经内科'], severity: 2, symptoms: ['恶心', '呕吐', '反胃', '吐酸水', '食欲不振', '吃不下饭', '食不下咽', '饭后呕吐', '晨起呕吐', '喷射性呕吐', '胆汁呕吐', '腹胀', '嗳气'] },
+                '失眠': { departments: ['神经内科', '心理科'], severity: 1, symptoms: ['失眠', '入睡困难', '多梦', '易醒', '睡眠质量差', '睡不着', '入睡慢', '早醒', '睡眠浅', '夜醒频繁', '睡眠不足', '睡眠障碍', '辗转难眠'] },
+                '疲劳': { departments: ['内科', '内分泌科'], severity: 1, symptoms: ['疲劳', '乏力', '无力', '虚弱', '精神不振', '没精神', '浑身无力', '四肢乏力', '倦怠', '嗜睡', '提不起精神', '容易疲劳'] },
+                '视力问题': { departments: ['眼科', '神经内科'], severity: 2, symptoms: ['视力模糊', '眼睛疼', '看不清', '眼睛干涩', '眼睛红肿', '视力下降', '视物模糊', '眼睛疲劳', '眼睛痒', '眼睛分泌物多', '畏光', '流泪', '复视'] },
+                '听力问题': { departments: ['耳鼻喉科'], severity: 1, symptoms: ['耳鸣', '听力下降', '耳朵疼', '耳朵嗡嗡响', '耳闷', '耳堵', '听力减退', '耳朵流水', '耳朵流脓', '眩晕', '平衡障碍'] },
+                '口腔问题': { departments: ['口腔科'], severity: 1, symptoms: ['牙痛', '牙龈出血', '口腔溃疡', '口臭', '牙齿敏感', '牙龈肿痛', '牙龈萎缩', '牙齿松动', '咀嚼困难', '张口受限', '口腔异味'] },
+                '泌尿系统问题': { departments: ['泌尿外科', '肾内科'], severity: 2, symptoms: ['尿频', '尿急', '尿痛', '尿血', '排尿困难', '尿不尽', '尿失禁', '遗尿', '夜尿增多', '尿液浑浊', '尿液异味', '尿路刺激征'] },
+                '妇科问题': { departments: ['妇科'], severity: 2, symptoms: ['月经不调', '痛经', '白带异常', '外阴瘙痒', '下腹痛', '月经紊乱', '月经量多', '月经量少', '月经推迟', '月经提前', '闭经', '阴道出血', '外阴疼痛'] },
+                '儿科问题': { departments: ['儿科'], severity: 2, symptoms: ['小儿发热', '小儿咳嗽', '小儿腹泻', '小儿皮疹', '小儿哭闹', '小儿呕吐', '小儿便秘', '小儿厌食', '小儿遗尿', '小儿夜啼', '小儿抽搐', '小儿发育迟缓'] },
+                '精神心理问题': { departments: ['心理科', '精神科'], severity: 2, symptoms: ['焦虑', '抑郁', '情绪低落', '烦躁不安', '失眠多梦', '情绪不稳', '易怒', '紧张', '恐惧', '强迫症状', '记忆力下降', '注意力不集中'] },
+                '内分泌问题': { departments: ['内分泌科'], severity: 2, symptoms: ['多饮', '多尿', '多食', '体重减轻', '疲乏无力', '体重增加', '肥胖', '消瘦', '怕热', '怕冷', '多汗', '手抖', '心悸'] },
+                '血液系统问题': { departments: ['血液科'], severity: 3, symptoms: ['贫血', '出血倾向', '淋巴结肿大', '发热不退', '体重下降', '面色苍白', '乏力', '头晕', '鼻出血', '牙龈出血', '皮肤瘀斑', '月经过多'] },
+                '肿瘤相关问题': { departments: ['肿瘤科'], severity: 3, symptoms: ['肿块', '疼痛', '出血', '消瘦', '乏力', '体重减轻', '食欲不振', '盗汗', '发热', '贫血', '恶病质', '肿瘤标志物升高'] },
+                '中毒相关问题': { departments: ['急诊科', '中毒科'], severity: 4, symptoms: ['恶心呕吐', '腹痛腹泻', '头晕头痛', '意识障碍', '呼吸困难', '抽搐', '昏迷', '瞳孔改变', '皮肤黏膜改变', '心律失常', '血压下降'] },
+                '外伤相关问题': { departments: ['外科', '骨科'], severity: 3, symptoms: ['外伤', '出血', '疼痛', '肿胀', '活动受限', '伤口感染', '骨折', '脱位', '扭伤', '挫伤', '撕裂伤', '烧伤', '烫伤'] },
+                '耳鼻喉科问题': { departments: ['耳鼻喉科'], severity: 2, symptoms: ['鼻塞', '流涕', '打喷嚏', '鼻痒', '嗅觉减退', '鼻出血', '鼻炎', '鼻窦炎', '咽喉炎', '扁桃体炎', '声音嘶哑', '吞咽困难'] },
+                '皮肤科问题': { departments: ['皮肤科'], severity: 1, symptoms: ['脱发', '白发', '多汗', '少汗', '皮肤色素沉着', '皮肤色素减退', '皮肤肿瘤', '皮肤赘生物', '甲病', '多汗症', '臭汗症'] },
+                '骨科问题': { departments: ['骨科'], severity: 2, symptoms: ['骨折', '脱位', '腰痛', '颈痛', '肩痛', '腿痛', '肢体畸形', '活动障碍', '关节脱位', '脊柱侧弯', '骨质疏松'] },
+                '风湿免疫科问题': { departments: ['风湿免疫科'], severity: 2, symptoms: ['晨僵', '关节肿痛', '关节畸形', '皮疹', '发热', '乏力', '体重减轻', '肌肉疼痛', '雷诺现象', '口干', '眼干'] },
+                '神经内科问题': { departments: ['神经内科'], severity: 3, symptoms: ['肢体麻木', '肢体无力', '言语障碍', '吞咽困难', '步态异常', '共济失调', '震颤', '抽搐', '癫痫发作', '意识障碍', '记忆力减退'] },
+                '心内科问题': { departments: ['心内科'], severity: 3, symptoms: ['心律失常', '心跳过快', '心跳过慢', '心前区不适', '血压升高', '血压降低', '水肿', '呼吸困难', '端坐呼吸', '夜间阵发性呼吸困难'] },
+                '呼吸内科问题': { departments: ['呼吸内科'], severity: 2, symptoms: ['气短', '气促', '喘息', '胸闷', '胸痛', '咳痰', '痰中带血', '咯血', '呼吸困难', '呼吸衰竭', '睡眠呼吸暂停'] },
+                '消化内科问题': { departments: ['消化内科'], severity: 2, symptoms: ['腹泻', '便秘', '腹胀', '腹痛', '恶心', '呕吐', '黄疸', '消化不良', '食欲不振', '体重减轻', '便血', '黑便'] },
+                '肾内科问题': { departments: ['肾内科'], severity: 3, symptoms: ['水肿', '尿量减少', '尿量增多', '蛋白尿', '血尿', '高血压', '肾功能异常', '电解质紊乱', '酸中毒', '尿毒症症状'] }
+            };
+            
+            // 科室对应的医生数据
+            const departmentDoctors = {
+                '神经内科': [
+                    { name: '张伟', title: '主任医师', specialty: '头痛、眩晕、帕金森病', avatar: 'https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D' },
+                    { name: '李明', title: '副主任医师', specialty: '癫痫、神经退行性疾病', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D' }
+                ],
+                '心内科': [
+                    { name: '王强', title: '主任医师', specialty: '冠心病、心律失常', avatar: 'https://p26-doubao-search-sign.byteimg.com/labis/image/d9a0273000d778556a3898b8e5307504~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=c3J31zyR%2F6U3oHF32OUyDq%2BavE8%3D' },
+                    { name: '赵丽', title: '副主任医师', specialty: '高血压、心力衰竭', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009057726891294788~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=p3Ec2sfHZpPzXOkp4HCrX2sgllo%3D' }
+                ],
+                '呼吸内科': [
+                    { name: '刘芳', title: '主任医师', specialty: '哮喘、慢阻肺', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009057726891294788~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=p3Ec2sfHZpPzXOkp4HCrX2sgllo%3D' },
+                    { name: '陈明', title: '副主任医师', specialty: '肺炎、肺部感染', avatar: 'https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D' }
+                ],
+                '消化内科': [
+                    { name: '张伟', title: '主任医师', specialty: '胃溃疡、结肠炎', avatar: 'https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D' },
+                    { name: '李娜', title: '副主任医师', specialty: '肝炎、肝硬化', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D' }
+                ],
+                '骨科': [
+                    { name: '王强', title: '主任医师', specialty: '骨折、关节置换', avatar: 'https://p26-doubao-search-sign.byteimg.com/labis/image/d9a0273000d778556a3898b8e5307504~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=c3J31zyR%2F6U3oHF32OUyDq%2BavE8%3D' },
+                    { name: '张伟', title: '副主任医师', specialty: '脊柱外科、腰间盘突出', avatar: 'https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D' }
+                ],
+                '皮肤科': [
+                    { name: '李娜', title: '主任医师', specialty: '湿疹、皮炎、痤疮', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D' },
+                    { name: '赵丽', title: '副主任医师', specialty: '荨麻疹、皮肤过敏', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009057726891294788~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=p3Ec2sfHZpPzXOkp4HCrX2sgllo%3D' }
+                ],
+                '眼科': [
+                    { name: '李明', title: '主任医师', specialty: '白内障、青光眼', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D' },
+                    { name: '刘芳', title: '副主任医师', specialty: '近视、干眼症', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009057726891294788~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=p3Ec2sfHZpPzXOkp4HCrX2sgllo%3D' }
+                ],
+                '泌尿外科': [
+                    { name: '陈明', title: '主任医师', specialty: '尿路结石、前列腺疾病', avatar: 'https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D' },
+                    { name: '王强', title: '副主任医师', specialty: '泌尿系统肿瘤、尿路梗阻', avatar: 'https://p26-doubao-search-sign.byteimg.com/labis/image/d9a0273000d778556a3898b8e5307504~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=c3J31zyR%2F6U3oHF32OUyDq%2BavE8%3D' }
+                ],
+                '妇科': [
+                    { name: '李娜', title: '主任医师', specialty: '妇科炎症、月经不调', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D' },
+                    { name: '赵丽', title: '副主任医师', specialty: '妇科肿瘤、不孕不育', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009057726891294788~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=p3Ec2sfHZpPzXOkp4HCrX2sgllo%3D' }
+                ],
+                '儿科': [
+                    { name: '张伟', title: '主任医师', specialty: '小儿呼吸、小儿发热', avatar: 'https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D' },
+                    { name: '刘芳', title: '副主任医师', specialty: '小儿消化、小儿发育', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009057726891294788~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=p3Ec2sfHZpPzXOkp4HCrX2sgllo%3D' }
+                ],
+                '心理科': [
+                    { name: '李明', title: '主任医师', specialty: '抑郁症、焦虑症', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D' },
+                    { name: '王强', title: '副主任医师', specialty: '失眠、心理障碍', avatar: 'https://p26-doubao-search-sign.byteimg.com/labis/image/d9a0273000d778556a3898b8e5307504~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=c3J31zyR%2F6U3oHF32OUyDq%2BavE8%3D' }
+                ],
+                '内分泌科': [
+                    { name: '陈明', title: '主任医师', specialty: '糖尿病、甲状腺疾病', avatar: 'https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D' },
+                    { name: '李娜', title: '副主任医师', specialty: '肥胖症、骨质疏松', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D' }
+                ],
+                '耳鼻喉科': [
+                    { name: '张伟', title: '主任医师', specialty: '中耳炎、鼻炎、咽喉炎', avatar: 'https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D' },
+                    { name: '李明', title: '副主任医师', specialty: '耳鸣、听力障碍、眩晕', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D' }
+                ],
+                '皮肤科': [
+                    { name: '李娜', title: '主任医师', specialty: '湿疹、皮炎、痤疮', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D' },
+                    { name: '赵丽', title: '副主任医师', specialty: '荨麻疹、皮肤过敏、银屑病', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009057726891294788~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=p3Ec2sfHZpPzXOkp4HCrX2sgllo%3D' }
+                ],
+                '风湿免疫科': [
+                    { name: '王强', title: '主任医师', specialty: '类风湿关节炎、系统性红斑狼疮', avatar: 'https://p26-doubao-search-sign.byteimg.com/labis/image/d9a0273000d778556a3898b8e5307504~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=c3J31zyR%2F6U3oHF32OUyDq%2BavE8%3D' },
+                    { name: '刘芳', title: '副主任医师', specialty: '干燥综合征、强直性脊柱炎', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009057726891294788~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=p3Ec2sfHZpPzXOkp4HCrX2sgllo%3D' }
+                ],
+                '血液科': [
+                    { name: '陈明', title: '主任医师', specialty: '贫血、白血病、淋巴瘤', avatar: 'https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D' },
+                    { name: '张伟', title: '副主任医师', specialty: '血小板减少症、血友病', avatar: 'https://p11-doubao-search-sign.byteimg.com/labis/1bf1ace0a5da53a67dd4408e6697b0c0~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=20NOMxpvsuMt0ieeztxQEkFGtZo%3D' }
+                ],
+                '肿瘤科': [
+                    { name: '李明', title: '主任医师', specialty: '肺癌、胃癌、乳腺癌', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D' },
+                    { name: '王强', title: '副主任医师', specialty: '肠癌、肝癌、胰腺癌', avatar: 'https://p26-doubao-search-sign.byteimg.com/labis/image/d9a0273000d778556a3898b8e5307504~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=c3J31zyR%2F6U3oHF32OUyDq%2BavE8%3D' }
+                ],
+                '肾内科': [
+                    { name: '刘芳', title: '主任医师', specialty: '肾炎、肾功能衰竭、肾病综合征', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009057726891294788~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=p3Ec2sfHZpPzXOkp4HCrX2sgllo%3D' },
+                    { name: '李娜', title: '副主任医师', specialty: '尿路感染、肾盂肾炎', avatar: 'https://p11-doubao-search-sign.byteimg.com/tos-cn-i-be4g95zd3a/1009046276522901559~tplv-be4g95zd3a-image.jpeg?lk3s=feb11e32&x-expires=1790380190&x-signature=ZJFwtRxQoo%2Bc%2Fml4YYiZ8n384vI%3D' }
+                ]
+            };
+            
+            // 分析用户输入的症状
+            function analyzeSymptoms(userInput) {
+                const detectedSymptoms = [];
+                const matchedKeywords = [];
+                
+                // 遍历关键词库，检测症状
+                for (const [key, data] of Object.entries(symptomKeywords)) {
+                    for (const symptom of data.symptoms) {
+                        if (userInput.toLowerCase().includes(symptom.toLowerCase())) {
+                            detectedSymptoms.push(key);
+                            matchedKeywords.push(symptom);
+                            break;
+                        }
+                    }
+                }
+                
+                // 去重
+                const uniqueSymptoms = [...new Set(detectedSymptoms)];
+                const uniqueKeywords = [...new Set(matchedKeywords)];
+                
+                // 确定推荐科室
+                const recommendedDeps = new Set();
+                let maxSeverity = 0;
+                
+                uniqueSymptoms.forEach(symptom => {
+                    const data = symptomKeywords[symptom];
+                    data.departments.forEach(dept => recommendedDeps.add(dept));
+                    if (data.severity > maxSeverity) {
+                        maxSeverity = data.severity;
+                    }
+                });
+                
+                return {
+                    symptoms: uniqueSymptoms,
+                    keywords: uniqueKeywords,
+                    departments: Array.from(recommendedDeps),
+                    severity: maxSeverity
+                };
+            }
+            
+            // 添加用户消息到聊天界面
+            function addUserMessage(message) {
+                const userMessageHTML = `
+                    <div class="flex justify-end mb-6 user-message">
+                        <div class="mr-3 max-w-[80%]">
+                            <div class="bg-primary bg-opacity-30 rounded-lg p-4">
+                                <p>${message}</p>
+                            </div>
+                        </div>
+                        <div class="w-10 h-10 rounded-full bg-white bg-opacity-20 flex items-center justify-center flex-shrink-0">
+                            <i class="fa fa-user"></i>
+                        </div>
+                    </div>
+                `;
+                aiChatContainer.insertAdjacentHTML('beforeend', userMessageHTML);
+                aiChatContainer.scrollTop = aiChatContainer.scrollHeight;
+            }
+            
+            // 添加AI消息到聊天界面
+            function addAIMessage(message, isFinal = false) {
+                const aiMessageHTML = `
+                    <div class="flex mb-6 ai-message">
+                        <div class="w-10 h-10 rounded-full bg-primary bg-opacity-30 flex items-center justify-center flex-shrink-0">
+                            <i class="fa fa-robot text-xl"></i>
+                        </div>
+                        <div class="ml-3 max-w-[80%]">
+                            <div class="bg-white bg-opacity-10 rounded-lg p-4">
+                                ${message}
+                            </div>
+                            <span class="text-xs opacity-70 mt-1 block">AI助手</span>
+                        </div>
+                    </div>
+                `;
+                aiChatContainer.insertAdjacentHTML('beforeend', aiMessageHTML);
+                aiChatContainer.scrollTop = aiChatContainer.scrollHeight;
+            }
+            
+            // 更新症状分析结果
+            function updateSymptomAnalysis(analysis) {
+                if (analysis.symptoms.length === 0) {
+                    symptomAnalysis.innerHTML = `
+                        <div class="text-center py-8 opacity-70">
+                            <i class="fa fa-question-circle text-4xl mb-3"></i>
+                            <p>无法识别您描述的症状</p>
+                            <p class="text-sm mt-2">请尝试更详细地描述您的不适</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                const severityText = ['轻度', '中度', '重度', '紧急'];
+                const severityColor = ['text-green-300', 'text-yellow-300', 'text-orange-300', 'text-red-300'];
+                
+                symptomAnalysis.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">检测到的症状：</span>
+                            <span class="px-3 py-1 rounded-full bg-white bg-opacity-20 text-sm">${analysis.symptoms.length} 项</span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            ${analysis.keywords.map(keyword => `
+                                <span class="px-3 py-1 bg-primary bg-opacity-20 rounded-full text-sm">${keyword}</span>
+                            `).join('')}
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="font-medium">症状严重程度：</span>
+                            <span class="${severityColor[analysis.severity]} font-medium">${severityText[analysis.severity]}</span>
+                        </div>
+                        <div class="w-full bg-white bg-opacity-10 rounded-full h-2">
+                            <div class="bg-primary h-2 rounded-full" style="width: ${(analysis.severity + 1) * 25}%"></div>
+                        </div>
+                        ${analysis.severity >= 3 ? `
+                            <div class="bg-red-500 bg-opacity-20 p-3 rounded-lg border border-red-500 border-opacity-30">
+                                <p class="text-sm flex items-center">
+                                    <i class="fa fa-exclamation-triangle mr-2"></i>
+                                    您的症状可能较为严重，建议立即就医
+                                </p>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+            
+            // 更新推荐科室
+            function updateRecommendedDepartments(departments) {
+                if (departments.length === 0) {
+                    recommendedDepartments.innerHTML = `
+                        <div class="text-center py-4 opacity-70">
+                            <p>无法推荐相关科室</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                recommendedDepartments.innerHTML = departments.map((dept, index) => `
+                    <div class="bg-white bg-opacity-10 rounded-xl p-4 hover:bg-opacity-20 transition-all-300 cursor-pointer border-l-4 ${index === 0 ? 'border-primary' : 'border-transparent'}">
+                        <div class="flex items-center justify-between">
+                            <h4 class="font-medium">${dept}</h4>
+                            <span class="text-xs opacity-70">${index === 0 ? '最佳选择' : `${index + 1} 推荐`}</span>
+                        </div>
+                        <p class="text-sm opacity-80 mt-1">
+                            ${getDepartmentDescription(dept)}
+                        </p>
+                    </div>
+                `).join('');
+                
+                // 添加点击事件
+                recommendedDepartments.querySelectorAll('.bg-white.bg-opacity-10').forEach(deptCard => {
+                    deptCard.addEventListener('click', function() {
+                        const deptName = this.querySelector('h4').textContent;
+                        updateRecommendedDoctors([deptName]);
+                    });
+                });
+            }
+            
+            // 更新推荐医生
+            function updateRecommendedDoctors(departments) {
+                let doctors = [];
+                
+                departments.forEach(dept => {
+                    if (departmentDoctors[dept]) {
+                        doctors = doctors.concat(
+                            departmentDoctors[dept].map(doctor => ({
+                                ...doctor,
+                                department: dept
+                            }))
+                        );
+                    }
+                });
+                
+                if (doctors.length === 0) {
+                    recommendedDoctors.innerHTML = `
+                        <div class="text-center py-4 opacity-70">
+                            <p>暂无相关科室的医生信息</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                recommendedDoctors.innerHTML = doctors.slice(0, 3).map(doctor => `
+                    <div class="bg-white bg-opacity-10 rounded-xl p-4 hover:bg-opacity-20 transition-all-300 cursor-pointer">
+                        <div class="flex items-center">
+                            <img src="${doctor.avatar}" alt="${doctor.name}" class="w-12 h-12 rounded-full object-cover">
+                            <div class="ml-3 flex-1">
+                                <div class="flex justify-between items-center">
+                                    <h4 class="font-medium">${doctor.name}</h4>
+                                    <span class="text-xs bg-primary bg-opacity-20 px-2 py-1 rounded">${doctor.department}</span>
+                                </div>
+                                <p class="text-sm opacity-80">${doctor.title}</p>
+                                <p class="text-xs opacity-70 mt-1">擅长：${doctor.specialty}</p>
+                            </div>
+                        </div>
+                        <div class="mt-3 flex justify-end">
+                            <button class="px-4 py-1 bg-primary text-white rounded-full text-sm hover:bg-opacity-80 transition-all-300">
+                                预约咨询
+                            </button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            // 获取科室描述
+            function getDepartmentDescription(department) {
+                const descriptions = {
+                    '神经内科': '诊治神经系统疾病，如头痛、癫痫、帕金森病等',
+                    '心内科': '诊治心脏及血管系统疾病，如冠心病、心律失常等',
+                    '呼吸内科': '诊治呼吸系统疾病，如肺炎、哮喘、慢阻肺等',
+                    '消化内科': '诊治消化系统疾病，如胃炎、肝炎、结肠炎等',
+                    '骨科': '诊治骨骼、关节、肌肉等运动系统疾病',
+                    '皮肤科': '诊治皮肤、黏膜等相关疾病，如湿疹、皮炎等',
+                    '感染科': '诊治各种感染性疾病，如流感、肝炎、结核等',
+                    '疼痛科': '专注于各种慢性疼痛的诊断和治疗',
+                    '普外科': '诊治需要手术治疗的腹部、体表等疾病',
+                    '风湿免疫科': '诊治风湿免疫性疾病，如类风湿关节炎、红斑狼疮等',
+                    '心理科': '诊治心理、精神方面的疾病，如抑郁症、焦虑症等',
+                    '内分泌科': '诊治内分泌系统疾病，如糖尿病、甲状腺疾病等',
+                    '眼科': '诊治眼部疾病，如白内障、青光眼、近视等',
+                    '耳鼻喉科': '诊治耳朵、鼻子、咽喉等部位的疾病',
+                    '口腔科': '诊治口腔及相关组织的疾病，如龋齿、牙周炎等',
+                    '过敏科': '诊治各种过敏性疾病，如过敏性鼻炎、荨麻疹等',
+                    '胸外科': '诊治胸部器官的外科疾病，如肺癌、气胸等',
+                    '泌尿外科': '诊治泌尿系统疾病，如肾炎、膀胱炎、尿路结石等',
+                    '肾内科': '诊治肾脏疾病，如肾炎、肾功能衰竭、肾病综合征等',
+                    '妇科': '诊治女性生殖系统疾病，如月经不调、妇科炎症、肿瘤等',
+                    '儿科': '诊治儿童常见疾病，如小儿发热、腹泻、呼吸道感染等',
+                    '精神科': '诊治精神心理疾病，如精神分裂症、抑郁症、焦虑症等',
+                    '内分泌科': '诊治内分泌系统疾病，如糖尿病、甲状腺疾病、肥胖症等',
+                    '血液科': '诊治血液系统疾病，如贫血、白血病、淋巴瘤等',
+                    '肿瘤科': '诊治各种恶性肿瘤，如肺癌、胃癌、乳腺癌等',
+                    '急诊科': '处理各种急危重症，如外伤、中毒、心脑血管急症等',
+                    '中毒科': '专门诊治各种中毒性疾病，如食物中毒、化学品中毒等',
+                    '外科': '诊治需要手术治疗的疾病，如外伤、肿瘤、畸形等',
+                    '风湿免疫科': '诊治风湿免疫性疾病，如类风湿关节炎、系统性红斑狼疮、干燥综合征等',
+                    '精神科': '诊治精神心理疾病，如精神分裂症、抑郁症、焦虑症、强迫症等',
+                    '耳鼻喉科': '诊治耳朵、鼻子、咽喉等部位的疾病，如中耳炎、鼻炎、咽喉炎等',
+                    '口腔科': '诊治口腔及相关组织的疾病，如龋齿、牙周炎、口腔溃疡等',
+                    '皮肤科': '诊治皮肤、黏膜等相关疾病，如湿疹、皮炎、痤疮、荨麻疹等',
+                    '骨科': '诊治骨骼、关节、肌肉等运动系统疾病，如骨折、关节炎、骨质疏松等',
+                    '疼痛科': '专注于各种慢性疼痛的诊断和治疗，如头痛、腰背痛、神经痛等',
+                    '感染科': '诊治各种感染性疾病，如流感、肝炎、结核、艾滋病等',
+                    '普外科': '诊治需要手术治疗的腹部、体表等疾病，如疝气、阑尾炎、胆结石等'
+                };
+                
+                return descriptions[department] || '专业医疗服务';
+            }
+            
+            // 发送AI消息并处理分析
+            function sendAiMessage() {
+                const message = aiInput.value.trim();
+                if (!message) return;
+                
+                // 添加用户消息
+                addUserMessage(message);
+                
+                // 清空输入框
+                aiInput.value = '';
+                
+                // 显示正在分析的消息
+                addAIMessage(`
+                    <p>正在分析您描述的症状，请稍候...</p>
+                    <div class="mt-3 flex items-center">
+                        <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                        <span class="text-sm opacity-80">症状识别中...</span>
+                    </div>
+                `);
+                
+                // 模拟分析过程
+                setTimeout(() => {
+                    // 分析症状
+                    const analysis = analyzeSymptoms(message);
+                    
+                    // 更新症状分析结果
+                    updateSymptomAnalysis(analysis);
+                    
+                    // 更新推荐科室
+                    updateRecommendedDepartments(analysis.departments);
+                    
+                    // 更新推荐医生
+                    updateRecommendedDoctors(analysis.departments.slice(0, 2));
+                    
+                    // 移除正在分析的消息
+                    const analyzingMessage = aiChatContainer.querySelector('.ai-message:last-child');
+                    if (analyzingMessage) {
+                        analyzingMessage.remove();
+                    }
+                    
+                    // 显示最终分析结果
+                    if (analysis.symptoms.length === 0) {
+                        addAIMessage(`
+                            <p>很抱歉，我无法识别您描述的症状。</p>
+                            <p class="mt-2">请尝试提供更多详细信息，例如：</p>
+                            <ul class="mt-2 list-disc list-inside space-y-1">
+                                <li>具体的不适部位</li>
+                                <li>症状持续时间</li>
+                                <li>疼痛性质（如果有）</li>
+                                <li>是否有其他伴随症状</li>
+                            </ul>
+                            <p class="mt-2">更详细的描述有助于我更准确地为您推荐合适的科室。</p>
+                        `);
+                    } else {
+                        const severityText = ['轻度', '中度', '重度', '紧急'];
+                        const urgencyText = analysis.severity >= 2 ? '建议您尽快就医' : '建议您适时就医';
+                        
+                        addAIMessage(`
+                            <p>根据您的症状描述，我已完成初步分析：</p>
+                            <ul class="mt-2 list-disc list-inside space-y-1">
+                                <li>检测到 <strong>${analysis.symptoms.length}</strong> 种主要症状</li>
+                                <li>症状严重程度：<strong>${severityText[analysis.severity]}</strong></li>
+                                <li>推荐就诊科室：<strong>${analysis.departments.slice(0, 2).join('、')}</strong></li>
+                            </ul>
+                            <p class="mt-2">${urgencyText}，我已为您推荐了合适的科室和医生，您可以在右侧查看详情。</p>
+                            <p class="mt-2 text-sm opacity-80">* 请注意：AI分析仅供参考，不能替代专业医生的面诊</p>
+                        `, true);
+                    }
+                }, 2000);
+            }
+            
+            // 语音输入功能（模拟）
+            function startVoiceInput() {
+                voiceInputBtn.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i>正在聆听...';
+                voiceInputBtn.classList.add('bg-primary', 'bg-opacity-30');
+                
+                // 模拟语音识别过程
+                setTimeout(() => {
+                    const sampleSymptoms = [
+                        '我最近经常头痛，尤其是早上起床后，有时候还会伴随眩晕',
+                        '我发烧三天了，体温38度5，还有咳嗽和咽痛的症状',
+                        '我腹痛已经两天了，主要在肚脐周围，有时候会恶心想吐',
+                        '我最近总是感到胸闷气短，尤其是运动后更加明显',
+                        '我皮肤最近起了很多红疹，非常痒，尤其是晚上更严重',
+                        '我最近膝盖关节很疼，尤其是上下楼梯的时候',
+                        '我眼睛最近看东西模糊，而且经常干涩疼痛',
+                    '我最近总是尿频尿急，有时候还会尿痛',
+                    '我最近月经不调，经常推迟，而且痛经很严重',
+                    '我家孩子发烧两天了，还有咳嗽和流鼻涕的症状',
+                    '我最近总是感到焦虑和抑郁，晚上也睡不好觉',
+                    '我最近总是口渴，喝很多水，而且体重下降了',
+                    '我最近总是感到疲劳乏力，脸色苍白，而且容易出血',
+                    '我最近发现身上有个肿块，而且总是感到疼痛',
+                    '我刚才吃了不干净的东西，现在腹痛腹泻很严重',
+                    '我刚才不小心摔倒了，膝盖受了伤，现在很疼'
+                    ];
+                    
+                    const randomSymptom = sampleSymptoms[Math.floor(Math.random() * sampleSymptoms.length)];
+                    aiInput.value = randomSymptom;
+                    
+                    voiceInputBtn.innerHTML = '<i class="fa fa-microphone mr-2"></i>语音描述症状';
+                    voiceInputBtn.classList.remove('bg-primary', 'bg-opacity-30');
+                    
+                    // 自动发送
+                    sendAiMessage();
+                }, 3000);
+            }
+            
+            // 绑定事件
+            sendAiMessageBtn.addEventListener('click', sendAiMessage);
+            
+            aiInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    sendAiMessage();
+                }
+            });
+            
+            voiceInputBtn.addEventListener('click', startVoiceInput);
+            
+            // 症状标签点击
+            const symptomTags = document.querySelectorAll('.px-3.py-1.bg-white.bg-opacity-10.rounded-full.text-sm');
+            symptomTags.forEach(tag => {
+                tag.addEventListener('click', function() {
+                    aiInput.value = `我最近出现${this.textContent}症状`;
+                    aiInput.focus();
+                });
+            });
+            
+            // 科室筛选
+            const departmentFilters = document.querySelectorAll('.department-filter');
+            departmentFilters.forEach(filter => {
+                filter.addEventListener('click', function() {
+                    // 移除所有筛选按钮的活跃状态
+                    departmentFilters.forEach(btn => {
+                        btn.classList.remove('bg-primary', 'text-white');
+                        btn.classList.add('bg-white', 'text-gray-700');
+                    });
+                    
+                    // 添加当前按钮的活跃状态
+                    this.classList.remove('bg-white', 'text-gray-700');
+                    this.classList.add('bg-primary', 'text-white');
+                    
+                    // 这里可以添加实际的筛选逻辑
+                });
+            });
+            
+            // 加载更多医生
+            document.getElementById('load-more-doctors').addEventListener('click', function() {
+                this.innerHTML = '<i class="fa fa-spinner fa-spin mr-2"></i> 加载中...';
+                
+                // 模拟加载延迟
+                setTimeout(() => {
+                    this.innerHTML = '加载更多医生';
+                    alert('已加载全部医生');
+                }, 1500);
+            });
+            
+            // 登录/注册功能
+            const loginModal = document.getElementById('login-modal');
+            const loginBtn = document.getElementById('login-btn');
+            const mobileLoginBtn = document.getElementById('mobile-login-btn');
+            const closeLoginModal = document.getElementById('close-login-modal');
+            const loginModalBackdrop = document.getElementById('login-modal-backdrop');
+            const loginTab = document.getElementById('login-tab');
+            const registerTab = document.getElementById('register-tab');
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const loginSubmit = document.getElementById('login-submit');
+            const registerSubmit = document.getElementById('register-submit');
+            
+            // 打开登录弹窗
+            function openLoginModal() {
+                loginModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // 防止背景滚动
+            }
+            
+            // 关闭登录弹窗
+            function closeLoginModalFunc() {
+                loginModal.classList.add('hidden');
+                document.body.style.overflow = ''; // 恢复背景滚动
+            }
+            
+            // 切换到登录表单
+            function switchToLogin() {
+                loginTab.classList.add('text-primary', 'border-b-2', 'border-primary');
+                loginTab.classList.remove('text-gray-500');
+                registerTab.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                registerTab.classList.add('text-gray-500');
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                phoneLoginForm.classList.add('hidden');
+                
+                // 重置登录标签页
+                accountLoginTab.classList.add('text-primary', 'border-b-2', 'border-primary');
+                accountLoginTab.classList.remove('text-gray-500');
+                phoneLoginTab.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                phoneLoginTab.classList.add('text-gray-500');
+            }
+            
+            // 切换到手机验证码登录
+            function switchToPhoneLogin() {
+                accountLoginTab.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                accountLoginTab.classList.add('text-gray-500');
+                phoneLoginTab.classList.add('text-primary', 'border-b-2', 'border-primary');
+                phoneLoginTab.classList.remove('text-gray-500');
+                loginForm.classList.add('hidden');
+                phoneLoginForm.classList.remove('hidden');
+            }
+            
+            // 切换到注册表单
+            function switchToRegister() {
+                registerTab.classList.add('text-primary', 'border-b-2', 'border-primary');
+                registerTab.classList.remove('text-gray-500');
+                loginTab.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                loginTab.classList.add('text-gray-500');
+                registerForm.classList.remove('hidden');
+                loginForm.classList.add('hidden');
+                phoneLoginForm.classList.add('hidden');
+            }
+            
+            // 获取新的DOM元素
+            const accountLoginTab = document.getElementById('account-login-tab');
+            const phoneLoginTab = document.getElementById('phone-login-tab');
+            const phoneLoginForm = document.getElementById('phone-login-form');
+            const wechatLogin = document.getElementById('wechat-login');
+            const qqLogin = document.getElementById('qq-login');
+            const phoneLoginBtn = document.getElementById('phone-login-btn');
+            const sendCodeBtn = document.getElementById('send-code-btn');
+            const phoneLoginSubmit = document.getElementById('phone-login-submit');
+            const registerSendCodeBtn = document.getElementById('register-send-code-btn');
+            
+            // 绑定事件
+            loginBtn.addEventListener('click', openLoginModal);
+            mobileLoginBtn.addEventListener('click', openLoginModal);
+            closeLoginModal.addEventListener('click', closeLoginModalFunc);
+            loginModalBackdrop.addEventListener('click', closeLoginModalFunc);
+            loginTab.addEventListener('click', switchToLogin);
+            registerTab.addEventListener('click', switchToRegister);
+            accountLoginTab.addEventListener('click', switchToAccountLogin);
+            phoneLoginTab.addEventListener('click', switchToPhoneLogin);
+            wechatLogin.addEventListener('click', handleWechatLogin);
+            qqLogin.addEventListener('click', handleQQLogin);
+            phoneLoginBtn.addEventListener('click', switchToPhoneLogin);
+            sendCodeBtn.addEventListener('click', sendVerificationCode);
+            phoneLoginSubmit.addEventListener('click', handlePhoneLogin);
+            registerSendCodeBtn.addEventListener('click', sendRegisterVerificationCode);
+            
+            // 登录提交
+            loginSubmit.addEventListener('click', function() {
+                // 这里可以添加实际的登录逻辑
+                alert('登录成功！');
+                closeLoginModalFunc();
+            });
+            
+            // 注册提交
+            registerSubmit.addEventListener('click', function() {
+                const phoneNumber = document.getElementById('register-phone-number').value;
+                const verificationCode = document.getElementById('register-verification-code').value;
+                const password = document.querySelector('#register-form input[type="password"]').value;
+                const agreeTerms = document.getElementById('agree-terms').checked;
+                
+                if (!phoneNumber) {
+                    alert('请输入手机号码');
+                    return;
+                }
+                
+                if (!verificationCode) {
+                    alert('请输入验证码');
+                    return;
+                }
+                
+                if (!password) {
+                    alert('请设置密码');
+                    return;
+                }
+                
+                if (!agreeTerms) {
+                    alert('请阅读并同意用户协议和隐私政策');
+                    return;
+                }
+                
+                // 验证验证码
+                const result = verificationCodeManager.verifyCode(phoneNumber, verificationCode);
+                if (!result.valid) {
+                    alert(result.message);
+                    return;
+                }
+                
+                // 注册成功
+                showToast('注册成功！');
+                switchToLogin();
+            });
+            
+            // 医生照片上传功能
+            const photoUploads = document.querySelectorAll('.doctor-photo-upload');
+            
+            photoUploads.forEach(upload => {
+                upload.addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const doctorId = this.getAttribute('data-doctor-id');
+                        const department = this.getAttribute('data-department');
+                        
+                        // 检查文件类型
+                        if (!file.type.startsWith('image/')) {
+                            alert('请选择图片文件！');
+                            return;
+                        }
+                        
+                        // 检查文件大小（限制为5MB）
+                        if (file.size > 5 * 1024 * 1024) {
+                            alert('图片大小不能超过5MB！');
+                            return;
+                        }
+                        
+                        // 创建文件读取器
+                        const reader = new FileReader();
+                        
+                        reader.onload = function(e) {
+                            // 更新医生卡片中的图片
+                            const doctorCard = e.target.closest('.doctor-card');
+                            const img = doctorCard.querySelector('.doctor-avatar');
+                            img.src = e.target.result;
+                            
+                            // 显示成功提示
+                            showToast(`医生照片更新成功！`);
+                            
+                            // 更新departmentDoctors中的头像数据
+                            if (departmentDoctors[department]) {
+                                const doctorIndex = departmentDoctors[department].findIndex(d => d.name === doctorCard.querySelector('h3').textContent);
+                                if (doctorIndex !== -1) {
+                                    departmentDoctors[department][doctorIndex].avatar = e.target.result;
+                                }
+                            }
+                        };
+                        
+                        reader.onerror = function() {
+                            alert('图片读取失败，请重试！');
+                        };
+                        
+                        reader.readAsDataURL(file);
+                    }
+                });
+            });
+            
+            // 为文件输入框的标签添加点击事件
+            document.querySelectorAll('.doctor-photo-upload').forEach(upload => {
+                const label = upload.parentElement;
+                label.addEventListener('click', function() {
+                    upload.click();
+                });
+            });
+            
+            // 切换到账号密码登录
+            function switchToAccountLogin() {
+                accountLoginTab.classList.add('text-primary', 'border-b-2', 'border-primary');
+                accountLoginTab.classList.remove('text-gray-500');
+                phoneLoginTab.classList.remove('text-primary', 'border-b-2', 'border-primary');
+                phoneLoginTab.classList.add('text-gray-500');
+                loginForm.classList.remove('hidden');
+                phoneLoginForm.classList.add('hidden');
+            }
+            
+            // 验证码管理对象
+            const verificationCodeManager = {
+                codes: {}, // 存储验证码 {phone: {code: string, expires: number}}
+                
+                // 生成6位随机验证码
+                generateCode() {
+                    return Math.floor(100000 + Math.random() * 900000).toString();
+                },
+                
+                // 发送验证码
+                sendCode(phoneNumber, button) {
+                    const phoneRegex = /^1[3-9]\d{9}$/;
+                    
+                    if (!phoneNumber) {
+                        alert('请输入手机号码');
+                        return false;
+                    }
+                    
+                    if (!phoneRegex.test(phoneNumber)) {
+                        alert('请输入正确的11位手机号码');
+                        return false;
+                    }
+                    
+                    // 生成验证码
+                    const code = this.generateCode();
+                    const expires = Date.now() + 5 * 60 * 1000; // 5分钟过期
+                    
+                    // 存储验证码
+                    this.codes[phoneNumber] = { code, expires };
+                    
+                    // 启动倒计时
+                    this.startCountdown(button);
+                    
+                    // 显示验证码（仅用于演示）
+                    showToast(`验证码已发送至 ${phoneNumber}，验证码为：${code}`);
+                    
+                    return true;
+                },
+                
+                // 验证验证码
+                verifyCode(phoneNumber, code) {
+                    const stored = this.codes[phoneNumber];
+                    
+                    if (!stored) {
+                        return { valid: false, message: '请先获取验证码' };
+                    }
+                    
+                    if (Date.now() > stored.expires) {
+                        delete this.codes[phoneNumber];
+                        return { valid: false, message: '验证码已过期，请重新获取' };
+                    }
+                    
+                    if (stored.code !== code) {
+                        return { valid: false, message: '验证码错误，请重新输入' };
+                    }
+                    
+                    return { valid: true, message: '验证码验证成功' };
+                },
+                
+                // 启动倒计时
+                startCountdown(button) {
+                    let countdown = 60;
+                    button.disabled = true;
+                    button.textContent = `${countdown}秒后重试`;
+                    
+                    const timer = setInterval(() => {
+                        countdown--;
+                        button.textContent = `${countdown}秒后重试`;
+                        
+                        if (countdown <= 0) {
+                            clearInterval(timer);
+                            button.disabled = false;
+                            button.textContent = '获取验证码';
+                        }
+                    }, 1000);
+                }
+            };
+            
+            // 发送登录验证码
+            function sendVerificationCode() {
+                const phoneNumber = document.getElementById('phone-number').value;
+                verificationCodeManager.sendCode(phoneNumber, sendCodeBtn);
+            }
+            
+            // 发送注册验证码
+            function sendRegisterVerificationCode() {
+                const phoneNumber = document.getElementById('register-phone-number').value;
+                verificationCodeManager.sendCode(phoneNumber, registerSendCodeBtn);
+            }
+            
+            // 手机验证码登录
+            function handlePhoneLogin() {
+                const phoneNumber = document.getElementById('phone-number').value;
+                const verificationCode = document.getElementById('verification-code').value;
+                
+                if (!phoneNumber) {
+                    alert('请输入手机号码');
+                    return;
+                }
+                
+                if (!verificationCode) {
+                    alert('请输入验证码');
+                    return;
+                }
+                
+                // 验证验证码
+                const result = verificationCodeManager.verifyCode(phoneNumber, verificationCode);
+                if (!result.valid) {
+                    alert(result.message);
+                    return;
+                }
+                
+                // 登录成功
+                showToast('登录成功！');
+                closeLoginModalFunc();
+            }
+            
+            // 微信登录
+            function handleWechatLogin() {
+                // 模拟微信登录
+                alert('正在跳转到微信授权页面...');
+                setTimeout(() => {
+                    alert('微信登录成功！');
+                    closeLoginModalFunc();
+                }, 2000);
+            }
+            
+            // QQ登录
+            function handleQQLogin() {
+                // 模拟QQ登录
+                alert('正在跳转到QQ授权页面...');
+                setTimeout(() => {
+                    alert('QQ登录成功！');
+                    closeLoginModalFunc();
+                }, 2000);
+            }
+            
+            // 显示提示消息
+            function showToast(message) {
+                // 创建提示元素
+                const toast = document.createElement('div');
+                toast.className = 'fixed top-4 right-4 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50 transform transition-all duration-300 translate-x-full opacity-0';
+                toast.textContent = message;
+                
+                // 添加到页面
+                document.body.appendChild(toast);
+                
+                // 显示提示
+                setTimeout(() => {
+                    toast.classList.remove('translate-x-full', 'opacity-0');
+                }, 100);
+                
+                // 3秒后隐藏
+                setTimeout(() => {
+                    toast.classList.add('translate-x-full', 'opacity-0');
+                    setTimeout(() => {
+                        document.body.removeChild(toast);
+                    }, 300);
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>
+</div>
+<footer><p>&copy; 2026 心速达 | 社区医疗健康平台 版权所有</p></footer>
+</body>
+</html>
